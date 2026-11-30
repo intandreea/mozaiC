@@ -1,6 +1,9 @@
 // Orchestrates compile → run each test (with time limit) → compare output.
 import CompilerWorker from './workers/compiler.worker.js?worker';
 import RunnerWorker from './workers/runner.worker.js?worker';
+import { buildSource, normalize } from './source.js';
+
+export { buildSource, normalize };
 
 export const TIME_LIMIT_MS = 4000;
 
@@ -43,21 +46,6 @@ function runOnce(module, input) {
   });
 }
 
-// ---------- comparison ----------
-/** Ignore trailing spaces on each line and trailing blank lines (like most online judges). */
-export function normalize(s) {
-  return s.replace(/\r\n?/g, '\n').split('\n').map(l => l.trimEnd()).join('\n').replace(/\n+$/, '');
-}
-
-/**
- * Builds the source that actually gets compiled for a task.
- * - `functie`: student code first (so compiler line numbers match the editor), then the hidden harness.
- * - `program`: just the student code.
- */
-export function buildSource(task, userCode) {
-  if (task.tip === 'functie') return `${userCode}\n\n#line 1 "harness.c"\n${task.harness}\n`;
-  return userCode;
-}
 
 /**
  * @returns {Promise<{compiled: boolean, diagnostics: string, results: Array}>}

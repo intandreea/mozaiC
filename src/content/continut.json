@@ -2,84 +2,1210 @@
   "capitole": [
     {
       "id": "tablouri",
-      "titlu": "Tablouri bidimensionale",
+      "titlu": "Tablouri",
+      "sursa": "Setul 3 de laborator",
+      "recapitulare": "\n### Vectori (tablouri unidimensionale)\n\n~~~c\nint v[100];   // loc pentru cel mult 100 de elemente\nint n;        // câte elemente folosim de fapt\nscanf(\"%d\", &n);\nfor (int i = 0; i < n; i++)\n    scanf(\"%d\", &v[i]);\n~~~\n\n- Indicii încep de la **0**: elementele sunt `v[0]`, `v[1]`, …, `v[n-1]`.\n- `v[n]` **nu** face parte din vector. Accesul în afara lui nu dă eroare, dar strică alte date.\n- Dimensiunea din declarație (`100`) e fixă; `n` spune câte elemente folosești.\n\n### Afișarea pe o singură linie\n\n~~~c\nfor (int i = 0; i < n; i++)\n    printf(\"%d \", v[i]);\nprintf(\"\\n\");\n~~~\n\n### Matrice (tablouri bidimensionale)\n\n~~~c\nint a[10][10], m, n;   // m linii, n coloane\nfor (int i = 0; i < m; i++)\n    for (int j = 0; j < n; j++)\n        scanf(\"%d\", &a[i][j]);\n~~~\n\nÎntr-o matrice pătratică `n × n`:\n\n- diagonala principală: `i == j`\n- diagonala secundară: `i + j == n - 1`, adică elementul `a[i][n - 1 - i]`\n- deasupra diagonalei principale: `i < j`; sub ea: `i > j`\n- conturul: `i == 0 || i == n - 1 || j == 0 || j == n - 1`\n\n### Tipare care apar des\n\n- **Construirea unui vector nou:** un contor `k` pornește de la 0, iar pentru fiecare element bun scrii `w[k] = v[i]; k++;` (sau scurt: `w[k++] = v[i];`).\n- **Eliminarea „pe loc”:** muți elementele pe care le păstrezi spre începutul vectorului, cu un al doilea indice `k`, apoi `n = k;`.\n- **Interschimbarea a două valori:** `aux = x; x = y; y = aux;`\n- **Paritatea:** `x % 2 == 0` înseamnă par. Pentru impar scrie `x % 2 != 0`, nu `x % 2 == 1`: la numere negative `x % 2` este `-1`.\n\n### Despre teste\n\nOutput-ul tău se compară exact cu cel așteptat, așa că respectă formatul din enunț. Spațiile de la sfârșitul liniilor nu contează.\n",
       "probleme": [
         {
-          "id": "matrice-diag",
-          "titlu": "Diagonala unei matrice",
-          "enunt": "Se citesc mai multe matrice pătratice. Pentru fiecare se calculează suma elementelor de pe diagonala principală, apoi se afișează matricea cu suma cea mai mare.",
+          "id": "prelucrari-vector",
+          "titlu": "Prelucrări pe un vector",
+          "sursa": "Setul 3, problema 1",
+          "enunt": "Se citește un vector `v` cu `n` numere întregi și o valoare `prag`. Se cere: a) valorile mai mari decât pragul și pozițiile lor; b) valorile de pe pozițiile pare; c) eliminarea tuturor valorilor 0, fără un tablou suplimentar; d) înlocuirea fiecărui element cu numărul său de divizori.",
           "taskuri": [
             {
               "id": "t1",
-              "tip": "functie",
-              "titlu": "Suma diagonalei principale",
-              "enunt": "Scrie funcția `suma_diag` care primește o matrice pătratică `a` cu `n` linii și `n` coloane (`1 ≤ n ≤ 10`) și returnează suma elementelor de pe diagonala principală, adică `a[0][0] + a[1][1] + ... + a[n-1][n-1]`.",
-              "semnatura": "int suma_diag(int a[][10], int n)",
-              "parametri": [
+              "tip": "fragment",
+              "titlu": "Valorile peste prag",
+              "enunt": "Afișează, pe câte o linie, fiecare element al lui `v` care este **strict mai mare** decât `prag`, în forma `v[i] = valoare`, în ordinea din vector.\n\nDacă niciun element nu depășește pragul, afișează `niciun element peste prag`.",
+              "variabile": [
                 {
-                  "nume": "a",
-                  "tip": "int a[][10]",
-                  "rol": "matricea; sunt folosite doar primele `n` linii și primele `n` coloane"
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit: elementele `v[0]`, …, `v[n-1]`"
                 },
                 {
                   "nume": "n",
                   "tip": "int",
-                  "rol": "dimensiunea matricei (numărul de linii = numărul de coloane), `1 ≤ n ≤ 10`"
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "prag",
+                  "tip": "int",
+                  "rol": "valoarea cu care compari"
                 }
               ],
-              "returneaza": {
-                "tip": "int",
-                "rol": "suma elementelor de pe diagonala principală"
-              },
-              "exemplu": "Pentru `n = 3` și matricea\n`1 2 3`\n`4 5 6`\n`7 8 9`\nfuncția returnează `15` (adică `1 + 5 + 9`).",
-              "cod_initial": "int suma_diag(int a[][10], int n)\n{\n    \n}\n",
-              "harness": "#include <stdio.h>\nint suma_diag(int a[][10], int n);\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    printf(\"%d\\n\", suma_diag(a, n));\n    return 0;\n}\n",
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru `n = 5`, `v = 4 9 -2 12 9` și `prag = 8` se afișează:\n```\nv[1] = 9\nv[3] = 12\nv[4] = 9\n```",
+              "indiciu": "Parcurge vectorul cu `for (int i = 0; i < n; i++)`. Ca să știi la final dacă ai găsit ceva, ține un contor pornit de la 0 și crește-l la fiecare element afișat.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, prag;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    scanf(\"%d\", &prag);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "int gasite = 0;\nfor (int i = 0; i < n; i++)\n    if (v[i] > prag) {\n        printf(\"v[%d] = %d\\n\", i, v[i]);\n        gasite++;\n    }\nif (gasite == 0)\n    printf(\"niciun element peste prag\\n\");\n",
               "teste": [
                 {
-                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
-                  "output": "15\n",
-                  "ascuns": false
+                  "input": "5\n4 9 -2 12 9\n8\n",
+                  "output": "v[1] = 9\nv[3] = 12\nv[4] = 9\n"
                 },
                 {
-                  "input": "1\n-7\n",
-                  "output": "-7\n",
-                  "ascuns": false
+                  "input": "3\n1 2 3\n10\n",
+                  "output": "niciun element peste prag\n"
                 },
                 {
-                  "input": "4\n2 0 0 9\n0 -3 9 0\n0 9 10 0\n9 0 0 1\n",
-                  "output": "10\n",
-                  "ascuns": true
+                  "input": "1\n-5\n-6\n",
+                  "ascuns": true,
+                  "output": "v[0] = -5\n"
+                },
+                {
+                  "input": "4\n7 7 7 7\n7\n",
+                  "ascuns": true,
+                  "output": "niciun element peste prag\n"
+                },
+                {
+                  "input": "6\n0 -3 100 0 5 6\n0\n",
+                  "ascuns": true,
+                  "output": "v[2] = 100\nv[4] = 5\nv[5] = 6\n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Valorile de pe poziții pare",
+              "enunt": "Afișează pe o singură linie textul `pozitii pare:` urmat de elementele aflate pe pozițiile pare `0, 2, 4, …`, fiecare precedat de un spațiu.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru `n = 5` și `v = 4 9 -2 12 9` se afișează:\n```\npozitii pare: 4 -2 9\n```",
+              "indiciu": "Nu trebuie să verifici fiecare poziție: pornește de la `i = 0` și crește `i` cu 2 (`i += 2`).",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"pozitii pare:\");\nfor (int i = 0; i < n; i += 2)\n    printf(\" %d\", v[i]);\nprintf(\"\\n\");\n",
+              "teste": [
+                {
+                  "input": "5\n4 9 -2 12 9\n",
+                  "output": "pozitii pare: 4 -2 9\n"
+                },
+                {
+                  "input": "1\n7\n",
+                  "output": "pozitii pare: 7\n"
+                },
+                {
+                  "input": "6\n1 2 3 4 5 6\n",
+                  "ascuns": true,
+                  "output": "pozitii pare: 1 3 5\n"
+                },
+                {
+                  "input": "2\n-1 -2\n",
+                  "ascuns": true,
+                  "output": "pozitii pare: -1\n"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "tip": "fragment",
+              "titlu": "Eliminarea zerourilor",
+              "enunt": "Elimină din `v` toate valorile `0`, **fără un tablou suplimentar**: mută elementele nenule spre începutul lui `v`, păstrându-le ordinea, și actualizează `n`.\n\nAi grijă la zerourile consecutive.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit; îl modifici"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente; la final trebuie să fie numărul de elemente rămase"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică doar `v` și `n`; după codul tău, `main`-ul ascuns afișează `fara zero:` și vectorul.",
+              "exemplu": "Pentru `n = 6` și `v = 1 0 0 5 0 3`, la final `n = 3`, `v = 1 5 3`, iar `main`-ul ascuns afișează:\n```\nfara zero: 1 5 3\n```",
+              "indiciu": "Folosește un al doilea indice `k`, pornit de la 0, care arată unde scrii următorul element păstrat: pentru fiecare `v[i] != 0`, scrie `v[k] = v[i]` și crește `k`. La final, `n = k`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    printf(\"fara zero:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "int k = 0;\nfor (int i = 0; i < n; i++)\n    if (v[i] != 0)\n        v[k++] = v[i];\nn = k;\n",
+              "teste": [
+                {
+                  "input": "6\n1 0 0 5 0 3\n",
+                  "output": "fara zero: 1 5 3\n"
+                },
+                {
+                  "input": "3\n0 0 0\n",
+                  "output": "fara zero:\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n",
+                  "ascuns": true,
+                  "output": "fara zero: 1 2 3 4\n"
+                },
+                {
+                  "input": "7\n0 -1 0 0 2 0 0\n",
+                  "ascuns": true,
+                  "output": "fara zero: -1 2\n"
+                },
+                {
+                  "input": "1\n0\n",
+                  "ascuns": true,
+                  "output": "fara zero:\n"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "tip": "fragment",
+              "titlu": "Numărul de divizori",
+              "enunt": "Înlocuiește fiecare element `v[i]` cu numărul divizorilor pozitivi ai lui. Pentru numere negative folosește valoarea absolută (`-4` are aceiași divizori ca `4`), iar pentru `0` scrie `0`.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit; îl modifici"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`; elementele au cel mult 5 cifre"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică doar `v`; `main`-ul ascuns afișează apoi `divizori:` și vectorul.",
+              "exemplu": "Pentru `n = 5` și `v = 1 6 7 12 -4`, vectorul devine `1 4 2 6 3`, iar `main`-ul ascuns afișează:\n```\ndivizori: 1 4 2 6 3\n```",
+              "indiciu": "Pentru fiecare element, calculează valoarea absolută `x`, apoi numără valorile `d` de la 1 la `x` pentru care `x % d == 0`. Numără într-o variabilă separată și scrie rezultatul în `v[i]` abia la final, altfel strici valoarea în timp ce o folosești.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    printf(\"divizori:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "for (int i = 0; i < n; i++) {\n    int x = v[i] < 0 ? -v[i] : v[i];\n    int nr = 0;\n    for (int d = 1; d <= x; d++)\n        if (x % d == 0)\n            nr++;\n    v[i] = nr;\n}\n",
+              "teste": [
+                {
+                  "input": "5\n1 6 7 12 -4\n",
+                  "output": "divizori: 1 4 2 6 3\n"
+                },
+                {
+                  "input": "3\n0 1 100\n",
+                  "output": "divizori: 0 1 9\n"
+                },
+                {
+                  "input": "4\n-1 36 97 1000\n",
+                  "ascuns": true,
+                  "output": "divizori: 1 9 2 16\n"
+                },
+                {
+                  "input": "2\n99991 65536\n",
+                  "ascuns": true,
+                  "output": "divizori: 2 17\n"
                 }
               ]
             },
             {
               "id": "final",
               "tip": "program",
-              "titlu": "Matricea cu diagonala maximă",
-              "enunt": "Scrie programul complet. Pe prima linie se citește `T`, numărul de matrice. Pentru fiecare matrice se citește `n`, apoi cele `n × n` elemente. Afișează, pe câte o linie, suma diagonalei principale a fiecărei matrice. Pe ultima linie afișează `max: k`, unde `k` este indicele (de la 1) al primei matrice cu suma maximă.\n\nFolosește funcția `suma_diag` scrisă la pasul anterior.",
-              "intrare": "Pe prima linie `T`, numărul de matrice. Pentru fiecare matrice: `n`, apoi cele `n × n` elemente, linie cu linie.",
-              "iesire": "`T` linii, fiecare cu suma diagonalei unei matrice, apoi linia `max: k`.",
-              "cod_initial": "#include <stdio.h>\n\n{{cod_anterior}}\nint main(void)\n{\n    \n    return 0;\n}\n",
+              "titlu": "Programul complet",
+              "enunt": "Scrie programul complet, folosind codul de la pașii anteriori (e deja pus în `main`, fiecare în blocul lui).\n\nCitește `n`, cele `n` elemente ale lui `v` și `prag`. Afișează, în ordine: a) valorile peste prag (ca la pasul 1); b) linia `pozitii pare:` (pasul 2); c) elimină zerourile și afișează linia `fara zero:` urmată de vectorul rămas; d) înlocuiește fiecare element **al vectorului de la punctul c)** cu numărul de divizori și afișează linia `divizori:` urmată de vector.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente, pe a treia `prag`.",
+              "iesire": "Liniile de la punctele a), b), c), d), în această ordine.",
+              "indiciu": "Codul de la pașii 3 și 4 nu afișa nimic, pentru că o făcea `main`-ul ascuns. Acum trebuie să adaugi tu afișarea după fiecare dintre ele.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, prag;\n\n    // citește n, cele n elemente ale lui v, apoi prag\n\n\n    // a) valorile peste prag\n    {\n        {{cod:t1}}\n    }\n    // b) valorile de pe poziții pare\n    {\n        {{cod:t2}}\n    }\n    // c) eliminarea zerourilor\n    {\n        {{cod:t3}}\n    }\n    // afișează \"fara zero:\" și vectorul\n\n\n    // d) numărul de divizori\n    {\n        {{cod:t4}}\n    }\n    // afișează \"divizori:\" și vectorul\n\n\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, prag;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    scanf(\"%d\", &prag);\n\n    // a)\n    int gasite = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i] > prag) {\n            printf(\"v[%d] = %d\\n\", i, v[i]);\n            gasite++;\n        }\n    if (gasite == 0)\n        printf(\"niciun element peste prag\\n\");\n\n    // b)\n    printf(\"pozitii pare:\");\n    for (int i = 0; i < n; i += 2)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n\n    // c)\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i] != 0)\n            v[k++] = v[i];\n    n = k;\n    printf(\"fara zero:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n\n    // d)\n    for (int i = 0; i < n; i++) {\n        int x = v[i] < 0 ? -v[i] : v[i];\n        int nr = 0;\n        for (int d = 1; d <= x; d++)\n            if (x % d == 0)\n                nr++;\n        v[i] = nr;\n    }\n    printf(\"divizori:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n\n    return 0;\n}\n",
               "teste": [
                 {
-                  "input": "2\n2\n1 2\n3 4\n3\n1 0 0\n0 1 0\n0 0 1\n",
-                  "output": "5\n3\nmax: 1\n",
-                  "ascuns": false
+                  "input": "7\n4 0 9 -2 0 12 9\n8\n",
+                  "output": "v[2] = 9\nv[5] = 12\nv[6] = 9\npozitii pare: 4 9 0 9\nfara zero: 4 9 -2 12 9\ndivizori: 3 3 2 6 3\n"
                 },
                 {
-                  "input": "3\n1\n-5\n2\n1 1\n1 1\n2\n0 9\n9 2\n",
-                  "output": "-5\n2\n2\nmax: 2\n",
-                  "ascuns": false
+                  "input": "3\n0 0 0\n-5\n",
+                  "output": "v[0] = 0\nv[1] = 0\nv[2] = 0\npozitii pare: 0 0\nfara zero:\ndivizori:\n"
                 },
                 {
-                  "input": "1\n1\n0\n",
-                  "output": "0\nmax: 1\n",
-                  "ascuns": true
+                  "input": "1\n17\n17\n",
+                  "ascuns": true,
+                  "output": "niciun element peste prag\npozitii pare: 17\nfara zero: 17\ndivizori: 2\n"
                 },
                 {
-                  "input": "4\n1\n-1\n1\n-3\n1\n-1\n1\n-2\n",
-                  "output": "-1\n-3\n-1\n-2\nmax: 1\n",
-                  "ascuns": true
+                  "input": "8\n-6 0 28 0 0 1 2 0\n1\n",
+                  "ascuns": true,
+                  "output": "v[2] = 28\nv[6] = 2\npozitii pare: -6 28 0 2\nfara zero: -6 28 1 2\ndivizori: 4 6 1 2\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pare-impare",
+          "titlu": "Elementele pare și impare",
+          "sursa": "Setul 3, problema 2",
+          "enunt": "Fiind dat un vector `v` cu `n` numere întregi, construiește doi vectori noi: primul conține numai elementele pare, iar al doilea numai elementele impare ale lui `v`, în ordinea în care apar.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "fragment",
+              "titlu": "Vectorul elementelor pare",
+              "enunt": "Copiază în vectorul `par` elementele pare ale lui `v`, în ordinea în care apar, și setează `np` la numărul lor.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente din `v`, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "par",
+                  "tip": "int par[100]",
+                  "rol": "vectorul pe care îl construiești (gol la început)"
+                },
+                {
+                  "nume": "np",
+                  "tip": "int",
+                  "rol": "câte elemente are `par`; pornește de la `0`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Completează `par` și `np`; `main`-ul ascuns afișează `pare:` și vectorul.",
+              "exemplu": "Pentru `n = 6` și `v = 3 8 -4 7 0 -3`, la final `par = 8 -4 0` și `np = 3`, iar `main`-ul ascuns afișează:\n```\npare: 8 -4 0\n```",
+              "indiciu": "Pentru fiecare `v[i]` par (`v[i] % 2 == 0`): `par[np] = v[i]; np++;`",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, par[100], np = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    printf(\"pare:\");\n    for (int i = 0; i < np; i++)\n        printf(\" %d\", par[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "for (int i = 0; i < n; i++)\n    if (v[i] % 2 == 0)\n        par[np++] = v[i];\n",
+              "teste": [
+                {
+                  "input": "6\n3 8 -4 7 0 -3\n",
+                  "output": "pare: 8 -4 0\n"
+                },
+                {
+                  "input": "3\n1 3 5\n",
+                  "output": "pare:\n"
+                },
+                {
+                  "input": "4\n2 4 6 8\n",
+                  "ascuns": true,
+                  "output": "pare: 2 4 6 8\n"
+                },
+                {
+                  "input": "5\n-10 -9 -8 -7 -6\n",
+                  "ascuns": true,
+                  "output": "pare: -10 -8 -6\n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Vectorul elementelor impare",
+              "enunt": "La fel, pentru elementele impare: copiază-le în `imp` și setează `ni` la numărul lor.\n\nAtenție la numerele **negative**.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente din `v`, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "imp",
+                  "tip": "int imp[100]",
+                  "rol": "vectorul pe care îl construiești"
+                },
+                {
+                  "nume": "ni",
+                  "tip": "int",
+                  "rol": "câte elemente are `imp`; pornește de la `0`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Completează `imp` și `ni`; `main`-ul ascuns afișează `impare:` și vectorul.",
+              "exemplu": "Pentru `n = 6` și `v = 3 8 -4 7 0 -3`, la final `imp = 3 7 -3` și `ni = 3`, iar `main`-ul ascuns afișează:\n```\nimpare: 3 7 -3\n```",
+              "indiciu": "În C, `-3 % 2` este `-1`, nu `1`. Deci condiția `v[i] % 2 == 1` ratează numerele impare negative; folosește `v[i] % 2 != 0`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, imp[100], ni = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    printf(\"impare:\");\n    for (int i = 0; i < ni; i++)\n        printf(\" %d\", imp[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "for (int i = 0; i < n; i++)\n    if (v[i] % 2 != 0)\n        imp[ni++] = v[i];\n",
+              "teste": [
+                {
+                  "input": "6\n3 8 -4 7 0 -3\n",
+                  "output": "impare: 3 7 -3\n"
+                },
+                {
+                  "input": "3\n2 4 6\n",
+                  "output": "impare:\n"
+                },
+                {
+                  "input": "5\n-10 -9 -8 -7 -6\n",
+                  "ascuns": true,
+                  "output": "impare: -9 -7\n"
+                },
+                {
+                  "input": "4\n1 -1 1 -1\n",
+                  "ascuns": true,
+                  "output": "impare: 1 -1 1 -1\n"
+                }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și vectorul `v`, construiește cei doi vectori și afișează-i pe două linii: `pare:` urmat de elementele pare și `impare:` urmat de cele impare, fiecare element precedat de un spațiu. Dacă un vector e gol, linia conține doar eticheta.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente.",
+              "iesire": "Linia `pare: …`, apoi linia `impare: …`.",
+              "indiciu": "Afișarea unui vector care poate fi gol: `printf(\"pare:\");`, apoi în buclă `printf(\" %d\", par[i]);`, apoi `printf(\"\\n\");`. Dacă `np` e 0, bucla nu face nimic.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    int par[100], np = 0;\n    int imp[100], ni = 0;\n\n    // citește n și v\n\n\n    {\n        {{cod:t1}}\n    }\n    {\n        {{cod:t2}}\n    }\n\n    // afișează cei doi vectori\n\n\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    int par[100], np = 0;\n    int imp[100], ni = 0;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n\n    for (int i = 0; i < n; i++) {\n        if (v[i] % 2 == 0)\n            par[np++] = v[i];\n        else\n            imp[ni++] = v[i];\n    }\n\n    printf(\"pare:\");\n    for (int i = 0; i < np; i++)\n        printf(\" %d\", par[i]);\n    printf(\"\\n\");\n    printf(\"impare:\");\n    for (int i = 0; i < ni; i++)\n        printf(\" %d\", imp[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "6\n3 8 -4 7 0 -3\n",
+                  "output": "pare: 8 -4 0\nimpare: 3 7 -3\n"
+                },
+                {
+                  "input": "1\n5\n",
+                  "output": "pare:\nimpare: 5\n"
+                },
+                {
+                  "input": "4\n2 4 6 8\n",
+                  "ascuns": true,
+                  "output": "pare: 2 4 6 8\nimpare:\n"
+                },
+                {
+                  "input": "9\n-1 -2 -3 -4 -5 10 11 12 13\n",
+                  "ascuns": true,
+                  "output": "pare: -2 -4 10 12\nimpare: -1 -3 -5 11 13\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cele-mai-frecvente",
+          "titlu": "Valorile cele mai frecvente",
+          "sursa": "Setul 3, problema 3",
+          "enunt": "Se dă un vector `v` cu `n` numere întregi (pozitive, negative sau zero). Determină valorile care apar de cele mai multe ori. Dacă sunt mai multe, afișează-le pe toate.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "fragment",
+              "titlu": "De câte ori apare fiecare element",
+              "enunt": "Completează vectorul `cnt`, astfel încât `cnt[i]` să fie numărul de apariții ale valorii `v[i]` în tot vectorul `v`.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "cnt",
+                  "tip": "int cnt[100]",
+                  "rol": "vectorul pe care îl completezi (valorile inițiale sunt oarecare!)"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Completează `cnt`; `main`-ul ascuns afișează `aparitii:` și `cnt`.",
+              "exemplu": "Pentru `n = 6` și `v = 5 -2 5 0 -2 5`, `cnt = 3 2 3 1 2 3`, iar `main`-ul ascuns afișează:\n```\naparitii: 3 2 3 1 2 3\n```",
+              "indiciu": "Două bucle una în alta: pentru fiecare `i`, pornești `cnt[i]` de la 0 și îl crești pentru fiecare `j` cu `v[j] == v[i]`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, cnt[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    for (int i = 0; i < 100; i++)\n        cnt[i] = 7 * i + 3;\n{{cod}}\n    printf(\"aparitii:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", cnt[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "for (int i = 0; i < n; i++) {\n    cnt[i] = 0;\n    for (int j = 0; j < n; j++)\n        if (v[j] == v[i])\n            cnt[i]++;\n}\n",
+              "teste": [
+                {
+                  "input": "6\n5 -2 5 0 -2 5\n",
+                  "output": "aparitii: 3 2 3 1 2 3\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "output": "aparitii: 1\n"
+                },
+                {
+                  "input": "5\n0 0 0 0 0\n",
+                  "ascuns": true,
+                  "output": "aparitii: 5 5 5 5 5\n"
+                },
+                {
+                  "input": "7\n1 2 3 4 3 2 1\n",
+                  "ascuns": true,
+                  "output": "aparitii: 2 2 2 1 2 2 2\n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Numărul maxim de apariții",
+              "enunt": "Vectorul `cnt` este deja calculat (ca la pasul anterior). Pune în variabila `maxim` cea mai mare valoare din `cnt`.",
+              "variabile": [
+                {
+                  "nume": "cnt",
+                  "tip": "int cnt[100]",
+                  "rol": "`cnt[i]` = de câte ori apare `v[i]` în vector (deja calculat)"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "maxim",
+                  "tip": "int",
+                  "rol": "rezultatul, pe care îl calculezi tu"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Setează `maxim`; `main`-ul ascuns afișează `maxim:` și valoarea.",
+              "exemplu": "Pentru `cnt = 3 2 3 1 2 3`, `maxim = 3`, iar `main`-ul ascuns afișează:\n```\nmaxim: 3\n```",
+              "indiciu": "Pornește cu `maxim = cnt[0]`, apoi compară cu fiecare element următor.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, cnt[100], maxim = -1;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    for (int i = 0; i < n; i++) {\n        cnt[i] = 0;\n        for (int j = 0; j < n; j++)\n            if (v[j] == v[i])\n                cnt[i]++;\n    }\n{{cod}}\n    printf(\"maxim: %d\\n\", maxim);\n    return 0;\n}\n",
+              "solutie": "maxim = cnt[0];\nfor (int i = 1; i < n; i++)\n    if (cnt[i] > maxim)\n        maxim = cnt[i];\n",
+              "teste": [
+                {
+                  "input": "6\n5 -2 5 0 -2 5\n",
+                  "output": "maxim: 3\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n",
+                  "output": "maxim: 1\n"
+                },
+                {
+                  "input": "5\n9 9 9 9 9\n",
+                  "ascuns": true,
+                  "output": "maxim: 5\n"
+                },
+                {
+                  "input": "7\n1 2 2 3 3 3 0\n",
+                  "ascuns": true,
+                  "output": "maxim: 3\n"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "tip": "fragment",
+              "titlu": "Afișarea valorilor",
+              "enunt": "Afișează pe o linie textul `valori:` urmat de fiecare valoare cu `maxim` apariții, **o singură dată**, în ordinea primei apariții în `v`. Fiecare valoare e precedată de un spațiu.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente"
+                },
+                {
+                  "nume": "cnt",
+                  "tip": "int cnt[100]",
+                  "rol": "de câte ori apare fiecare `v[i]` (deja calculat)"
+                },
+                {
+                  "nume": "maxim",
+                  "tip": "int",
+                  "rol": "cel mai mare număr de apariții (deja calculat)"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru `v = 5 -2 5 0 -2 7 -2 5` (unde `5` și `-2` apar de câte 3 ori) se afișează:\n```\nvalori: 5 -2\n```",
+              "indiciu": "O valoare cu `cnt[i] == maxim` apare de mai multe ori în vector. Ca s-o afișezi o singură dată, afișeaz-o doar la prima ei apariție: verifică să nu existe `j < i` cu `v[j] == v[i]`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, cnt[100], maxim;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    for (int i = 0; i < n; i++) {\n        cnt[i] = 0;\n        for (int j = 0; j < n; j++)\n            if (v[j] == v[i])\n                cnt[i]++;\n    }\n    maxim = cnt[0];\n    for (int i = 1; i < n; i++)\n        if (cnt[i] > maxim)\n            maxim = cnt[i];\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"valori:\");\nfor (int i = 0; i < n; i++) {\n    if (cnt[i] != maxim)\n        continue;\n    int primaData = 1;\n    for (int j = 0; j < i; j++)\n        if (v[j] == v[i])\n            primaData = 0;\n    if (primaData)\n        printf(\" %d\", v[i]);\n}\nprintf(\"\\n\");\n",
+              "teste": [
+                {
+                  "input": "8\n5 -2 5 0 -2 7 -2 5\n",
+                  "output": "valori: 5 -2\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n",
+                  "output": "valori: 1 2 3 4\n"
+                },
+                {
+                  "input": "1\n0\n",
+                  "ascuns": true,
+                  "output": "valori: 0\n"
+                },
+                {
+                  "input": "9\n-1 0 0 -1 4 4 -1 0 4\n",
+                  "ascuns": true,
+                  "output": "valori: -1 0 4\n"
+                }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și vectorul `v`. Afișează pe prima linie `maxim:` urmat de numărul maxim de apariții, iar pe a doua linie `valori:` urmat de valorile cu acest număr de apariții, fiecare o singură dată, în ordinea primei apariții.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente.",
+              "iesire": "Linia `maxim: k`, apoi linia `valori: …`.",
+              "indiciu": "Pașii 1 și 2 nu afișau nimic; după ei, afișează tu linia `maxim: …`. Pasul 3 afișează deja linia `valori: …`.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, cnt[100], maxim;\n\n    // citește n și v\n\n\n    {\n        {{cod:t1}}\n    }\n    {\n        {{cod:t2}}\n    }\n    // afișează \"maxim: ...\"\n\n\n    {\n        {{cod:t3}}\n    }\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, cnt[100], maxim;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n\n    for (int i = 0; i < n; i++) {\n        cnt[i] = 0;\n        for (int j = 0; j < n; j++)\n            if (v[j] == v[i])\n                cnt[i]++;\n    }\n\n    maxim = cnt[0];\n    for (int i = 1; i < n; i++)\n        if (cnt[i] > maxim)\n            maxim = cnt[i];\n    printf(\"maxim: %d\\n\", maxim);\n\n    printf(\"valori:\");\n    for (int i = 0; i < n; i++) {\n        if (cnt[i] != maxim)\n            continue;\n        int primaData = 1;\n        for (int j = 0; j < i; j++)\n            if (v[j] == v[i])\n                primaData = 0;\n        if (primaData)\n            printf(\" %d\", v[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "8\n5 -2 5 0 -2 7 -2 5\n",
+                  "output": "maxim: 3\nvalori: 5 -2\n"
+                },
+                {
+                  "input": "3\n-7 0 7\n",
+                  "output": "maxim: 1\nvalori: -7 0 7\n"
+                },
+                {
+                  "input": "6\n0 0 1 1 0 1\n",
+                  "ascuns": true,
+                  "output": "maxim: 3\nvalori: 0 1\n"
+                },
+                {
+                  "input": "10\n3 -3 3 -3 2 2 2 -3 3 1\n",
+                  "ascuns": true,
+                  "output": "maxim: 3\nvalori: 3 -3 2\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permutare-circulara",
+          "titlu": "Permutarea circulară",
+          "sursa": "Setul 3, problema 6",
+          "enunt": "Fiind dat un vector `v` cu `n` elemente și un număr natural `p`, permută circular elementele vectorului cu `p` poziții la dreapta, apoi la stânga.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "fragment",
+              "titlu": "Rotirea la dreapta cu o poziție",
+              "enunt": "Permută circular elementele lui `v` cu **o poziție la dreapta**: fiecare element se mută cu o poziție spre dreapta, iar ultimul element ajunge pe prima poziție.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit; îl modifici"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică `v`; `main`-ul ascuns afișează `rezultat:` și vectorul.",
+              "exemplu": "Pentru `v = 1 2 3 4 5`, vectorul devine `5 1 2 3 4`, iar `main`-ul ascuns afișează:\n```\nrezultat: 5 1 2 3 4\n```",
+              "indiciu": "Salvează ultimul element într-o variabilă `aux`, apoi mută elementele spre dreapta **de la sfârșit spre început** (`v[i] = v[i - 1]`), ca să nu suprascrii valori pe care încă nu le-ai mutat. La final, `v[0] = aux`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n{{cod}}\n    printf(\"rezultat:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "int aux = v[n - 1];\nfor (int i = n - 1; i > 0; i--)\n    v[i] = v[i - 1];\nv[0] = aux;\n",
+              "teste": [
+                {
+                  "input": "5\n1 2 3 4 5\n",
+                  "output": "rezultat: 5 1 2 3 4\n"
+                },
+                {
+                  "input": "1\n9\n",
+                  "output": "rezultat: 9\n"
+                },
+                {
+                  "input": "2\n-1 1\n",
+                  "ascuns": true,
+                  "output": "rezultat: 1 -1\n"
+                },
+                {
+                  "input": "6\n10 0 0 20 30 -5\n",
+                  "ascuns": true,
+                  "output": "rezultat: -5 10 0 0 20 30\n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Rotirea la dreapta cu p poziții",
+              "enunt": "Permută circular elementele lui `v` cu `p` poziții la dreapta. Atenție: `p` poate fi mai mare decât `n`.",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit; îl modifici"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "p",
+                  "tip": "int",
+                  "rol": "cu câte poziții rotești, `0 ≤ p ≤ 1000`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică `v`; `main`-ul ascuns afișează `dreapta:` și vectorul.",
+              "exemplu": "Pentru `v = 1 2 3 4 5` și `p = 2`, vectorul devine `4 5 1 2 3`, iar `main`-ul ascuns afișează:\n```\ndreapta: 4 5 1 2 3\n```",
+              "indiciu": "Rotirea cu `n` poziții readuce vectorul la forma inițială, deci ajunge să rotești cu `p % n`. Cel mai simplu: repetă de `p % n` ori codul de la pasul 1.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, p;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    scanf(\"%d\", &p);\n{{cod}}\n    printf(\"dreapta:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "int pasi = p % n;\nfor (int k = 0; k < pasi; k++) {\n    int aux = v[n - 1];\n    for (int i = n - 1; i > 0; i--)\n        v[i] = v[i - 1];\n    v[0] = aux;\n}\n",
+              "teste": [
+                {
+                  "input": "5\n1 2 3 4 5\n2\n",
+                  "output": "dreapta: 4 5 1 2 3\n"
+                },
+                {
+                  "input": "3\n7 8 9\n0\n",
+                  "output": "dreapta: 7 8 9\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n9\n",
+                  "ascuns": true,
+                  "output": "dreapta: 4 1 2 3\n"
+                },
+                {
+                  "input": "1\n5\n1000\n",
+                  "ascuns": true,
+                  "output": "dreapta: 5\n"
+                },
+                {
+                  "input": "6\n6 5 4 3 2 1\n6\n",
+                  "ascuns": true,
+                  "output": "dreapta: 6 5 4 3 2 1\n"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "tip": "fragment",
+              "titlu": "Rotirea la stânga cu p poziții",
+              "enunt": "Acum în sens invers: permută circular elementele lui `v` cu `p` poziții **la stânga** (primul element ajunge pe ultima poziție).",
+              "variabile": [
+                {
+                  "nume": "v",
+                  "tip": "int v[100]",
+                  "rol": "vectorul, deja citit; îl modifici"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de elemente, `1 ≤ n ≤ 100`"
+                },
+                {
+                  "nume": "p",
+                  "tip": "int",
+                  "rol": "cu câte poziții rotești, `0 ≤ p ≤ 1000`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică `v`; `main`-ul ascuns afișează `stanga:` și vectorul.",
+              "exemplu": "Pentru `v = 1 2 3 4 5` și `p = 2`, vectorul devine `3 4 5 1 2`, iar `main`-ul ascuns afișează:\n```\nstanga: 3 4 5 1 2\n```",
+              "indiciu": "Oglindă a pasului anterior: salvezi `v[0]`, muți elementele spre stânga de la început spre sfârșit (`v[i] = v[i + 1]`) și pui valoarea salvată pe `v[n - 1]`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], n, p;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d\", &v[i]);\n    scanf(\"%d\", &p);\n{{cod}}\n    printf(\"stanga:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "solutie": "int pasi = p % n;\nfor (int k = 0; k < pasi; k++) {\n    int aux = v[0];\n    for (int i = 0; i < n - 1; i++)\n        v[i] = v[i + 1];\n    v[n - 1] = aux;\n}\n",
+              "teste": [
+                {
+                  "input": "5\n1 2 3 4 5\n2\n",
+                  "output": "stanga: 3 4 5 1 2\n"
+                },
+                {
+                  "input": "2\n8 9\n1\n",
+                  "output": "stanga: 9 8\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n7\n",
+                  "ascuns": true,
+                  "output": "stanga: 4 1 2 3\n"
+                },
+                {
+                  "input": "3\n-1 -2 -3\n0\n",
+                  "ascuns": true,
+                  "output": "stanga: -1 -2 -3\n"
+                }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n`, vectorul `v` și `p`. Afișează pe o linie `dreapta:` urmat de vectorul rotit cu `p` poziții la dreapta, apoi pe a doua linie `stanga:` urmat de vectorul **inițial** rotit cu `p` poziții la stânga.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente, pe a treia `p` (`0 ≤ p ≤ 1000`).",
+              "iesire": "Linia `dreapta: …`, apoi linia `stanga: …`.",
+              "indiciu": "Prima rotire modifică `v`. Ca a doua să pornească tot de la vectorul inițial, fă la început o copie `w` a lui `v`, iar înainte de a doua rotire copiază `w` înapoi în `v`.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], w[100], n, p;\n\n    // citește n, v și p; păstrează o copie a lui v în w\n\n\n    {\n        {{cod:t2}}\n    }\n    // afișează \"dreapta:\" și vectorul; apoi readu v la forma inițială\n\n\n    {\n        {{cod:t3}}\n    }\n    // afișează \"stanga:\" și vectorul\n\n\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int v[100], w[100], n, p;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &v[i]);\n        w[i] = v[i];\n    }\n    scanf(\"%d\", &p);\n\n    for (int k = 0; k < p % n; k++) {\n        int aux = v[n - 1];\n        for (int i = n - 1; i > 0; i--)\n            v[i] = v[i - 1];\n        v[0] = aux;\n    }\n    printf(\"dreapta:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n\n    for (int i = 0; i < n; i++)\n        v[i] = w[i];\n    for (int k = 0; k < p % n; k++) {\n        int aux = v[0];\n        for (int i = 0; i < n - 1; i++)\n            v[i] = v[i + 1];\n        v[n - 1] = aux;\n    }\n    printf(\"stanga:\");\n    for (int i = 0; i < n; i++)\n        printf(\" %d\", v[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "5\n1 2 3 4 5\n2\n",
+                  "output": "dreapta: 4 5 1 2 3\nstanga: 3 4 5 1 2\n"
+                },
+                {
+                  "input": "4\n10 20 30 40\n5\n",
+                  "output": "dreapta: 40 10 20 30\nstanga: 20 30 40 10\n"
+                },
+                {
+                  "input": "1\n3\n7\n",
+                  "ascuns": true,
+                  "output": "dreapta: 3\nstanga: 3\n"
+                },
+                {
+                  "input": "7\n7 6 5 4 3 2 1\n3\n",
+                  "ascuns": true,
+                  "output": "dreapta: 3 2 1 7 6 5 4\nstanga: 4 3 2 1 7 6 5\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "matrice-patratica",
+          "titlu": "Parcurgeri într-o matrice pătratică",
+          "sursa": "Setul 3, problema 7 (a–d)",
+          "enunt": "Se citește o matrice pătratică `a` cu `n` linii și `n` coloane. Afișează: a) matricea; b) diagonala principală și diagonala secundară; c) elementele de deasupra și de sub diagonala principală; d) elementele de pe contur și pe cele din interiorul lui.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "fragment",
+              "titlu": "Afișarea matricei",
+              "enunt": "Afișează linia `matricea:`, apoi matricea: câte o linie de matrice pe un rând, cu elementele separate prin spații.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită: `a[i][j]` cu `0 ≤ i, j < n`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de linii = numărul de coloane, `1 ≤ n ≤ 10`"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru `n = 3` și matricea cu elementele `1 … 9`, linie cu linie, se afișează:\n```\nmatricea:\n1 2 3 \n4 5 6 \n7 8 9\n```",
+              "indiciu": "Două bucle: cea exterioară pe linii (`i`), cea interioară pe coloane (`j`). După fiecare linie a matricei, afișează `\\n`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"matricea:\\n\");\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++)\n        printf(\"%d \", a[i][j]);\n    printf(\"\\n\");\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+                  "output": "matricea:\n1 2 3 \n4 5 6 \n7 8 9 \n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "output": "matricea:\n42 \n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+                  "ascuns": true,
+                  "output": "matricea:\n1 2 3 4 \n5 6 7 8 \n9 10 11 12 \n13 14 15 16 \n"
+                },
+                {
+                  "input": "2\n-1 2\n3 -4\n",
+                  "ascuns": true,
+                  "output": "matricea:\n-1 2 \n3 -4 \n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Diagonalele",
+              "enunt": "Afișează pe o linie `diagonala principala:` urmat de elementele diagonalei principale, de sus în jos. Pe linia următoare afișează `diagonala secundara:` urmat de elementele diagonalei secundare, tot de sus în jos. Fiecare element e precedat de un spațiu.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită: `a[i][j]` cu `0 ≤ i, j < n`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de linii = numărul de coloane, `1 ≤ n ≤ 10`"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru matricea\n```\n1 2 3\n4 5 6\n7 8 9\n```\nse afișează:\n```\ndiagonala principala: 1 5 9\ndiagonala secundara: 3 5 7\n```",
+              "indiciu": "Nu ai nevoie de două bucle: pe linia `i`, elementul diagonalei principale este `a[i][i]`, iar cel al diagonalei secundare este `a[i][n - 1 - i]`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"diagonala principala:\");\nfor (int i = 0; i < n; i++)\n    printf(\" %d\", a[i][i]);\nprintf(\"\\n\");\nprintf(\"diagonala secundara:\");\nfor (int i = 0; i < n; i++)\n    printf(\" %d\", a[i][n - 1 - i]);\nprintf(\"\\n\");\n",
+              "teste": [
+                {
+                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+                  "output": "diagonala principala: 1 5 9\ndiagonala secundara: 3 5 7\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "output": "diagonala principala: 42\ndiagonala secundara: 42\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+                  "ascuns": true,
+                  "output": "diagonala principala: 1 6 11 16\ndiagonala secundara: 4 7 10 13\n"
+                },
+                {
+                  "input": "5\n5 4 3 2 1\n0 0 0 0 0\n1 -1 1 -1 1\n9 8 7 6 5\n2 2 2 2 2\n",
+                  "ascuns": true,
+                  "output": "diagonala principala: 5 0 1 6 2\ndiagonala secundara: 1 0 1 8 2\n"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "tip": "fragment",
+              "titlu": "Deasupra și sub diagonala principală",
+              "enunt": "Afișează pe o linie `deasupra diagonalei:` urmat de elementele aflate strict deasupra diagonalei principale (`i < j`), iar pe a doua linie `sub diagonala:` urmat de elementele aflate strict sub ea (`i > j`). Elementele se parcurg linie cu linie, de la stânga la dreapta.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită: `a[i][j]` cu `0 ≤ i, j < n`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de linii = numărul de coloane, `1 ≤ n ≤ 10`"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru matricea\n```\n1 2 3\n4 5 6\n7 8 9\n```\nse afișează:\n```\ndeasupra diagonalei: 2 3 6\nsub diagonala: 4 7 8\n```",
+              "indiciu": "Poți parcurge toată matricea și afișa doar elementele cu `i < j`. Mai eficient, pornește bucla interioară direct de la `j = i + 1`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"deasupra diagonalei:\");\nfor (int i = 0; i < n; i++)\n    for (int j = i + 1; j < n; j++)\n        printf(\" %d\", a[i][j]);\nprintf(\"\\n\");\nprintf(\"sub diagonala:\");\nfor (int i = 1; i < n; i++)\n    for (int j = 0; j < i; j++)\n        printf(\" %d\", a[i][j]);\nprintf(\"\\n\");\n",
+              "teste": [
+                {
+                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+                  "output": "deasupra diagonalei: 2 3 6\nsub diagonala: 4 7 8\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "output": "deasupra diagonalei:\nsub diagonala:\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+                  "ascuns": true,
+                  "output": "deasupra diagonalei: 2 3 4 7 8 12\nsub diagonala: 5 9 10 13 14 15\n"
+                },
+                {
+                  "input": "2\n-1 2\n3 -4\n",
+                  "ascuns": true,
+                  "output": "deasupra diagonalei: 2\nsub diagonala: 3\n"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "tip": "fragment",
+              "titlu": "Conturul și interiorul",
+              "enunt": "Afișează pe o linie `contur:` urmat de elementele de pe contur, **în sensul acelor de ceasornic**, pornind din colțul din stânga sus, fiecare o singură dată. Pe a doua linie afișează `interior:` urmat de celelalte elemente, linie cu linie.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită: `a[i][j]` cu `0 ≤ i, j < n`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de linii = numărul de coloane, `1 ≤ n ≤ 10`"
+                }
+              ],
+              "iesire": "Afișează rezultatul direct, cu `printf`.",
+              "exemplu": "Pentru matricea\n```\n 1  2  3  4\n 5  6  7  8\n 9 10 11 12\n13 14 15 16\n```\nse afișează:\n```\ncontur: 1 2 3 4 8 12 16 15 14 13 9 5\ninterior: 6 7 10 11\n```",
+              "indiciu": "Parcurge conturul în 4 bucăți, fără să repeți colțurile: linia `0` de la stânga la dreapta; coloana `n - 1` de sus în jos, fără primul element; linia `n - 1` de la dreapta la stânga, fără ultimul element; coloana `0` de jos în sus, fără capete. Ai grijă la `n = 1`: atunci conturul are un singur element.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n{{cod}}\n    return 0;\n}\n",
+              "solutie": "printf(\"contur:\");\nfor (int j = 0; j < n; j++)\n    printf(\" %d\", a[0][j]);\nfor (int i = 1; i < n; i++)\n    printf(\" %d\", a[i][n - 1]);\nif (n > 1) {\n    for (int j = n - 2; j >= 0; j--)\n        printf(\" %d\", a[n - 1][j]);\n    for (int i = n - 2; i >= 1; i--)\n        printf(\" %d\", a[i][0]);\n}\nprintf(\"\\n\");\nprintf(\"interior:\");\nfor (int i = 1; i < n - 1; i++)\n    for (int j = 1; j < n - 1; j++)\n        printf(\" %d\", a[i][j]);\nprintf(\"\\n\");\n",
+              "teste": [
+                {
+                  "input": "4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+                  "output": "contur: 1 2 3 4 8 12 16 15 14 13 9 5\ninterior: 6 7 10 11\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "output": "contur: 42\ninterior:\n"
+                },
+                {
+                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+                  "ascuns": true,
+                  "output": "contur: 1 2 3 6 9 8 7 4\ninterior: 5\n"
+                },
+                {
+                  "input": "2\n-1 2\n3 -4\n",
+                  "ascuns": true,
+                  "output": "contur: -1 2 -4 3\ninterior:\n"
+                },
+                {
+                  "input": "5\n5 4 3 2 1\n0 0 0 0 0\n1 -1 1 -1 1\n9 8 7 6 5\n2 2 2 2 2\n",
+                  "ascuns": true,
+                  "output": "contur: 5 4 3 2 1 0 1 5 2 2 2 2 2 9 1 0\ninterior: 0 0 0 -1 1 -1 8 7 6\n"
+                }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și matricea `a`, apoi afișează, în ordine, tot ce ai afișat la pașii 1–4.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 10`), apoi `n` linii cu câte `n` numere întregi.",
+              "iesire": "Liniile de la pașii 1, 2, 3 și 4, în această ordine.",
+              "indiciu": "Ai deja toate bucățile; trebuie doar să citești matricea la început.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n\n    // citește n și matricea\n\n\n    {\n        {{cod:t1}}\n    }\n    {\n        {{cod:t2}}\n    }\n    {\n        {{cod:t3}}\n    }\n    {\n        {{cod:t4}}\n    }\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], n;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n\n    {\n        printf(\"matricea:\\n\");\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++)\n                printf(\"%d \", a[i][j]);\n            printf(\"\\n\");\n        }\n    }\n    {\n        printf(\"diagonala principala:\");\n        for (int i = 0; i < n; i++)\n            printf(\" %d\", a[i][i]);\n        printf(\"\\n\");\n        printf(\"diagonala secundara:\");\n        for (int i = 0; i < n; i++)\n            printf(\" %d\", a[i][n - 1 - i]);\n        printf(\"\\n\");\n    }\n    {\n        printf(\"deasupra diagonalei:\");\n        for (int i = 0; i < n; i++)\n            for (int j = i + 1; j < n; j++)\n                printf(\" %d\", a[i][j]);\n        printf(\"\\n\");\n        printf(\"sub diagonala:\");\n        for (int i = 1; i < n; i++)\n            for (int j = 0; j < i; j++)\n                printf(\" %d\", a[i][j]);\n        printf(\"\\n\");\n    }\n    {\n        printf(\"contur:\");\n        for (int j = 0; j < n; j++)\n            printf(\" %d\", a[0][j]);\n        for (int i = 1; i < n; i++)\n            printf(\" %d\", a[i][n - 1]);\n        if (n > 1) {\n            for (int j = n - 2; j >= 0; j--)\n                printf(\" %d\", a[n - 1][j]);\n            for (int i = n - 2; i >= 1; i--)\n                printf(\" %d\", a[i][0]);\n        }\n        printf(\"\\n\");\n        printf(\"interior:\");\n        for (int i = 1; i < n - 1; i++)\n            for (int j = 1; j < n - 1; j++)\n                printf(\" %d\", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+                  "output": "matricea:\n1 2 3 \n4 5 6 \n7 8 9 \ndiagonala principala: 1 5 9\ndiagonala secundara: 3 5 7\ndeasupra diagonalei: 2 3 6\nsub diagonala: 4 7 8\ncontur: 1 2 3 6 9 8 7 4\ninterior: 5\n"
+                },
+                {
+                  "input": "2\n-1 2\n3 -4\n",
+                  "output": "matricea:\n-1 2 \n3 -4 \ndiagonala principala: -1 -4\ndiagonala secundara: 2 3\ndeasupra diagonalei: 2\nsub diagonala: 3\ncontur: -1 2 -4 3\ninterior:\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+                  "ascuns": true,
+                  "output": "matricea:\n1 2 3 4 \n5 6 7 8 \n9 10 11 12 \n13 14 15 16 \ndiagonala principala: 1 6 11 16\ndiagonala secundara: 4 7 10 13\ndeasupra diagonalei: 2 3 4 7 8 12\nsub diagonala: 5 9 10 13 14 15\ncontur: 1 2 3 4 8 12 16 15 14 13 9 5\ninterior: 6 7 10 11\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "ascuns": true,
+                  "output": "matricea:\n42 \ndiagonala principala: 42\ndiagonala secundara: 42\ndeasupra diagonalei:\nsub diagonala:\ncontur: 42\ninterior:\n"
+                },
+                {
+                  "input": "5\n5 4 3 2 1\n0 0 0 0 0\n1 -1 1 -1 1\n9 8 7 6 5\n2 2 2 2 2\n",
+                  "ascuns": true,
+                  "output": "matricea:\n5 4 3 2 1 \n0 0 0 0 0 \n1 -1 1 -1 1 \n9 8 7 6 5 \n2 2 2 2 2 \ndiagonala principala: 5 0 1 6 2\ndiagonala secundara: 1 0 1 8 2\ndeasupra diagonalei: 4 3 2 1 0 0 0 -1 1 5\nsub diagonala: 0 1 -1 9 8 7 2 2 2 2\ncontur: 5 4 3 2 1 0 1 5 2 2 2 2 2 9 1 0\ninterior: 0 0 0 -1 1 -1 8 7 6\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "interschimbare-coloane",
+          "titlu": "Interschimbarea a două coloane",
+          "sursa": "Setul 3, problema 9",
+          "enunt": "Se citește o matrice `a` cu `m` linii și `n` coloane și indicii `c1`, `c2` a două coloane, apoi `l1`, `l2` a două linii. Interschimbă coloanele `c1` și `c2`, apoi liniile `l1` și `l2`, și afișează matricea obținută. Indicii se numără de la 0.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "fragment",
+              "titlu": "Interschimbarea a două coloane",
+              "enunt": "Interschimbă coloanele `c1` și `c2` ale matricei: pe fiecare linie `i`, schimbă între ele `a[i][c1]` și `a[i][c2]`.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită; o modifici"
+                },
+                {
+                  "nume": "m",
+                  "tip": "int",
+                  "rol": "numărul de linii, `1 ≤ m ≤ 10`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de coloane, `1 ≤ n ≤ 10`"
+                },
+                {
+                  "nume": "c1",
+                  "tip": "int",
+                  "rol": "indicele primei coloane, `0 ≤ c1 < n`"
+                },
+                {
+                  "nume": "c2",
+                  "tip": "int",
+                  "rol": "indicele celei de-a doua coloane, `0 ≤ c2 < n`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică `a`; `main`-ul ascuns afișează apoi matricea.",
+              "exemplu": "Pentru matricea\n```\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\nși `c1 = 0`, `c2 = 2`, `main`-ul ascuns afișează:\n```\n3 2 1 4 \n7 6 5 8 \n11 10 9 12\n```",
+              "indiciu": "O singură buclă, pe linii. Pe fiecare linie faci o interschimbare obișnuită cu o variabilă `aux`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], m, n, c1, c2;\n    scanf(\"%d%d\", &m, &n);\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    scanf(\"%d%d\", &c1, &c2);\n{{cod}}\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++)\n            printf(\"%d \", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+              "solutie": "for (int i = 0; i < m; i++) {\n    int aux = a[i][c1];\n    a[i][c1] = a[i][c2];\n    a[i][c2] = aux;\n}\n",
+              "teste": [
+                {
+                  "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n0 2\n",
+                  "output": "3 2 1 4 \n7 6 5 8 \n11 10 9 12 \n"
+                },
+                {
+                  "input": "2 2\n1 2\n3 4\n1 1\n",
+                  "output": "1 2 \n3 4 \n"
+                },
+                {
+                  "input": "1 3\n7 8 9\n2 0\n",
+                  "ascuns": true,
+                  "output": "9 8 7 \n"
+                },
+                {
+                  "input": "4 2\n1 -1\n2 -2\n3 -3\n4 -4\n1 0\n",
+                  "ascuns": true,
+                  "output": "-1 1 \n-2 2 \n-3 3 \n-4 4 \n"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "tip": "fragment",
+              "titlu": "Interschimbarea a două linii",
+              "enunt": "Varianta pentru linii: interschimbă liniile `l1` și `l2` ale matricei.",
+              "variabile": [
+                {
+                  "nume": "a",
+                  "tip": "int a[10][10]",
+                  "rol": "matricea, deja citită; o modifici"
+                },
+                {
+                  "nume": "m",
+                  "tip": "int",
+                  "rol": "numărul de linii, `1 ≤ m ≤ 10`"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de coloane, `1 ≤ n ≤ 10`"
+                },
+                {
+                  "nume": "l1",
+                  "tip": "int",
+                  "rol": "indicele primei linii, `0 ≤ l1 < m`"
+                },
+                {
+                  "nume": "l2",
+                  "tip": "int",
+                  "rol": "indicele celei de-a doua linii, `0 ≤ l2 < m`"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Modifică `a`; `main`-ul ascuns afișează apoi matricea.",
+              "exemplu": "Pentru matricea\n```\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\nși `l1 = 0`, `l2 = 2`, `main`-ul ascuns afișează:\n```\n9 10 11 12 \n5 6 7 8 \n1 2 3 4\n```",
+              "indiciu": "Exact ca la pasul anterior, dar bucla merge pe coloane (`j`) și schimbi `a[l1][j]` cu `a[l2][j]`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], m, n, l1, l2;\n    scanf(\"%d%d\", &m, &n);\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    scanf(\"%d%d\", &l1, &l2);\n{{cod}}\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++)\n            printf(\"%d \", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+              "solutie": "for (int j = 0; j < n; j++) {\n    int aux = a[l1][j];\n    a[l1][j] = a[l2][j];\n    a[l2][j] = aux;\n}\n",
+              "teste": [
+                {
+                  "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n0 2\n",
+                  "output": "9 10 11 12 \n5 6 7 8 \n1 2 3 4 \n"
+                },
+                {
+                  "input": "1 3\n4 5 6\n0 0\n",
+                  "output": "4 5 6 \n"
+                },
+                {
+                  "input": "3 1\n1\n2\n3\n2 1\n",
+                  "ascuns": true,
+                  "output": "1 \n3 \n2 \n"
+                },
+                {
+                  "input": "2 3\n1 2 3\n4 5 6\n1 0\n",
+                  "ascuns": true,
+                  "output": "4 5 6 \n1 2 3 \n"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "tip": "fragment",
+              "titlu": "Verificarea indicilor",
+              "enunt": "Indicii citiți de la tastatură pot fi greșiți. Setează `ok` la `1` dacă **ambii** indici `x` și `y` sunt între `0` și `lim - 1`, și la `0` în caz contrar.",
+              "variabile": [
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "primul indice (orice număr întreg)"
+                },
+                {
+                  "nume": "y",
+                  "tip": "int",
+                  "rol": "al doilea indice (orice număr întreg)"
+                },
+                {
+                  "nume": "lim",
+                  "tip": "int",
+                  "rol": "numărul de linii sau de coloane, `lim ≥ 1`"
+                },
+                {
+                  "nume": "ok",
+                  "tip": "int",
+                  "rol": "rezultatul: `1` = indici valizi, `0` = invalizi"
+                }
+              ],
+              "iesire": "**Nu afișa nimic.** Setează `ok`; `main`-ul ascuns afișează `ok = …`.",
+              "exemplu": "Pentru `x = 0`, `y = 4` și `lim = 4`, indicele `4` nu e valid (indicii merg de la 0 la 3), deci `ok = 0` și se afișează:\n```\nok = 0\n```",
+              "indiciu": "Un indice `x` e valid dacă `x >= 0 && x < lim`. Combină condițiile pentru `x` și `y` cu `&&`.",
+              "cod_initial": "",
+              "harness": "#include <stdio.h>\n\nint main(void)\n{\n    int x, y, lim, ok = -1;\n    scanf(\"%d%d%d\", &x, &y, &lim);\n{{cod}}\n    printf(\"ok = %d\\n\", ok);\n    return 0;\n}\n",
+              "solutie": "ok = (x >= 0 && x < lim && y >= 0 && y < lim);\n",
+              "teste": [
+                {
+                  "input": "0 4 4\n",
+                  "output": "ok = 0\n"
+                },
+                {
+                  "input": "1 2 3\n",
+                  "output": "ok = 1\n"
+                },
+                {
+                  "input": "-1 0 5\n",
+                  "ascuns": true,
+                  "output": "ok = 0\n"
+                },
+                {
+                  "input": "0 0 1\n",
+                  "ascuns": true,
+                  "output": "ok = 1\n"
+                },
+                {
+                  "input": "3 9 10\n",
+                  "ascuns": true,
+                  "output": "ok = 1\n"
+                },
+                {
+                  "input": "2 -7 3\n",
+                  "ascuns": true,
+                  "output": "ok = 0\n"
+                }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `m`, `n`, matricea, apoi `c1 c2` și `l1 l2`.\n\nDacă indicii coloanelor sunt valizi, interschimbă coloanele; altfel afișează `coloane invalide`. Apoi, dacă indicii liniilor sunt valizi, interschimbă liniile; altfel afișează `linii invalide`. La final afișează matricea, câte o linie pe rând.",
+              "intrare": "Pe prima linie `m n` (`1 ≤ m, n ≤ 10`), apoi `m` linii cu câte `n` numere, apoi o linie cu `c1 c2` și una cu `l1 l2`.",
+              "iesire": "Eventualele mesaje `coloane invalide` / `linii invalide`, apoi matricea finală.",
+              "indiciu": "Codul de la pasul 3 lucrează cu `x`, `y`, `lim` și `ok`. Îl poți folosi de două ori: o dată cu `x = c1`, `y = c2`, `lim = n`, apoi cu `x = l1`, `y = l2`, `lim = m`.",
+              "cod_initial": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], m, n, c1, c2, l1, l2;\n    int x, y, lim, ok;\n\n    // citește m, n, matricea, c1, c2, l1, l2\n\n\n    // coloanele: verifică indicii, apoi interschimbă sau afișează \"coloane invalide\"\n    {\n        {{cod:t3}}\n    }\n    {\n        {{cod:t1}}\n    }\n\n    // liniile: la fel\n    {\n        {{cod:t2}}\n    }\n\n    // afișează matricea\n\n\n    return 0;\n}\n",
+              "solutie": "#include <stdio.h>\n\nint main(void)\n{\n    int a[10][10], m, n, c1, c2, l1, l2;\n\n    scanf(\"%d%d\", &m, &n);\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    scanf(\"%d%d\", &c1, &c2);\n    scanf(\"%d%d\", &l1, &l2);\n\n    if (c1 >= 0 && c1 < n && c2 >= 0 && c2 < n) {\n        for (int i = 0; i < m; i++) {\n            int aux = a[i][c1];\n            a[i][c1] = a[i][c2];\n            a[i][c2] = aux;\n        }\n    } else {\n        printf(\"coloane invalide\\n\");\n    }\n\n    if (l1 >= 0 && l1 < m && l2 >= 0 && l2 < m) {\n        for (int j = 0; j < n; j++) {\n            int aux = a[l1][j];\n            a[l1][j] = a[l2][j];\n            a[l2][j] = aux;\n        }\n    } else {\n        printf(\"linii invalide\\n\");\n    }\n\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++)\n            printf(\"%d \", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n0 3\n1 2\n",
+                  "output": "4 2 3 1 \n12 10 11 9 \n8 6 7 5 \n"
+                },
+                {
+                  "input": "2 2\n1 2\n3 4\n0 5\n0 1\n",
+                  "output": "coloane invalide\n3 4 \n1 2 \n"
+                },
+                {
+                  "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n-1 0\n3 0\n",
+                  "ascuns": true,
+                  "output": "coloane invalide\nlinii invalide\n1 2 3 \n4 5 6 \n7 8 9 \n"
+                },
+                {
+                  "input": "1 1\n5\n0 0\n0 0\n",
+                  "ascuns": true,
+                  "output": "5 \n"
+                },
+                {
+                  "input": "2 4\n1 2 3 4\n5 6 7 8\n3 0\n2 1\n",
+                  "ascuns": true,
+                  "output": "linii invalide\n4 2 3 1 \n8 6 7 5 \n"
                 }
               ]
             }

@@ -1,14 +1,7 @@
 // Long-lived worker that holds Clang (≈100 MB, loaded once) and compiles C to wasm32-wasi.
 import { runClang } from '@yowasp/clang';
+import { CFLAGS } from '../source.js';
 
-export const CFLAGS = [
-  '-std=gnu17', '-Wall', '-O0', // -O0 like in the lab: UB bugs (e.g. /0) trap instead of being optimized away
-  '-fno-color-diagnostics',
-  // wasm-ld's default stack is only 64 KB; local arrays like `int v[100000]`
-  // would silently corrupt memory. Give 8 MB, like a typical Linux stack.
-  '-Wl,-z,stack-size=8388608',
-  '-lm',
-];
 
 const decoder = new TextDecoder();
 let ready = null;

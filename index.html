@@ -9,6 +9,11 @@
 <body>
   <header class="topbar">
     <div class="brand">mozai<span>C</span></div>
+    <nav class="picker" aria-label="Alege problema">
+      <select id="pick-chapter" aria-label="Capitol"></select>
+      <select id="pick-problem" aria-label="Problemă"></select>
+      <button id="btn-recap" class="ghost small" title="Recapitularea capitolului">📘 Recapitulare</button>
+    </nav>
     <div id="compiler-status" class="compiler-status" role="status">
       <span class="dot"></span><span class="label">Se pregătește compilatorul…</span>
       <div class="bar"><div class="fill"></div></div>
@@ -25,6 +30,12 @@
         <h2 id="task-title"></h2>
         <div id="task-text" class="task-text"></div>
         <div id="task-signature" class="signature"></div>
+        <div class="helpers">
+          <button id="btn-hint" class="ghost small">💡 Indiciu</button>
+          <button id="btn-solution" class="ghost small">🔑 Vezi soluția</button>
+        </div>
+        <div id="hint" class="hint-box" hidden></div>
+        <div id="solution" class="solution-box" hidden></div>
       </article>
     </section>
 
@@ -39,11 +50,17 @@
         </div>
       </div>
       <div id="editor" class="editor"></div>
-      <div id="results" class="results" aria-live="polite">
-        <p class="hint">Scrie codul și apasă <b>Rulează</b>. Programul tău va fi compilat și rulat pe teste, direct în browser.</p>
-      </div>
+      <div id="results" class="results" aria-live="polite"></div>
     </section>
   </main>
+
+  <dialog id="recap" class="recap">
+    <form method="dialog" class="recap-head">
+      <h2 id="recap-title"></h2>
+      <button class="ghost small" aria-label="Închide">✕</button>
+    </form>
+    <div id="recap-body" class="recap-body"></div>
+  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>

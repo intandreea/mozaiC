@@ -8,6 +8,8 @@ import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
 import content from './content/continut.json';
 import { judge, preloadCompiler, TIME_LIMIT_MS } from './judge.js';
+import { fillTemplate } from './source.js';
+import { markdown, inline, escapeHtml } from './markdown.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -17,36 +19,33 @@ const store = {
   set(key, val) { try { localStorage.setItem('mozaic:' + key, val); } catch { /* ignore */ } },
 };
 
-// ---------- state ----------
-const chapter = content.capitole[0];
-const problem = chapter.probleme[0];
-let taskIndex = Math.min(Number(store.get(`${problem.id}:task`)) || 0, problem.taskuri.length - 1);
+// ---------- state: which chapter / problem / task is open ----------
+const clampIndex = (v, len) => Math.min(Math.max(Number(v) || 0, 0), len - 1);
+let chapterIndex = clampIndex(store.get('chapter'), content.capitole.length);
+let problemIndex = 0;
+let taskIndex = 0;
 let running = false;
 let compilerReady = false;
 
-const task = () => problem.taskuri[taskIndex];
-const key = (t = task()) => `${chapter.id}/${problem.id}/${t.id}`;
-const isDone = t => store.get(key(t) + ':done') === '1';
+const chapter = () => content.capitole[chapterIndex];
+const problem = () => chapter().probleme[problemIndex];
+const task = () => problem().taskuri[taskIndex];
+const key = (t = task(), p = problem()) => `${chapter().id}/${p.id}/${t.id}`;
+const isDone = (t, p) => store.get(key(t, p) + ':done') === '1';
+const problemDone = p => p.taskuri.every(t => isDone(t, p));
 
-/** Starting code for a task: saved code, else cod_initial with the previous task's code spliced in. */
+/** Code for a task: what the student saved, else the starting code (with earlier tasks' code filled in). */
 function codeFor(i) {
-  const t = problem.taskuri[i];
-  const saved = store.get(key(t) + ':code');
-  if (saved !== null) return saved;
-  return initialCode(i);
+  const saved = store.get(key(problem().taskuri[i]) + ':code');
+  return saved !== null ? saved : initialCode(i);
 }
 function initialCode(i) {
-  const t = problem.taskuri[i];
-  const previous = i > 0 ? codeFor(i - 1).trim() + '\n' : '';
-  return (t.cod_initial ?? '').replace('{{cod_anterior}}', previous);
-}
-
-// ---------- tiny, safe text formatting: paragraphs + `code` ----------
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-function formatText(s) {
-  return s.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>`).join('');
+  const tasks = problem().taskuri;
+  const codeOf = id => {
+    const j = tasks.findIndex(t => t.id === id);
+    return j >= 0 && j !== i ? codeFor(j) : '';
+  };
+  return fillTemplate(tasks[i].cod_initial ?? '', codeOf, tasks[i - 1]?.id);
 }
 
 // ---------- editor ----------
@@ -66,7 +65,7 @@ const editor = new EditorView({
     ...(dark ? [oneDark] : []),
   ],
 });
-// Programmatic loads aren't saved, so a task's starting code keeps following the previous task until edited.
+// Programmatic loads aren't saved, so a task's starting code keeps following earlier tasks until edited.
 let loadingCode = false;
 function setCode(code) {
   loadingCode = true;
@@ -74,70 +73,110 @@ function setCode(code) {
   loadingCode = false;
 }
 
-// ---------- task info: parameters, return value, input/output, functions already written ----------
-const inlineCode = s => `<code>${escapeHtml(s)}</code>`;
-const rich = s => escapeHtml(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+// ---------- task info panel ----------
 const section = (title, body) => `<section class="info"><h3>${title}</h3>${body}</section>`;
+const varList = vars => `<dl class="params">${vars.map(p => `
+  <dt><code>${escapeHtml(p.nume)}</code><span class="type">${escapeHtml(p.tip)}</span></dt>
+  <dd>${inline(p.rol)}</dd>`).join('')}</dl>`;
 
 function renderTaskInfo(t, i) {
   let html = '';
-  if (t.semnatura) html += section('Semnătura funcției', `<pre>${escapeHtml(t.semnatura)}</pre>`);
-
-  if (t.parametri?.length) {
-    html += section('Ce primește funcția', `<dl class="params">${t.parametri.map(p => `
-      <dt>${inlineCode(p.nume)}<span class="type">${escapeHtml(p.tip)}</span></dt>
-      <dd>${rich(p.rol)}</dd>`).join('')}</dl>`);
-  } else if (t.tip === 'functie') {
-    html += section('Ce primește funcția', '<p class="muted">Nu are parametri.</p>');
+  if (t.tip === 'fragment') {
+    html += section('Variabile care există deja', varList(t.variabile ?? []));
+    if (t.iesire) html += section('Ce trebuie să facă codul tău', `<div class="md">${markdown(t.iesire)}</div>`);
   }
 
-  if (t.returneaza) {
+  if (t.tip === 'functie') {
+    html += section('Semnătura funcției', `<pre class="code">${escapeHtml(t.semnatura)}</pre>`);
+    html += section('Ce primește funcția', t.parametri?.length ? varList(t.parametri) : '<p class="muted">Nu are parametri.</p>');
     const r = t.returneaza;
-    html += section('Ce returnează', r.tip === 'void'
-      ? `<p><b>Nimic</b> (${inlineCode('void')}): nu scrie <code>return valoare;</code>. ${rich(r.rol ?? '')}</p>`
-      : `<p>${inlineCode(r.tip)}: ${rich(r.rol)}</p>`);
+    if (r) {
+      html += section('Ce returnează', r.tip === 'void'
+        ? `<p><b>Nimic</b> (<code>void</code>): nu scrie <code>return valoare;</code>. ${inline(r.rol ?? '')}</p>`
+        : `<p><code>${escapeHtml(r.tip)}</code>: ${inline(r.rol)}</p>`);
+    }
   }
 
-  if (t.intrare) html += section('Date de intrare (stdin)', `<p>${rich(t.intrare)}</p>`);
-  if (t.iesire) html += section('Date de ieșire (stdout)', `<p>${rich(t.iesire)}</p>`);
+  if (t.tip === 'program') {
+    if (t.intrare) html += section('Date de intrare (stdin)', `<div class="md">${markdown(t.intrare)}</div>`);
+    if (t.iesire) html += section('Date de ieșire (stdout)', `<div class="md">${markdown(t.iesire)}</div>`);
+  }
 
   // Functions written in earlier steps: they are already in the editor and can be reused.
-  const earlier = problem.taskuri.slice(0, i).filter(p => p.tip === 'functie' && p.semnatura);
+  const earlier = problem().taskuri.slice(0, i).filter(p => p.tip === 'functie' && p.semnatura);
   if (earlier.length) {
     html += section('Funcții scrise deja (le poți folosi)', `<ul class="earlier">${earlier.map(p =>
-      `<li><pre>${escapeHtml(p.semnatura)}</pre><span>${rich(p.returneaza?.rol ?? p.titlu)}</span></li>`).join('')}</ul>`);
+      `<li><pre class="code">${escapeHtml(p.semnatura)}</pre><span>${inline(p.returneaza?.rol ?? p.titlu)}</span></li>`).join('')}</ul>`);
   }
 
-  // Function tasks: a written example (students don't see stdin there). Programs: the first visible test.
+  // Function/fragment tasks: a written example (students don't see stdin there). Programs: the first visible test.
   const example = t.tip === 'program' && t.teste.find(x => !x.ascuns);
   if (t.exemplu) {
-    html += section('Exemplu', `<p>${rich(t.exemplu)}</p>`);
+    html += section('Exemplu', `<div class="md">${markdown(t.exemplu)}</div>`);
   } else if (example) {
     html += section('Exemplu', `<div class="example">
-      <div><div class="label">Input</div><pre>${escapeHtml(example.input)}</pre></div>
-      <div><div class="label">Output</div><pre>${escapeHtml(example.output)}</pre></div></div>`);
+      <div><div class="label">Input</div><pre class="code">${escapeHtml(example.input)}</pre></div>
+      <div><div class="label">Output</div><pre class="code">${escapeHtml(example.output)}</pre></div></div>`);
   }
   return html;
 }
 
+const TYPE_HINT = {
+  functie: 'Scrie doar funcția cerută. Un <code>main</code> ascuns o va apela pe fiecare test.',
+  fragment: 'Scrie doar codul cerut. El va fi pus în interiorul unui <code>main</code> ascuns, unde variabilele de mai sus există deja.',
+  program: 'Scrie programul complet: citește datele (stdin) și afișează rezultatul (stdout).',
+};
+
+// ---------- pickers (chapter / problem) ----------
+function renderPickers() {
+  $('#pick-chapter').innerHTML = content.capitole.map((c, i) =>
+    `<option value="${i}" ${i === chapterIndex ? 'selected' : ''}>${escapeHtml(c.titlu)}</option>`).join('');
+  $('#pick-chapter').hidden = content.capitole.length < 2;
+  $('#pick-problem').innerHTML = chapter().probleme.map((p, i) =>
+    `<option value="${i}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}</option>`).join('');
+}
+
+function openChapter(i) {
+  chapterIndex = i;
+  store.set('chapter', String(i));
+  problemIndex = clampIndex(store.get(`${chapter().id}:problem`), chapter().probleme.length);
+  openProblem(problemIndex);
+}
+function openProblem(i) {
+  problemIndex = i;
+  store.set(`${chapter().id}:problem`, String(i));
+  taskIndex = clampIndex(store.get(`${chapter().id}/${problem().id}:task`), problem().taskuri.length);
+  renderPickers();
+  renderTask();
+}
+$('#pick-chapter').addEventListener('change', e => { if (!running) openChapter(Number(e.target.value)); });
+$('#pick-problem').addEventListener('change', e => { if (!running) openProblem(Number(e.target.value)); });
+
 // ---------- render statement ----------
-function renderTask() {
-  const t = task();
-  store.set(`${problem.id}:task`, String(taskIndex));
-  $('#crumbs').textContent = `${chapter.titlu} › ${problem.titlu}`;
-  $('#problem-title').textContent = problem.titlu;
-  $('#problem-text').textContent = problem.enunt;
-  $('#steps').innerHTML = problem.taskuri.map((s, i) => `
-    <li><button data-i="${i}" class="${i === taskIndex ? 'active' : ''} ${isDone(s) ? 'done' : ''}">
-      ${i + 1}. ${escapeHtml(s.tip === 'program' ? 'Problema finală' : s.titlu)}
+function renderSteps() {
+  $('#steps').innerHTML = problem().taskuri.map((s, i) => `
+    <li><button data-i="${i}" class="${i === taskIndex ? 'active' : ''} ${isDone(s, problem()) ? 'done' : ''}">
+      ${i + 1}. ${escapeHtml(s.tip === 'program' ? 'Programul complet' : s.titlu)}
     </button></li>`).join('');
+}
+
+function renderTask() {
+  const t = task(), p = problem();
+  store.set(`${chapter().id}/${p.id}:task`, String(taskIndex));
+  $('#crumbs').textContent = `${chapter().titlu} › ${p.sursa ?? p.titlu}`;
+  $('#problem-title').textContent = p.titlu;
+  $('#problem-text').innerHTML = inline(p.enunt);
+  renderSteps();
   $('#task-title').textContent = t.titlu;
-  $('#task-text').innerHTML = formatText(t.enunt);
+  $('#task-text').innerHTML = markdown(t.enunt);
   $('#task-signature').innerHTML = renderTaskInfo(t, taskIndex);
+  $('#hint').hidden = true;
+  $('#hint').innerHTML = markdown(t.indiciu ?? '');
+  $('#btn-hint').hidden = !t.indiciu;
+  $('#solution').hidden = true;
+  $('#btn-solution').hidden = !t.solutie;
   setCode(codeFor(taskIndex));
-  $('#results').innerHTML = `<p class="hint">${t.tip === 'functie'
-    ? 'Scrie doar funcția cerută. Un <code>main</code> ascuns o va apela pe fiecare test.'
-    : 'Scrie programul complet: citește de la tastatură (stdin) și afișează rezultatul (stdout).'}</p>`;
+  $('#results').innerHTML = `<p class="hint">${TYPE_HINT[t.tip] ?? ''}</p>`;
 }
 
 $('#steps').addEventListener('click', e => {
@@ -146,6 +185,31 @@ $('#steps').addEventListener('click', e => {
   taskIndex = Number(b.dataset.i);
   renderTask();
 });
+
+// ---------- hint, solution, recap ----------
+$('#btn-hint').addEventListener('click', () => { $('#hint').hidden = !$('#hint').hidden; });
+
+$('#btn-solution').addEventListener('click', () => {
+  const box = $('#solution');
+  if (!box.hidden) { box.hidden = true; return; }
+  if (!confirm('Sigur vrei să vezi soluția? Încearcă întâi singur, eventual cu indiciul.')) return;
+  box.innerHTML = `<div class="solution-head"><span>Soluția de referință</span>
+      <button class="ghost small" id="btn-use-solution">Pune-o în editor</button></div>
+    <pre class="code">${escapeHtml(task().solutie)}</pre>`;
+  box.hidden = false;
+  $('#btn-use-solution').addEventListener('click', () => {
+    if (!confirm('Codul tău din editor va fi înlocuit cu soluția. Continui?')) return;
+    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: task().solutie } });
+  });
+});
+
+$('#btn-recap').addEventListener('click', () => {
+  $('#recap-title').textContent = `Recapitulare: ${chapter().titlu}`;
+  $('#recap-body').innerHTML = markdown(chapter().recapitulare ?? 'Nu există încă o recapitulare pentru acest capitol.');
+  $('#recap').showModal();
+});
+// close the recap when clicking outside it
+$('#recap').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 $('#btn-reset').addEventListener('click', () => {
   if (!confirm('Sigur vrei să înlocuiești codul tău cu cel inițial?')) return;
@@ -214,7 +278,7 @@ async function run() {
   if (running || !compilerReady) return;
   running = true;
   $('#btn-run').disabled = true;
-  const t = task();
+  const t = task(), p = problem();
   const out = $('#results');
   out.innerHTML = '<p class="verdict busy">Se compilează…</p>';
 
@@ -242,15 +306,16 @@ async function run() {
     paint(`<p class="verdict ${all ? 'ok' : 'bad'}">${all ? '✓' : '✗'} ${passed} din ${res.results.length} teste trecute</p>`);
 
     if (all) {
-      store.set(key(t) + ':done', '1');
-      const hasNext = taskIndex < problem.taskuri.length - 1;
-      out.insertAdjacentHTML('beforeend', `<div class="success-note">${hasNext
+      store.set(key(t, p) + ':done', '1');
+      const hasNextTask = taskIndex < p.taskuri.length - 1;
+      const hasNextProblem = problemIndex < chapter().probleme.length - 1;
+      out.insertAdjacentHTML('beforeend', `<div class="success-note">${hasNextTask
         ? 'Bravo! Poți trece la pasul următor; codul tău va fi păstrat.<button class="primary" id="btn-next">Pasul următor →</button>'
-        : 'Bravo! Ai rezolvat problema completă. 🎉'}</div>`);
+        : `Bravo! Ai rezolvat problema completă. 🎉${hasNextProblem ? '<button class="primary" id="btn-next-problem">Problema următoare →</button>' : ''}`}</div>`);
       $('#btn-next')?.addEventListener('click', () => { taskIndex++; renderTask(); });
-      // refresh step pills (✓)
-      const pill = $(`#steps button[data-i="${taskIndex}"]`);
-      pill?.classList.add('done');
+      $('#btn-next-problem')?.addEventListener('click', () => openProblem(problemIndex + 1));
+      renderSteps();
+      renderPickers();
     }
   } catch (e) {
     out.innerHTML = `<p class="verdict bad">Eroare internă: ${escapeHtml(String(e))}</p>`;
@@ -263,4 +328,4 @@ async function run() {
 
 $('#btn-run').addEventListener('click', run);
 window.__mozaicEditor = editor; // handle for automated browser tests
-renderTask();
+openChapter(chapterIndex);

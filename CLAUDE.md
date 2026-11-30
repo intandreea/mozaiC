@@ -6,7 +6,7 @@ Problemele sunt împărțite pe capitole. Fiecare problemă e descompusă în ta
 rezolvate în ordine, construiesc împreună problema mare. Taskurile apar ca flashcard-uri:
 enunț → editor de cod → „Rulează” → rezultatul testelor.
 
-**Interfața este în limba română.** Conținutul JSON folosește chei în română (`capitole`, `enunt`,
+**Interfața este în limba română.** Conținutul folosește chei în română (`capitole`, `enunt`,
 `teste`…), iar codul JS folosește identificatori și comentarii în engleză.
 
 ## Decizii luate
@@ -16,88 +16,93 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
   input-ul de la început (stdin), iar output-ul (stdout) se compară cu cel așteptat.
 - **Compilatorul + testele decid ✓/✗.** AI-ul nu judecă corectitudinea. Dacă se adaugă, doar explică
   de ce a picat un test și dă indicii.
-- **Conținutul se generează o singură dată** din cursuri și problemele recomandate (fișiere puse de
-  utilizator în proiect înainte de pasul 2) și se salvează ca JSON. Aplicația doar le citește.
+- **Conținutul se generează din materialele cursului** (`PCLP_docs/`, PDF-uri: cursurile cap. 5–9 și
+  seturile de laborator S3–S8 + probleme propuse). **`PCLP_docs/` nu se urcă în repo** (e în `.gitignore`:
+  repo-ul e public, iar materialele aparțin cursului).
+- **Soluțiile de referință sunt mereu disponibile** („Vezi soluția”, cu confirmare), plus un **indiciu**
+  pe fiecare task și o **recapitulare** pe fiecare capitol.
 - **Claude Code scrie codul**, utilizatorul testează.
 - Repo: https://github.com/intandreea/mozaiC — public, deploy automat pe GitHub Pages
   (`.github/workflows/deploy.yml`, la fiecare push pe `main`). Site: https://intandreea.github.io/mozaiC/
 
-## Stack (confirmat în pasul 1)
+## Stack
 - Vite 8 + JavaScript simplu (fără framework). `base: '/mozaiC/'`.
 - Editor: CodeMirror 6 + `@codemirror/lang-cpp`, temă one-dark pe dark mode. Indentare de 4 spații
-  (`indentUnit` + `tabSize`; implicit era 2, iar Enter muta linia nouă cu jumătate de nivel înapoi). Ligaturile de font sunt
-  dezactivate (altfel `<=` apare ca `≤`).
+  (`indentUnit` + `tabSize`; implicit era 2, iar Enter muta linia nouă cu jumătate de nivel înapoi).
+  Ligaturile de font sunt dezactivate (altfel `<=` apare ca `≤`).
 - Compilator: `@yowasp/clang` (LLVM 22, versiune fixată exact în package.json), include sysroot-ul
   wasi-libc. ~104 MB necomprimat (~23 MB gzip), descărcat o singură dată, apoi din cache-ul browserului.
   Trebuie exclus din `optimizeDeps` (își încarcă fișierele cu `new URL(..., import.meta.url)`).
 - Rulare: `@bjorn3/browser_wasi_shim` — stdin din test, stdout/stderr captate.
-- Progres în `localStorage` (cheile `mozaic:<capitol>/<problema>/<task>:code` și `:done`).
+- Progres în `localStorage`, prefix `mozaic:` (`<capitol>/<problema>/<task>:code` și `:done`,
+  plus capitolul/problema/taskul deschis).
 
 ## Arhitectura
-- `src/workers/compiler.worker.js` — worker permanent cu Clang. Flaguri: `-std=gnu17 -Wall -O0
-  -Wl,-z,stack-size=8388608 -lm`. `-O0` intenționat: la `-O1` comportamentul nedefinit (ex. `/0`)
-  era optimizat și apărea ca „răspuns greșit” în loc de eroare. Stiva de 8 MB pentru tablouri locale mari.
-- `src/workers/runner.worker.js` — rulează programul compilat (`WebAssembly.Module` trimis prin
-  postMessage) pe un test. Limită de output 1 MB. Clasifică erorile: împărțire la zero, acces în
-  afara memoriei, depășire de stivă, abort.
+- `src/source.js` — **comun browser + Node**: `CFLAGS`, `buildSource` (ce se compilează pentru fiecare
+  tip de task), `normalize` (compararea output-ului), `fillTemplate` (codul inițial).
+  Flaguri: `-std=gnu17 -Wall -O0 -Wl,-z,stack-size=8388608 -lm`. `-O0` intenționat: la `-O1`
+  comportamentul nedefinit (ex. `/0`) era optimizat și apărea ca „răspuns greșit”. Stivă de 8 MB.
+- `src/workers/compiler.worker.js` — worker permanent cu Clang.
+- `src/workers/runner.worker.js` — rulează programul compilat pe un test. Limită de output 1 MB.
+  Clasifică erorile: împărțire la zero, acces în afara memoriei, depășire de stivă, abort.
 - `src/judge.js` — compilează → rulează fiecare test cu limită de 4 s (worker-ul e oprit cu
-  `terminate()` și recreat) → compară output-ul (ignoră spațiile de la final de linie și liniile goale
-  de la final). După primul timeout, testele rămase nu mai sunt rulate.
-- `src/main.js` — interfața. `src/content/continut.json` — conținutul.
+  `terminate()` și recreat) → compară. După primul timeout, testele rămase nu mai sunt rulate.
+- `src/main.js` — interfața (alegere capitol/problemă, pași, panoul taskului, indiciu, soluție,
+  recapitulare în `<dialog>`). `src/markdown.js` — Markdown minimal și sigur pentru textele din conținut.
 
-## Cum se verifică un task
-1. **Task de tip funcție.** Utilizatorul scrie doar funcția. Sursa compilată = codul lui + `#line 1
-   "harness.c"` + `harness` (un `main` ascuns care **citește input-ul testului din stdin**, apelează
-   funcția și afișează rezultatul). Astfel toate testele au același format input/output, iar
-   numerele de linie din erori corespund editorului.
-2. **Problema finală, program complet.** Primește input pe stdin, output-ul se compară pe 3–5 teste
-   (unele ascunse: se afișează doar ✓/✗, fără input/output).
-3. Panoul taskului arată mereu: semnătura, parametrii (nume, tip, rol), ce returnează (sau „Nimic” la
-   `void`), intrare/ieșire la programe, funcțiile scrise la pașii anteriori și un exemplu (`exemplu` la
-   funcții; primul test vizibil la programe). **Fiecare task de tip funcție trebuie să aibă `parametri`
-   și `returneaza`.**
-4. Codul taskurilor anterioare e reutilizat: `cod_initial` poate conține `{{cod_anterior}}`, înlocuit
-   cu codul salvat la taskul precedent (cât timp utilizatorul n-a editat taskul curent).
+## Conținutul: cum se scrie și cum se generează
+- **Sursa:** `content-src/<capitol>.mjs` (un modul JS per capitol, ordinea în `content-src/index.mjs`).
+  Codul C se scrie cu `String.raw` (helperul `c`), ca `\n` să rămână escape de C. Helperi în
+  `content-src/helpers.mjs` (harness pentru fragmente, citire/afișare vectori și matrice, `inp(...)`).
+- **Generare:** `npm run content` → `scripts/build-content.mjs` → `src/content/continut.json`
+  (fișier generat, nu se editează de mână). Scriptul:
+  1. compilează **soluția de referință** (`solutie`) a fiecărui task cu aceleași flaguri ca aplicația;
+     trebuie să compileze **fără warning-uri** și să se termine cu 0;
+  2. **output-urile așteptate nu se scriu niciodată de mână**: sunt output-ul soluției pe fiecare input;
+  3. verifică faptul că un răspuns gol **pică** testele (altfel testele nu verifică nimic);
+  4. verifică câmpurile obligatorii; înlocuiește `{{iesire}}` din `exemplu` cu output-ul primului test vizibil.
+- După orice schimbare de conținut: `npm run content`, apoi verificare în browser.
+- Stilul enunțurilor: indici de la 0, format de output exact (etichete fără diacritice, ex.
+  `pare: 2 4`), fiecare element precedat de un spațiu; programele interactive din laborator se adaptează
+  la input complet pe stdin; se sar problemele cu fișiere (cap. 10, nepredat) și întrebările teoretice;
+  `gets()` → `fgets()`.
+
+## Tipuri de taskuri
+1. **`fragment`** (capitolele dinainte de funcții, S3–S4): utilizatorul scrie cod care va fi pus **în
+   interiorul unui `main` ascuns**, într-un bloc propriu. `harness` e un program complet cu o linie
+   `{{cod}}`; directivele `#line` păstrează numerele de linie din editor. Panoul arată **variabilele care
+   există deja** (`variabile`: nume, tip, rol) și **ce trebuie să facă codul** (`iesire`: afișează sau doar
+   modifică variabile, iar `main`-ul ascuns afișează).
+2. **`functie`** (de la S5): utilizatorul scrie doar funcția; sursa = codul lui + `harness` (un `main`
+   ascuns care citește input-ul testului din stdin, apelează funcția și afișează). Obligatoriu:
+   `semnatura`, `parametri`, `returneaza` (tip `void` → afișat „Nimic”), `exemplu`.
+3. **`program`** (ultimul pas al fiecărei probleme): program complet; obligatoriu `intrare`, `iesire`.
+- Testele ascunse (`ascuns: true`) arată doar ✓/✗.
+- Codul pașilor anteriori e reutilizat: în `cod_initial`, o linie care conține doar `{{cod:ID}}` (sau
+  `{{cod_anterior}}`) se înlocuiește cu codul acelui task, indentat ca placeholder-ul. La fragmente,
+  placeholder-ul stă într-un bloc `{ }`, ca variabilele locale din pași diferiți să nu se ciocnească.
+
+## Format de conținut (câmpuri)
+- Capitol: `id`, `titlu`, `sursa`, `recapitulare` (Markdown), `probleme`.
+- Problemă: `id`, `titlu`, `sursa` (ex. „Setul 3, problema 1”), `enunt`, `taskuri`.
+- Task: `id`, `tip`, `titlu`, `enunt` (Markdown), `indiciu`, `solutie`, `cod_initial`, `teste: [{input, ascuns}]`
+  (+ `output` adăugat la generare) și câmpurile tipului (vezi mai sus).
+- Markdown suportat: paragrafe, `### titlu`, liste `- `, blocuri ``` / ~~~, `cod`, **bold**.
 
 ## Limitări cunoscute (WebAssembly)
 - Dereferențierea lui `NULL` și depășirile mici de tablou **nu** dau eroare (adresa 0 e memorie validă
   în wasm). Doar accesele foarte departe dau „acces în afara limitelor”.
 - `-fsanitize=address` nu e disponibil în wasm32-wasi.
-
-## Format de conținut
-```json
-{
-  "capitole": [{
-    "id": "tablouri", "titlu": "...",
-    "probleme": [{
-      "id": "matrice-diag", "titlu": "...", "enunt": "...",
-      "taskuri": [{
-        "id": "t1", "tip": "functie", "titlu": "...",
-        "enunt": "Text; paragrafe separate prin linie goală; `cod` între backtick-uri.",
-        "semnatura": "int suma_diag(int a[][10], int n)",
-        "parametri": [{ "nume": "a", "tip": "int a[][10]", "rol": "matricea; ..." }],
-        "returneaza": { "tip": "int", "rol": "suma ..." },   // tip "void" → afișat „Nimic”
-        "exemplu": "Pentru `n = 3` ... funcția returnează `15`.",   // text; 
- = linie nouă
-        "cod_initial": "...",
-        "harness": "/* main ascuns care citește din stdin și apelează funcția */",
-        "teste": [{ "input": "...", "output": "...", "ascuns": false }]
-      }, {
-        "id": "final", "tip": "program", "titlu": "...", "enunt": "...",
-        "intrare": "formatul datelor de intrare", "iesire": "formatul datelor de ieșire",
-        "cod_initial": "#include <stdio.h>\n\n{{cod_anterior}}\nint main(void) { ... }",
-        "teste": [{ "input": "...", "output": "...", "ascuns": true }]
-      }]
-    }]
-  }]
-}
-```
+- Testele nu pot verifica restricții de tipul „fără tablou suplimentar”; ele apar doar în enunț.
 
 ## Plan
-1. ✅ **Prototip tehnic:** editor + „Rulează” + un exercițiu (2 taskuri, 3–4 teste). Clang rulează în
-   browser, primește stdin, returnează stdout. Testat end-to-end în Chrome headless.
-2. **Conținut:** din cursurile și problemele de laborator → JSON pe capitole, probleme, taskuri și teste.
-3. **Interfață:** flashcard-uri pe capitole, navigare între capitole/probleme, progres.
+1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
+2. **Conținut:** 🟡 capitolul pilot „Tablouri” (S3: problemele 1, 2, 3, 6, 7, 9 → 25 de taskuri) e gata
+   și așteaptă feedback. Urmează, în același stil: S4 (căutare/sortare + Problema 1), S5 + setul
+   suplimentar (funcții), S6 (tablouri și funcții, alocare dinamică), S7 + propuse (șiruri), S8 + propuse
+   (structuri). Mai întâi problemele recomandate pentru laborator.
+3. **Interfață:** flashcard-uri, navigare mai bună între capitole/probleme, progres. (Există deja un
+   selector simplu de capitol/problemă.)
 4. **Opțional:** feedback de la AI la teste picate.
 
 ## Încă nedecis

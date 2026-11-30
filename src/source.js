@@ -18,13 +18,21 @@ export const CFLAGS = [
  *               goes there, in its own block. #line directives keep error line numbers matching the editor.
  * - `program`:  just the student code.
  */
+// Headers available to function/fragment tasks without the student writing them.
+export const PRELUDE = '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n';
+
+// Shared declarations of the problem (e.g. struct definitions), visible to the student's code and the harness.
+const antetOf = task => (task.antet ? `#line 1 "antet.h"\n${task.antet}\n` : '');
+
 export function buildSource(task, userCode) {
-  if (task.tip === 'functie') return `${userCode}\n\n#line 1 "harness.c"\n${task.harness}\n`;
+  if (task.tip === 'functie') {
+    return `${PRELUDE}${antetOf(task)}#line 1 "solutie.c"\n${userCode}\n\n#line 1 "harness.c"\n${task.harness}\n`;
+  }
   if (task.tip === 'fragment') {
     const lines = task.harness.split('\n');
     const at = lines.findIndex(l => l.trim() === '{{cod}}');
     if (at < 0) throw new Error(`Task ${task.id}: harness has no {{cod}} line`);
-    return [
+    return PRELUDE + antetOf(task) + [
       '#line 1 "harness.c"',
       ...lines.slice(0, at),
       '{',
@@ -49,7 +57,8 @@ export function normalize(s) {
  * `codeOf(id)` returns the student's current code for a task id.
  */
 export function fillTemplate(template, codeOf, previousId) {
-  return template.replace(/^([ \t]*)\{\{(cod:([\w-]+)|cod_anterior)\}\}[ \t]*$/gm, (_, indent, __, id) => {
+  // ID is a task id in the same problem, or "problemId/taskId" for another problem of the same chapter
+  return template.replace(/^([ \t]*)\{\{(cod:([\w/-]+)|cod_anterior)\}\}[ \t]*$/gm, (_, indent, __, id) => {
     const code = (codeOf(id ?? previousId) ?? '').replace(/\s+$/, '');
     return code.split('\n').map(l => (l ? indent + l : l)).join('\n');
   });

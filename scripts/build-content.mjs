@@ -45,13 +45,14 @@ async function run(module, input) {
 }
 
 const REQUIRED = {
-  functie: ['semnatura', 'parametri', 'returneaza', 'harness', 'exemplu'],
+  functie: ['semnatura', 'parametri', 'returneaza', 'harness'],
   fragment: ['variabile', 'harness', 'exemplu'],
   program: ['intrare', 'iesire'],
 };
 
 let nTasks = 0, nTests = 0;
 for (const ch of chapters) {
+  console.log(`… ${ch.titlu}`);
   if (!ch.recapitulare) fail(ch.id, 'lipsește recapitulare');
   for (const pb of ch.probleme) {
     const ids = new Set();
@@ -83,14 +84,22 @@ for (const ch of chapters) {
         nTests++;
       }
 
-      // example text: {{iesire}} → the first visible test's output
+      // example text: {{iesire}} → the first visible test's output.
+      // Function tasks without an example get one from the first visible test (input → what main prints).
+      const visible = t.teste.find(x => !x.ascuns);
       if (typeof t.exemplu === 'string' && t.exemplu.includes('{{iesire}}')) {
-        const visible = t.teste.find(x => !x.ascuns);
         t.exemplu = t.exemplu.replace('{{iesire}}', '```\n' + visible.output.trimEnd() + '\n```');
+      }
+      if (t.tip === 'functie' && t.exemplu === undefined) {
+        t.exemplu = 'Pentru inputul\n```\n' + visible.input.trimEnd() + '\n```\n`main`-ul ascuns afișează:\n```\n' +
+          (visible.output.trimEnd() || ' ') + '\n```';
       }
 
       // 2) the tests must reject an empty answer (catches tests that check nothing)
-      const empty = t.tip === 'program' ? 'int main(void) { return 0; }' : t.tip === 'fragment' ? '' : null;
+      const stubBody = t.returneaza?.tip === 'void' ? '{ }' : '{ return 0; }';
+      const empty = t.tip === 'program' ? 'int main(void) { return 0; }'
+        : t.tip === 'fragment' ? ''
+        : t.tip === 'functie' ? `${t.semnatura} ${stubBody}` : null;
       if (empty !== null) {
         const e = await compile(buildSource(t, empty));
         if (e.module) {

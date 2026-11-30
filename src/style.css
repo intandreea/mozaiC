@@ -80,6 +80,8 @@ h2 { font-size: 17px; margin: 0 0 8px; }
 .star { color: var(--gold); font-weight: 700; margin-left: 2px; }
 .steps button.active .star { color: var(--accent-ink); }
 .legend { font-size: 12px; }
+details.harness summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details.harness[open] summary { margin-bottom: 4px; }
 
 /* recommended (green) vs supplementary (violet) problems */
 :root { --rec: #1f8a4c; --rec-bg: #e6f5ec; --extra: #7a4fc4; --extra-bg: #f1ebfb; }

@@ -42,6 +42,12 @@ function codeFor(i) {
 function initialCode(i) {
   const tasks = problem().taskuri;
   const codeOf = id => {
+    if (id.includes('/')) { // a step of another problem in this chapter: "problemId/taskId"
+      const [pid, tid] = id.split('/');
+      const p = chapter().probleme.find(x => x.id === pid);
+      const t = p?.taskuri.find(x => x.id === tid);
+      return t ? (store.get(key(t, p) + ':code') ?? t.cod_initial ?? '') : '';
+    }
     const j = tasks.findIndex(t => t.id === id);
     return j >= 0 && j !== i ? codeFor(j) : '';
   };
@@ -95,6 +101,14 @@ function renderTaskInfo(t, i) {
         ? `<p><b>Nimic</b> (<code>void</code>): nu scrie <code>return valoare;</code>. ${inline(r.rol ?? '')}</p>`
         : `<p><code>${escapeHtml(r.tip)}</code>: ${inline(r.rol)}</p>`);
     }
+  }
+
+  if (t.antet) {
+    html += section('Declarații care există deja', `<pre class="code">${escapeHtml(t.antet.trimEnd())}</pre>`);
+  }
+  if (t.tip === 'functie') {
+    html += section('Cum e apelată funcția', `<details class="harness"><summary>Vezi <code>main</code>-ul ascuns</summary>
+      <pre class="code">${escapeHtml(t.harness.trimEnd())}</pre></details>`);
   }
 
   if (t.tip === 'program') {

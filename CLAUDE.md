@@ -73,9 +73,19 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
    `{{cod}}`; directivele `#line` păstrează numerele de linie din editor. Panoul arată **variabilele care
    există deja** (`variabile`: nume, tip, rol) și **ce trebuie să facă codul** (`iesire`: afișează sau doar
    modifică variabile, iar `main`-ul ascuns afișează).
-2. **`functie`** (de la S5): utilizatorul scrie doar funcția; sursa = codul lui + `harness` (un `main`
-   ascuns care citește input-ul testului din stdin, apelează funcția și afișează). Obligatoriu:
-   `semnatura`, `parametri`, `returneaza` (tip `void` → afișat „Nimic”), `exemplu`.
+2. **`functie`** (de la S5): utilizatorul scrie doar funcția; sursa = `PRELUDE` (stdio, stdlib, string,
+   ctype, math) + `antet` + codul lui + `harness` (un `main` ascuns care citește input-ul testului din
+   stdin, apelează funcția și afișează). Obligatoriu: `semnatura`, `parametri`, `returneaza` (tip `void` →
+   afișat „Nimic”); `exemplu` e opțional (implicit: primul test vizibil). Panoul arată și `main`-ul ascuns
+   („Cum e apelată funcția”). Un task care folosește funcția altui pas are `cod_initial` cu `{{cod:tX}}`,
+   iar soluția lui include și acea funcție.
+- **`antet`** (la nivel de problemă, ex. definițiile `struct`): copiat de `prob()` în pașii de tip
+  funcție/fragment și pus automat în codul inițial al programului final; panoul îl arată la
+  „Declarații care există deja”.
+- **Helperii din `content-src/helpers.mjs`:** `fn()` (task funcție, `main` = corpul main-ului ascuns),
+  `prog()` (program; dai doar `main`), `prob()` (construiește automat soluția și scheletul programului
+  final din funcțiile pașilor anteriori sau din `foloseste: [...]`; `extern` pentru funcții din altă
+  problemă, cu `{{cod:problema/task}}`).
 3. **`program`** (ultimul pas al fiecărei probleme): program complet; obligatoriu `intrare`, `iesire`.
 - Testele ascunse (`ascuns: true`) arată doar ✓/✗.
 - Codul pașilor anteriori e reutilizat: în `cod_initial`, o linie care conține doar `{{cod:ID}}` (sau
@@ -106,10 +116,11 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. **Conținut:** 🟡 capitolul pilot „Tablouri” (S3, toate cele 9 probleme → 37 de taskuri) e gata.
-   Urmează, în același stil, cu toate problemele: S4 (căutare/sortare + Problema 1), S5 + setul
-   suplimentar (funcții), S6 (tablouri și funcții, alocare dinamică), S7 + propuse (șiruri), S8 + propuse
-   (structuri).
+2. **Conținut:** 🟡 gata: S3 „Tablouri” (9 probleme), S6 „Tablouri și funcții. Alocare dinamică”
+   (18 probleme; nr. 19 trimite la manual, nu e inclusă), S7 „Șiruri de caractere” (17), S8 „Tipul
+   structură” (8) → 159 de taskuri, 582 de teste. Urmează: S4 (căutare/sortare + Problema 1), S5 + setul
+   suplimentar (funcții), apoi problemele propuse (șiruri: 50, multe cu fișiere; structuri: 9).
+   Capitolele noi se inserează în `content-src/index.mjs` în ordinea seturilor.
 3. **Interfață:** flashcard-uri, navigare mai bună între capitole/probleme, progres. (Există deja un
    selector simplu de capitol/problemă.)
 4. **Opțional:** feedback de la AI la teste picate.

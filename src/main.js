@@ -133,7 +133,7 @@ function renderPickers() {
     `<option value="${i}" ${i === chapterIndex ? 'selected' : ''}>${escapeHtml(c.titlu)}</option>`).join('');
   $('#pick-chapter').hidden = content.capitole.length < 2;
   $('#pick-problem').innerHTML = chapter().probleme.map((p, i) =>
-    `<option value="${i}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}</option>`).join('');
+    `<option value="${i}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}${p.greu ? ' *' : ''}</option>`).join('');
 }
 
 function openChapter(i) {
@@ -153,21 +153,35 @@ $('#pick-chapter').addEventListener('change', e => { if (!running) openChapter(N
 $('#pick-problem').addEventListener('change', e => { if (!running) openProblem(Number(e.target.value)); });
 
 // ---------- render statement ----------
+// Steps and requirements share the same letters: a), b), c)… Harder ones (greu) get a *.
+const letter = i => String.fromCharCode(97 + i);
+const star = x => (x.greu ? '<span class="star" title="mai dificil">*</span>' : '');
+
 function renderSteps() {
   $('#steps').innerHTML = problem().taskuri.map((s, i) => `
     <li><button data-i="${i}" class="${i === taskIndex ? 'active' : ''} ${isDone(s, problem()) ? 'done' : ''}">
-      ${i + 1}. ${escapeHtml(s.tip === 'program' ? 'Programul complet' : s.titlu)}
+      ${letter(i)}) ${escapeHtml(s.titlu)}${star(s)}
     </button></li>`).join('');
+  // highlight the requirement that matches the open step
+  document.querySelectorAll('#problem-text .cerinte li').forEach((li, i) => li.classList.toggle('current', i === taskIndex));
+}
+
+function renderProblemText(p) {
+  const items = p.cerinte ?? [];
+  const anyHard = p.taskuri.some(t => t.greu);
+  return `<p>${inline(p.enunt)}</p>` + (items.length ? `<ol class="cerinte">${items.map((c, i) =>
+    `<li><span class="mark">${letter(i)})</span><span>${inline(c)}${star(p.taskuri[i] ?? {})}</span></li>`).join('')}</ol>` : '') +
+    (anyHard ? '<p class="legend">* = mai dificil</p>' : '');
 }
 
 function renderTask() {
   const t = task(), p = problem();
   store.set(`${chapter().id}/${p.id}:task`, String(taskIndex));
   $('#crumbs').textContent = `${chapter().titlu} › ${p.sursa ?? p.titlu}`;
-  $('#problem-title').textContent = p.titlu;
-  $('#problem-text').innerHTML = inline(p.enunt);
+  $('#problem-title').innerHTML = escapeHtml(p.titlu) + star(p);
+  $('#problem-text').innerHTML = renderProblemText(p);
   renderSteps();
-  $('#task-title').textContent = t.titlu;
+  $('#task-title').innerHTML = `${letter(taskIndex)}) ${escapeHtml(t.titlu)}${star(t)}`;
   $('#task-text').innerHTML = markdown(t.enunt);
   $('#task-signature').innerHTML = renderTaskInfo(t, taskIndex);
   $('#hint').hidden = true;

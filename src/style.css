@@ -72,6 +72,14 @@ code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-si
 h1 { font-size: 22px; margin: 4px 0 8px; }
 h2 { font-size: 17px; margin: 0 0 8px; }
 .problem-text { color: var(--muted); margin: 0 0 16px; }
+.problem-text p { margin: 0 0 6px; }
+.cerinte { list-style: none; padding: 0; margin: 0 0 4px; display: flex; flex-direction: column; gap: 2px; }
+.cerinte li { display: flex; gap: 8px; padding: 2px 8px; border-radius: 6px; }
+.cerinte .mark { font-weight: 600; min-width: 1.4em; }
+.cerinte li.current { background: var(--code-bg); color: var(--text); }
+.star { color: var(--gold); font-weight: 700; margin-left: 2px; }
+.steps button.active .star { color: var(--accent-ink); }
+.legend { font-size: 12px; }
 .steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
 .steps button {
   border: 1px solid var(--border); background: var(--bg); color: var(--text);

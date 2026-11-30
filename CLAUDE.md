@@ -84,7 +84,13 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Format de conținut (câmpuri)
 - Capitol: `id`, `titlu`, `sursa`, `recapitulare` (Markdown), `probleme`.
-- Problemă: `id`, `titlu`, `sursa` (ex. „Setul 3, problema 1”), `enunt`, `taskuri`.
+- Problemă: `id`, `titlu`, `sursa` (ex. „Setul 3, problema 1”), `enunt` (fraza de introducere),
+  `cerinte` (lista de cerințe, **câte una pentru fiecare task, în aceeași ordine** — verificat la
+  generare), `greu` (opțional), `taskuri`.
+- **Numerotare cu litere:** cerințele și pașii se afișează a), b), c)… (pasul final e ultima literă).
+  În texte se scrie „punctul a)”, niciodată „pasul 1”.
+- **Problemele/punctele mai grele (marcate cu * în fișele de laborator) NU se sar:** se implementează
+  și primesc `greu: true` (problemă sau task), afișat ca `*` („* = mai dificil”).
 - Task: `id`, `tip`, `titlu`, `enunt` (Markdown), `indiciu`, `solutie`, `cod_initial`, `teste: [{input, ascuns}]`
   (+ `output` adăugat la generare) și câmpurile tipului (vezi mai sus).
 - Markdown suportat: paragrafe, `### titlu`, liste `- `, blocuri ``` / ~~~, `cod`, **bold**.
@@ -97,8 +103,8 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. **Conținut:** 🟡 capitolul pilot „Tablouri” (S3: problemele 1, 2, 3, 6, 7, 9 → 25 de taskuri) e gata
-   și așteaptă feedback. Urmează, în același stil: S4 (căutare/sortare + Problema 1), S5 + setul
+2. **Conținut:** 🟡 capitolul pilot „Tablouri” (S3: problemele 1, 2, 3, 5*, 6, 7 cu d* și e*, 9 → 30 de
+   taskuri) e gata și așteaptă feedback. Urmează, în același stil: S4 (căutare/sortare + Problema 1), S5 + setul
    suplimentar (funcții), S6 (tablouri și funcții, alocare dinamică), S7 + propuse (șiruri), S8 + propuse
    (structuri). Mai întâi problemele recomandate pentru laborator.
 3. **Interfață:** flashcard-uri, navigare mai bună între capitole/probleme, progres. (Există deja un

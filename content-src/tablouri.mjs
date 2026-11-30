@@ -59,7 +59,14 @@ const p1 = {
   id: 'prelucrari-vector',
   titlu: 'Prelucrări pe un vector',
   sursa: 'Setul 3, problema 1',
-  enunt: 'Se citește un vector `v` cu `n` numere întregi și o valoare `prag`. Se cere: a) valorile mai mari decât pragul și pozițiile lor; b) valorile de pe pozițiile pare; c) eliminarea tuturor valorilor 0, fără un tablou suplimentar; d) înlocuirea fiecărui element cu numărul său de divizori.',
+  enunt: 'Se citește un vector `v` cu `n` numere întregi și o valoare `prag`. Se cere:',
+  cerinte: [
+    'să se afișeze valorile mai mari decât pragul și pozițiile lor;',
+    'să se afișeze valorile de pe pozițiile pare;',
+    'să se elimine toate valorile 0, fără a folosi un tablou suplimentar;',
+    'să se înlocuiască fiecare element cu numărul său de divizori;',
+    'programul complet, care reunește punctele a)–d).',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'Valorile peste prag',
@@ -171,10 +178,10 @@ n = k;
     },
     {
       id: 'final', tip: 'program', titlu: 'Programul complet',
-      enunt: 'Scrie programul complet, folosind codul de la pașii anteriori (e deja pus în `main`, fiecare în blocul lui).\n\nCitește `n`, cele `n` elemente ale lui `v` și `prag`. Afișează, în ordine: a) valorile peste prag (ca la pasul 1); b) linia `pozitii pare:` (pasul 2); c) elimină zerourile și afișează linia `fara zero:` urmată de vectorul rămas; d) înlocuiește fiecare element **al vectorului de la punctul c)** cu numărul de divizori și afișează linia `divizori:` urmată de vector.',
+      enunt: 'Scrie programul complet, folosind codul de la punctele anterioare (e deja pus în `main`, fiecare în blocul lui).\n\nCitește `n`, cele `n` elemente ale lui `v` și `prag`. Afișează, în ordine:\n\n- valorile peste prag (ca la punctul a);\n- linia `pozitii pare:` (punctul b);\n- linia `fara zero:` urmată de vectorul fără zerouri (punctul c);\n- linia `divizori:` urmată de vectorul **de la punctul c)**, în care fiecare element a fost înlocuit cu numărul său de divizori (punctul d).',
       intrare: 'Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente, pe a treia `prag`.',
       iesire: 'Liniile de la punctele a), b), c), d), în această ordine.',
-      indiciu: 'Codul de la pașii 3 și 4 nu afișa nimic, pentru că o făcea `main`-ul ascuns. Acum trebuie să adaugi tu afișarea după fiecare dintre ele.',
+      indiciu: 'Codul de la punctele c) și d) nu afișa nimic, pentru că o făcea `main`-ul ascuns. Acum trebuie să adaugi tu afișarea după fiecare dintre ele.',
       cod_initial: c`#include <stdio.h>
 
 int main(void)
@@ -279,7 +286,12 @@ const p2 = {
   id: 'pare-impare',
   titlu: 'Elementele pare și impare',
   sursa: 'Setul 3, problema 2',
-  enunt: 'Fiind dat un vector `v` cu `n` numere întregi, construiește doi vectori noi: primul conține numai elementele pare, iar al doilea numai elementele impare ale lui `v`, în ordinea în care apar.',
+  enunt: 'Fiind dat un vector `v` cu `n` numere întregi, construiește și afișează alți doi vectori, cu elementele în ordinea în care apar în `v`:',
+  cerinte: [
+    'vectorul care conține numai elementele pare;',
+    'vectorul care conține numai elementele impare;',
+    'programul complet, care afișează cei doi vectori.',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'Vectorul elementelor pare',
@@ -413,7 +425,13 @@ const p3 = {
   id: 'cele-mai-frecvente',
   titlu: 'Valorile cele mai frecvente',
   sursa: 'Setul 3, problema 3',
-  enunt: 'Se dă un vector `v` cu `n` numere întregi (pozitive, negative sau zero). Determină valorile care apar de cele mai multe ori. Dacă sunt mai multe, afișează-le pe toate.',
+  enunt: 'Se dă un vector `v` cu `n` numere întregi (pozitive, negative sau zero). Se cer valorile care apar de cele mai multe ori; dacă sunt mai multe, se afișează toate. Pașii:',
+  cerinte: [
+    'calculează de câte ori apare fiecare element;',
+    'află numărul maxim de apariții;',
+    'afișează valorile cu acest număr de apariții, fiecare o singură dată;',
+    'programul complet.',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'De câte ori apare fiecare element',
@@ -439,7 +457,7 @@ const p3 = {
     },
     {
       id: 't2', tip: 'fragment', titlu: 'Numărul maxim de apariții',
-      enunt: 'Vectorul `cnt` este deja calculat (ca la pasul anterior). Pune în variabila `maxim` cea mai mare valoare din `cnt`.',
+      enunt: 'Vectorul `cnt` este deja calculat (ca la punctul a). Pune în variabila `maxim` cea mai mare valoare din `cnt`.',
       variabile: [
         { nume: 'cnt', tip: 'int cnt[100]', rol: '`cnt[i]` = de câte ori apare `v[i]` în vector (deja calculat)' },
         { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
@@ -577,6 +595,187 @@ int main(void)
   ],
 };
 
+// ---------------------------------------------------------------- Problema 3b (Setul 3, problema 5*)
+const exDistincte = [6, [-23, -23, 1000, 3, 1000, -400]];
+
+const pDistincte = {
+  id: 'valori-distincte',
+  titlu: 'Valorile distincte',
+  sursa: 'Setul 3, problema 5*',
+  greu: true,
+  enunt: 'Se dă un vector `v` cu `n` numere întregi. De exemplu, pentru `v = -23 -23 1000 3 1000 -400`, valorile distincte sunt `-23 1000 3 -400` (4 valori), iar cele care apar o singură dată sunt `3 -400`. Se cere:',
+  cerinte: [
+    'verificarea faptului că un element a mai apărut înaintea lui în vector;',
+    'construirea vectorului cu valorile distincte, în ordinea primei apariții;',
+    'variantă: construirea vectorului cu valorile care apar o singură dată;',
+    'programul complet, care afișează câte valori distincte sunt, care sunt acestea și care apar o singură dată.',
+  ],
+  taskuri: [
+    {
+      id: 't1', tip: 'fragment', titlu: 'A mai apărut înainte?',
+      enunt: 'Setează `gasit` la `1` dacă valoarea `v[i]` mai apare pe o poziție **înaintea** lui `i` (adică există `j < i` cu `v[j] == v[i]`), și la `0` în caz contrar.',
+      variabile: [
+        { nume: 'v', tip: 'int v[100]', rol: 'vectorul, deja citit' },
+        { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
+        { nume: 'i', tip: 'int', rol: 'poziția elementului verificat, `0 ≤ i < n`' },
+        { nume: 'gasit', tip: 'int', rol: 'rezultatul: `1` = a mai apărut, `0` = e prima apariție' },
+      ],
+      iesire: '**Nu afișa nimic.** Setează `gasit`; `main`-ul ascuns afișează `gasit = …`.',
+      exemplu: 'Pentru `v = -23 -23 1000 3 1000 -400` și `i = 4`, valoarea `v[4] = 1000` a mai apărut pe poziția 2, deci se afișează:\n{{iesire}}',
+      indiciu: 'Pornește cu `gasit = 0` și parcurge doar pozițiile `j` de la 0 la `i - 1`. Dacă `v[j] == v[i]`, pune `gasit = 1`.',
+      cod_initial: '',
+      harness: harness({ decl: 'int v[100], n, i, gasit = -1;', read: readVector() + '\nscanf("%d", &i);', after: 'printf("gasit = %d\\n", gasit);' }),
+      solutie: c`gasit = 0;
+for (int j = 0; j < i; j++)
+    if (v[j] == v[i])
+        gasit = 1;
+`,
+      teste: [
+        { input: inp(...exDistincte, 4) },
+        { input: inp(...exDistincte, 3) },
+        { input: inp(...exDistincte, 0), ascuns: true },
+        { input: inp(5, [1, 2, 3, 4, 1], 4), ascuns: true },
+        { input: inp(3, [0, 5, 0], 1), ascuns: true },
+      ],
+    },
+    {
+      id: 't2', tip: 'fragment', titlu: 'Vectorul valorilor distincte',
+      enunt: 'Construiește vectorul `d` cu valorile distincte din `v`, fiecare o singură dată, în ordinea primei apariții, și setează `nd` la numărul lor.',
+      variabile: [
+        { nume: 'v', tip: 'int v[100]', rol: 'vectorul, deja citit' },
+        { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
+        { nume: 'd', tip: 'int d[100]', rol: 'vectorul pe care îl construiești' },
+        { nume: 'nd', tip: 'int', rol: 'câte elemente are `d`; pornește de la `0`' },
+      ],
+      iesire: '**Nu afișa nimic.** Completează `d` și `nd`; `main`-ul ascuns afișează `distincte:` și vectorul.',
+      exemplu: 'Pentru `v = -23 -23 1000 3 1000 -400`, `d = -23 1000 3 -400`, `nd = 4`, iar `main`-ul ascuns afișează:\n{{iesire}}',
+      indiciu: 'Pentru fiecare `i`, folosește verificarea de la punctul a): dacă `v[i]` **nu** a mai apărut înainte, e prima lui apariție, deci îl adaugi: `d[nd++] = v[i];`.',
+      cod_initial: '',
+      harness: harness({ decl: 'int v[100], n, d[100], nd = 0;', read: readVector(), after: printVector('distincte', 'd', 'nd') }),
+      solutie: c`for (int i = 0; i < n; i++) {
+    int gasit = 0;
+    for (int j = 0; j < i; j++)
+        if (v[j] == v[i])
+            gasit = 1;
+    if (!gasit)
+        d[nd++] = v[i];
+}
+`,
+      teste: [
+        { input: inp(...exDistincte) },
+        { input: inp(4, [7, 7, 7, 7]) },
+        { input: inp(5, [1, 2, 3, 4, 5]), ascuns: true },
+        { input: inp(8, [0, -1, 0, 2, -1, 2, 3, 0]), ascuns: true },
+      ],
+    },
+    {
+      id: 't3', tip: 'fragment', titlu: 'Valorile care apar o singură dată',
+      enunt: 'Variantă: construiește vectorul `u` doar cu valorile care apar **exact o dată** în `v`, în ordinea din `v`, și setează `nu` la numărul lor.',
+      variabile: [
+        { nume: 'v', tip: 'int v[100]', rol: 'vectorul, deja citit' },
+        { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
+        { nume: 'u', tip: 'int u[100]', rol: 'vectorul pe care îl construiești' },
+        { nume: 'nu', tip: 'int', rol: 'câte elemente are `u`; pornește de la `0`' },
+      ],
+      iesire: '**Nu afișa nimic.** Completează `u` și `nu`; `main`-ul ascuns afișează `unice:` și vectorul.',
+      exemplu: 'Pentru `v = -23 -23 1000 3 1000 -400`, `u = 3 -400`, `nu = 2`, iar `main`-ul ascuns afișează:\n{{iesire}}',
+      indiciu: 'De data asta nu ajunge să te uiți înainte: pentru fiecare `v[i]` numără aparițiile în **tot** vectorul (`j` de la 0 la `n - 1`). Îl adaugi doar dacă a apărut exact o dată.',
+      cod_initial: '',
+      harness: harness({ decl: 'int v[100], n, u[100], nu = 0;', read: readVector(), after: printVector('unice', 'u', 'nu') }),
+      solutie: c`for (int i = 0; i < n; i++) {
+    int aparitii = 0;
+    for (int j = 0; j < n; j++)
+        if (v[j] == v[i])
+            aparitii++;
+    if (aparitii == 1)
+        u[nu++] = v[i];
+}
+`,
+      teste: [
+        { input: inp(...exDistincte) },
+        { input: inp(4, [7, 7, 7, 7]) },
+        { input: inp(5, [1, 2, 3, 4, 5]), ascuns: true },
+        { input: inp(8, [0, -1, 0, 2, -1, 9, 3, 0]), ascuns: true },
+      ],
+    },
+    {
+      id: 'final', tip: 'program', titlu: 'Programul complet',
+      enunt: 'Citește `n` și vectorul `v`. Afișează pe trei linii:\n\n- `numar distincte:` urmat de numărul valorilor distincte;\n- `distincte:` urmat de valorile distincte, în ordinea primei apariții;\n- `unice:` urmat de valorile care apar o singură dată.',
+      intrare: 'Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente.',
+      iesire: 'Cele trei linii, în ordinea de mai sus.',
+      indiciu: 'Punctele b) și c) nu afișau nimic; după ele trebuie să afișezi tu `nd`, vectorul `d` și vectorul `u`.',
+      cod_initial: c`#include <stdio.h>
+
+int main(void)
+{
+    int v[100], n;
+    int d[100], nd = 0;
+    int u[100], nu = 0;
+
+    // citește n și v
+
+
+    {
+        {{cod:t2}}
+    }
+    {
+        {{cod:t3}}
+    }
+
+    // afișează cele trei linii
+
+
+    return 0;
+}
+`,
+      solutie: c`#include <stdio.h>
+
+int main(void)
+{
+    int v[100], n;
+    int d[100], nd = 0;
+    int u[100], nu = 0;
+
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &v[i]);
+
+    for (int i = 0; i < n; i++) {
+        int inainte = 0, aparitii = 0;
+        for (int j = 0; j < n; j++)
+            if (v[j] == v[i]) {
+                aparitii++;
+                if (j < i)
+                    inainte = 1;
+            }
+        if (!inainte)
+            d[nd++] = v[i];
+        if (aparitii == 1)
+            u[nu++] = v[i];
+    }
+
+    printf("numar distincte: %d\n", nd);
+    printf("distincte:");
+    for (int i = 0; i < nd; i++)
+        printf(" %d", d[i]);
+    printf("\n");
+    printf("unice:");
+    for (int i = 0; i < nu; i++)
+        printf(" %d", u[i]);
+    printf("\n");
+    return 0;
+}
+`,
+      teste: [
+        { input: inp(...exDistincte) },
+        { input: inp(1, [5]) },
+        { input: inp(6, [2, 2, 2, 2, 2, 2]), ascuns: true },
+        { input: inp(10, [4, -4, 4, 0, 9, -4, 0, 1, 8, 8]), ascuns: true },
+      ],
+    },
+  ],
+};
+
 // ---------------------------------------------------------------- Problema 4 (Setul 3, problema 6)
 const rotRight1 = c`int aux = v[n - 1];
 for (int i = n - 1; i > 0; i--)
@@ -588,7 +787,13 @@ const p4 = {
   id: 'permutare-circulara',
   titlu: 'Permutarea circulară',
   sursa: 'Setul 3, problema 6',
-  enunt: 'Fiind dat un vector `v` cu `n` elemente și un număr natural `p`, permută circular elementele vectorului cu `p` poziții la dreapta, apoi la stânga.',
+  enunt: 'Fiind dat un vector `v` cu `n` elemente și un număr natural `p`, se cere:',
+  cerinte: [
+    'permutarea circulară a elementelor cu o poziție la dreapta;',
+    'permutarea circulară cu `p` poziții la dreapta;',
+    'variantă: permutarea circulară cu `p` poziții la stânga;',
+    'programul complet, care afișează ambele variante.',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'Rotirea la dreapta cu o poziție',
@@ -620,7 +825,7 @@ const p4 = {
       ],
       iesire: '**Nu afișa nimic.** Modifică `v`; `main`-ul ascuns afișează `dreapta:` și vectorul.',
       exemplu: 'Pentru `v = 1 2 3 4 5` și `p = 2`, vectorul devine `4 5 1 2 3`, iar `main`-ul ascuns afișează:\n{{iesire}}',
-      indiciu: 'Rotirea cu `n` poziții readuce vectorul la forma inițială, deci ajunge să rotești cu `p % n`. Cel mai simplu: repetă de `p % n` ori codul de la pasul 1.',
+      indiciu: 'Rotirea cu `n` poziții readuce vectorul la forma inițială, deci ajunge să rotești cu `p % n`. Cel mai simplu: repetă de `p % n` ori codul de la punctul a).',
       cod_initial: '',
       harness: harness({ decl: 'int v[100], n, p;', read: readVector() + '\nscanf("%d", &p);', after: printVector('dreapta') }),
       solutie: c`int pasi = p % n;
@@ -649,7 +854,7 @@ for (int k = 0; k < pasi; k++) {
       ],
       iesire: '**Nu afișa nimic.** Modifică `v`; `main`-ul ascuns afișează `stanga:` și vectorul.',
       exemplu: 'Pentru `v = 1 2 3 4 5` și `p = 2`, vectorul devine `3 4 5 1 2`, iar `main`-ul ascuns afișează:\n{{iesire}}',
-      indiciu: 'Oglindă a pasului anterior: salvezi `v[0]`, muți elementele spre stânga de la început spre sfârșit (`v[i] = v[i + 1]`) și pui valoarea salvată pe `v[n - 1]`.',
+      indiciu: 'Oglindă a punctului b): salvezi `v[0]`, muți elementele spre stânga de la început spre sfârșit (`v[i] = v[i + 1]`) și pui valoarea salvată pe `v[n - 1]`.',
       cod_initial: '',
       harness: harness({ decl: 'int v[100], n, p;', read: readVector() + '\nscanf("%d", &p);', after: printVector('stanga') }),
       solutie: c`int pasi = p % n;
@@ -802,13 +1007,41 @@ for (int i = 1; i < n - 1; i++)
         printf(" %d", a[i][j]);
 printf("\n");
 `;
+const solSpirala = c`printf("spirala:");
+int sus = 0, jos = n - 1, st = 0, dr = n - 1;
+while (sus <= jos && st <= dr) {
+    for (int j = st; j <= dr; j++)
+        printf(" %d", a[sus][j]);
+    for (int i = sus + 1; i <= jos; i++)
+        printf(" %d", a[i][dr]);
+    if (sus < jos)
+        for (int j = dr - 1; j >= st; j--)
+            printf(" %d", a[jos][j]);
+    if (st < dr)
+        for (int i = jos - 1; i > sus; i--)
+            printf(" %d", a[i][st]);
+    sus++;
+    jos--;
+    st++;
+    dr--;
+}
+printf("\n");
+`;
 const sqHarness = harness({ decl: 'int a[10][10], n;', read: readSquare() });
 
 const p5 = {
   id: 'matrice-patratica',
   titlu: 'Parcurgeri într-o matrice pătratică',
-  sursa: 'Setul 3, problema 7 (a–d)',
-  enunt: 'Se citește o matrice pătratică `a` cu `n` linii și `n` coloane. Afișează: a) matricea; b) diagonala principală și diagonala secundară; c) elementele de deasupra și de sub diagonala principală; d) elementele de pe contur și pe cele din interiorul lui.',
+  sursa: 'Setul 3, problema 7',
+  enunt: 'Se citește o matrice pătratică `a` cu `n` linii și `n` coloane. Se cere să se afișeze:',
+  cerinte: [
+    'valorile matricei;',
+    'valorile de pe diagonala principală și de pe diagonala secundară;',
+    'valorile de deasupra și de sub diagonala principală;',
+    'elementele de pe contur și cele din interiorul conturului;',
+    'valorile matricei, în spirală;',
+    'programul complet, care afișează toate punctele de mai sus.',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'Afișarea matricei',
@@ -847,7 +1080,7 @@ const p5 = {
       teste: [{ input: m3 }, { input: m1 }, { input: m4, ascuns: true }, { input: m2, ascuns: true }],
     },
     {
-      id: 't4', tip: 'fragment', titlu: 'Conturul și interiorul',
+      id: 't4', tip: 'fragment', titlu: 'Conturul și interiorul', greu: true,
       enunt: 'Afișează pe o linie `contur:` urmat de elementele de pe contur, **în sensul acelor de ceasornic**, pornind din colțul din stânga sus, fiecare o singură dată. Pe a doua linie afișează `interior:` urmat de celelalte elemente, linie cu linie.',
       variabile: sqVars,
       iesire: 'Afișează rezultatul direct, cu `printf`.',
@@ -859,10 +1092,22 @@ const p5 = {
       teste: [{ input: m4 }, { input: m1 }, { input: m3, ascuns: true }, { input: m2, ascuns: true }, { input: m5, ascuns: true }],
     },
     {
+      id: 't5', tip: 'fragment', titlu: 'Spirala', greu: true,
+      enunt: 'Afișează pe o linie `spirala:` urmat de toate elementele matricei, parcurse **în spirală**: conturul exterior în sensul acelor de ceasornic (ca la punctul d), apoi conturul următor, spre interior, și tot așa până la centru. Fiecare element apare o singură dată.',
+      variabile: sqVars,
+      iesire: 'Afișează rezultatul direct, cu `printf`.',
+      exemplu: 'Pentru matricea\n```\n 1  2  3  4\n 5  6  7  8\n 9 10 11 12\n13 14 15 16\n```\nse afișează:\n{{iesire}}',
+      indiciu: 'Ține patru limite: `sus`, `jos`, `st`, `dr` (prima/ultima linie și prima/ultima coloană încă neparcurse). Cât timp `sus <= jos` și `st <= dr`, parcurgi conturul dreptunghiului dintre ele ca la punctul d), apoi strângi limitele: `sus++`, `jos--`, `st++`, `dr--`. Atenție la ultimul inel când are o singură linie sau o singură coloană: nu afișa elementele de două ori.',
+      cod_initial: '',
+      harness: sqHarness,
+      solutie: solSpirala,
+      teste: [{ input: m4 }, { input: m1 }, { input: m3, ascuns: true }, { input: m2, ascuns: true }, { input: m5, ascuns: true }],
+    },
+    {
       id: 'final', tip: 'program', titlu: 'Programul complet',
-      enunt: 'Citește `n` și matricea `a`, apoi afișează, în ordine, tot ce ai afișat la pașii 1–4.',
+      enunt: 'Citește `n` și matricea `a`, apoi afișează, în ordine, tot ce ai afișat la punctele a)–e).',
       intrare: 'Pe prima linie `n` (`1 ≤ n ≤ 10`), apoi `n` linii cu câte `n` numere întregi.',
-      iesire: 'Liniile de la pașii 1, 2, 3 și 4, în această ordine.',
+      iesire: 'Liniile de la punctele a), b), c), d) și e), în această ordine.',
       indiciu: 'Ai deja toate bucățile; trebuie doar să citești matricea la început.',
       cod_initial: c`#include <stdio.h>
 
@@ -885,6 +1130,9 @@ int main(void)
     {
         {{cod:t4}}
     }
+    {
+        {{cod:t5}}
+    }
     return 0;
 }
 `,
@@ -899,7 +1147,7 @@ int main(void)
         for (int j = 0; j < n; j++)
             scanf("%d", &a[i][j]);
 
-` + [solMatrice, solDiag, solTri, solContur].map(s => '    {\n' + s.trimEnd().split('\n').map(l => '        ' + l).join('\n') + '\n    }\n').join('') + c`    return 0;
+` + [solMatrice, solDiag, solTri, solContur, solSpirala].map(s => '    {\n' + s.trimEnd().split('\n').map(l => '        ' + l).join('\n') + '\n    }\n').join('') + c`    return 0;
 }
 `,
       teste: [{ input: m3 }, { input: m2 }, { input: m4, ascuns: true }, { input: m1, ascuns: true }, { input: m5, ascuns: true }],
@@ -931,7 +1179,13 @@ const p6 = {
   id: 'interschimbare-coloane',
   titlu: 'Interschimbarea a două coloane',
   sursa: 'Setul 3, problema 9',
-  enunt: 'Se citește o matrice `a` cu `m` linii și `n` coloane și indicii `c1`, `c2` a două coloane, apoi `l1`, `l2` a două linii. Interschimbă coloanele `c1` și `c2`, apoi liniile `l1` și `l2`, și afișează matricea obținută. Indicii se numără de la 0.',
+  enunt: 'Se citește o matrice `a` cu `m` linii și `n` coloane, indicii `c1`, `c2` a două coloane și indicii `l1`, `l2` a două linii (indicii se numără de la 0). Se cere:',
+  cerinte: [
+    'interschimbarea coloanelor `c1` și `c2`;',
+    'variantă: interschimbarea liniilor `l1` și `l2`;',
+    'verificarea indicilor citiți (pot fi greșiți);',
+    'programul complet, care face ambele interschimbări și afișează matricea.',
+  ],
   taskuri: [
     {
       id: 't1', tip: 'fragment', titlu: 'Interschimbarea a două coloane',
@@ -960,7 +1214,7 @@ const p6 = {
         { nume: 'l2', tip: 'int', rol: 'indicele celei de-a doua linii, `0 ≤ l2 < m`' }],
       iesire: '**Nu afișa nimic.** Modifică `a`; `main`-ul ascuns afișează apoi matricea.',
       exemplu: 'Pentru matricea\n```\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\nși `l1 = 0`, `l2 = 2`, `main`-ul ascuns afișează:\n{{iesire}}',
-      indiciu: 'Exact ca la pasul anterior, dar bucla merge pe coloane (`j`) și schimbi `a[l1][j]` cu `a[l2][j]`.',
+      indiciu: 'Exact ca la punctul a), dar bucla merge pe coloane (`j`) și schimbi `a[l1][j]` cu `a[l2][j]`.',
       cod_initial: '',
       harness: harness({ decl: 'int a[10][10], m, n, l1, l2;', read: readMatrix() + '\nscanf("%d%d", &l1, &l2);', after: printMatrix() }),
       solutie: solLin,
@@ -1001,7 +1255,7 @@ const p6 = {
       enunt: 'Citește `m`, `n`, matricea, apoi `c1 c2` și `l1 l2`.\n\nDacă indicii coloanelor sunt valizi, interschimbă coloanele; altfel afișează `coloane invalide`. Apoi, dacă indicii liniilor sunt valizi, interschimbă liniile; altfel afișează `linii invalide`. La final afișează matricea, câte o linie pe rând.',
       intrare: 'Pe prima linie `m n` (`1 ≤ m, n ≤ 10`), apoi `m` linii cu câte `n` numere, apoi o linie cu `c1 c2` și una cu `l1 l2`.',
       iesire: 'Eventualele mesaje `coloane invalide` / `linii invalide`, apoi matricea finală.',
-      indiciu: 'Codul de la pasul 3 lucrează cu `x`, `y`, `lim` și `ok`. Îl poți folosi de două ori: o dată cu `x = c1`, `y = c2`, `lim = n`, apoi cu `x = l1`, `y = l2`, `lim = m`.',
+      indiciu: 'Codul de la punctul c) lucrează cu `x`, `y`, `lim` și `ok`. Îl poți folosi de două ori: o dată cu `x = c1`, `y = c2`, `lim = n`, apoi cu `x = l1`, `y = l2`, `lim = m`.',
       cod_initial: c`#include <stdio.h>
 
 int main(void)
@@ -1088,5 +1342,5 @@ export default {
   titlu: 'Tablouri',
   sursa: 'Setul 3 de laborator',
   recapitulare,
-  probleme: [p1, p2, p3, p4, p5, p6],
+  probleme: [p1, p2, p3, pDistincte, p4, p5, p6],
 };

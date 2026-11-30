@@ -55,6 +55,10 @@ for (const ch of chapters) {
   if (!ch.recapitulare) fail(ch.id, 'lipsește recapitulare');
   for (const pb of ch.probleme) {
     const ids = new Set();
+    // requirement list a), b), … must line up with the steps a), b), … shown in the app
+    if (pb.cerinte?.length !== pb.taskuri.length) {
+      fail(`${ch.id}/${pb.id}`, `"cerinte" are ${pb.cerinte?.length ?? 0} elemente, dar sunt ${pb.taskuri.length} taskuri`);
+    }
     for (const t of pb.taskuri) {
       const where = `${ch.id}/${pb.id}/${t.id}`;
       nTasks++;

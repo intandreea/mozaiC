@@ -5868,14 +5868,14 @@
       "id": "structuri",
       "titlu": "Tipul structură",
       "sursa": "Setul 8 de laborator",
-      "recapitulare": "\n### Definirea unui tip structură\n\n~~~c\nstruct timp {\n    int ora;\n    int minut;\n    int secunda;\n};                              // atenție la ; de la final\n\nstruct timp t1, t2;             // două variabile de tipul struct timp\nstruct timp start = {9, 30, 0}; // inițializare, în ordinea câmpurilor\n~~~\n\n### Accesul la câmpuri\n\n~~~c\nt1.ora = 10;                    // variabilă structură: operatorul .\nscanf(\"%d\", &t1.minut);         // & se aplică întregii expresii t1.minut\n\nstruct timp *p = &t1;\np->secunda = 5;                 // pointer la structură: ->  (la fel ca (*p).secunda)\n~~~\n\n### Structuri și funcții\n\n- O structură **se poate** atribui (`t2 = t1;` copiază toate câmpurile), transmite ca parametru și returna dintr-o funcție. Nu se poate compara cu `==`: compari câmp cu câmp.\n- Transmisă prin valoare, funcția primește o **copie**. Ca s-o modifice, primește un pointer: `void citeste(struct timp *t)`, apelată cu `citeste(&t1)`, iar în funcție `scanf(\"%d\", &t->ora);`.\n\n~~~c\nstruct timp aduna(struct timp a, struct timp b)\n{\n    struct timp r;\n    ...\n    return r;\n}\n~~~\n\n### Tablouri de structuri și structuri ierarhizate\n\n~~~c\nstruct student v[30];           // v[i].nume, v[i].nota1 ...\nstruct data {\n    int zi, luna, an;\n    struct timp moment;         // o structură în altă structură: d.moment.ora\n};\n~~~\n\n- Când sortezi un tablou de structuri, interschimbi **structuri întregi**: `struct student aux = v[i]; v[i] = v[j]; v[j] = aux;`\n- Câmpurile șir de caractere se compară cu `strcmp` și se copiază cu `strcpy`.\n",
+      "recapitulare": "\n### Definirea unui tip structură (cu typedef)\n\nLa laborator, tipurile structură se definesc cu `typedef struct`, iar **numele tipului se scrie cu majuscule**:\n\n~~~c\ntypedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;                      // atenție la ; de la final\n\nTIMP t1, t2;                 // două variabile de tipul TIMP\nTIMP start = {9, 30, 0};     // inițializare, în ordinea câmpurilor\n~~~\n\n- Cu `typedef`, `TIMP` devine numele unui tip, la fel ca `int`, deci nu mai scrii `struct` când declari variabile, parametri sau rezultate de funcții.\n- Fără `typedef`, aceeași structură s-ar fi scris `struct timp { ... };` și s-ar fi folosit cu `struct timp t1;`.\n\n### Accesul la câmpuri\n\n~~~c\nt1.ora = 10;                 // variabilă structură: operatorul .\nscanf(\"%d\", &t1.minut);      // & se aplică întregii expresii t1.minut\n\nTIMP *p = &t1;\np->secunda = 5;              // pointer la structură: ->  (la fel ca (*p).secunda)\n~~~\n\n### Structuri și funcții\n\n- O structură **se poate** atribui (`t2 = t1;` copiază toate câmpurile), transmite ca parametru și returna dintr-o funcție. Nu se poate compara cu `==`: compari câmp cu câmp.\n- Transmisă prin valoare, funcția primește o **copie**. Ca s-o modifice, primește un pointer: `void citeste(TIMP *t)`, apelată cu `citeste(&t1)`, iar în funcție `scanf(\"%d\", &t->ora);`.\n\n~~~c\nTIMP aduna(TIMP a, TIMP b)\n{\n    TIMP r;\n    ...\n    return r;\n}\n~~~\n\n### Tablouri de structuri și structuri ierarhizate\n\n~~~c\nSTUDENT v[30];               // v[i].nume, v[i].nota1 ...\n\ntypedef struct {\n    int zi, luna, an;\n    TIMP moment;             // o structură în altă structură: d.moment.ora\n} DATA;                      // TIMP trebuie definit înaintea lui DATA\n~~~\n\n- Când sortezi un tablou de structuri, interschimbi **structuri întregi**: `STUDENT aux = v[i]; v[i] = v[j]; v[j] = aux;`\n- Câmpurile șir de caractere se compară cu `strcmp` și se copiază cu `strcpy`.\n",
       "probleme": [
         {
           "id": "numere-complexe",
           "titlu": "Numere complexe",
           "sursa": "Setul 8, problema 1",
           "recomandat": false,
-          "enunt": "Se definește tipul structură `nr_complex`, cu două câmpuri de tip `int`, `real` și `imaginar`. Pentru două numere complexe se cer funcții care calculează și returnează, tot ca `struct nr_complex`:",
+          "enunt": "Se definește tipul structură `NR_COMPLEX`, cu două câmpuri de tip `int`, `real` și `imaginar`. Pentru două numere complexe se cer funcții care calculează și returnează, tot ca `NR_COMPLEX`:",
           "cerinte": [
             "suma celor două numere;",
             "diferența celor două numere;",
@@ -5888,25 +5888,25 @@
               "id": "t1",
               "titlu": "Suma",
               "enunt": "Scrie funcția `suma`, care returnează suma numerelor complexe `a` și `b`: partea reală e suma părților reale, iar cea imaginară, suma părților imaginare.",
-              "semnatura": "struct nr_complex suma(struct nr_complex a, struct nr_complex b)",
+              "semnatura": "NR_COMPLEX suma(NR_COMPLEX a, NR_COMPLEX b)",
               "parametri": [
                 {
                   "nume": "a",
-                  "tip": "struct nr_complex",
+                  "tip": "NR_COMPLEX",
                   "rol": "primul număr"
                 },
                 {
                   "nume": "b",
-                  "tip": "struct nr_complex",
+                  "tip": "NR_COMPLEX",
                   "rol": "al doilea număr"
                 }
               ],
               "returneaza": {
-                "tip": "struct nr_complex",
+                "tip": "NR_COMPLEX",
                 "rol": "numărul complex `a + b`"
               },
-              "indiciu": "Declari o variabilă locală `struct nr_complex r;`, îi completezi câmpurile și o returnezi cu `return r;`.",
-              "solutie": "struct nr_complex suma(struct nr_complex a, struct nr_complex b)\n{\n    struct nr_complex r;\n    r.real = a.real + b.real;\n    r.imaginar = a.imaginar + b.imaginar;\n    return r;\n}\n",
+              "indiciu": "Declari o variabilă locală `NR_COMPLEX r;`, îi completezi câmpurile și o returnezi cu `return r;`.",
+              "solutie": "NR_COMPLEX suma(NR_COMPLEX a, NR_COMPLEX b)\n{\n    NR_COMPLEX r;\n    r.real = a.real + b.real;\n    r.imaginar = a.imaginar + b.imaginar;\n    return r;\n}\n",
               "teste": [
                 {
                   "input": "1 2 3 4\n",
@@ -5922,9 +5922,9 @@
                   "output": "real = -7, imaginar = 9\n"
                 }
               ],
-              "cod_initial": "struct nr_complex suma(struct nr_complex a, struct nr_complex b)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct nr_complex x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    struct nr_complex r = suma(x, y);\n    printf(\"real = %d, imaginar = %d\\n\", r.real, r.imaginar);\n    return 0;\n}\n",
-              "antet": "struct nr_complex {\n    int real;\n    int imaginar;\n};\n",
+              "cod_initial": "NR_COMPLEX suma(NR_COMPLEX a, NR_COMPLEX b)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    NR_COMPLEX x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    NR_COMPLEX r = suma(x, y);\n    printf(\"real = %d, imaginar = %d\\n\", r.real, r.imaginar);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int real;\n    int imaginar;\n} NR_COMPLEX;\n",
               "exemplu": "Pentru inputul\n```\n1 2 3 4\n```\n`main`-ul ascuns afișează:\n```\nreal = 4, imaginar = 6\n```"
             },
             {
@@ -5932,25 +5932,25 @@
               "id": "t2",
               "titlu": "Diferența",
               "enunt": "Scrie funcția `diferenta`, care returnează `a - b`.",
-              "semnatura": "struct nr_complex diferenta(struct nr_complex a, struct nr_complex b)",
+              "semnatura": "NR_COMPLEX diferenta(NR_COMPLEX a, NR_COMPLEX b)",
               "parametri": [
                 {
                   "nume": "a",
-                  "tip": "struct nr_complex",
+                  "tip": "NR_COMPLEX",
                   "rol": "primul număr"
                 },
                 {
                   "nume": "b",
-                  "tip": "struct nr_complex",
+                  "tip": "NR_COMPLEX",
                   "rol": "al doilea număr"
                 }
               ],
               "returneaza": {
-                "tip": "struct nr_complex",
+                "tip": "NR_COMPLEX",
                 "rol": "numărul complex `a - b`"
               },
               "indiciu": "Ca la punctul a), cu scăderi.",
-              "solutie": "struct nr_complex diferenta(struct nr_complex a, struct nr_complex b)\n{\n    struct nr_complex r;\n    r.real = a.real - b.real;\n    r.imaginar = a.imaginar - b.imaginar;\n    return r;\n}\n",
+              "solutie": "NR_COMPLEX diferenta(NR_COMPLEX a, NR_COMPLEX b)\n{\n    NR_COMPLEX r;\n    r.real = a.real - b.real;\n    r.imaginar = a.imaginar - b.imaginar;\n    return r;\n}\n",
               "teste": [
                 {
                   "input": "1 2 3 4\n",
@@ -5966,9 +5966,9 @@
                   "output": "real = 7, imaginar = -9\n"
                 }
               ],
-              "cod_initial": "struct nr_complex diferenta(struct nr_complex a, struct nr_complex b)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct nr_complex x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    struct nr_complex r = diferenta(x, y);\n    printf(\"real = %d, imaginar = %d\\n\", r.real, r.imaginar);\n    return 0;\n}\n",
-              "antet": "struct nr_complex {\n    int real;\n    int imaginar;\n};\n",
+              "cod_initial": "NR_COMPLEX diferenta(NR_COMPLEX a, NR_COMPLEX b)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    NR_COMPLEX x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    NR_COMPLEX r = diferenta(x, y);\n    printf(\"real = %d, imaginar = %d\\n\", r.real, r.imaginar);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int real;\n    int imaginar;\n} NR_COMPLEX;\n",
               "exemplu": "Pentru inputul\n```\n1 2 3 4\n```\n`main`-ul ascuns afișează:\n```\nreal = -2, imaginar = -2\n```"
             },
             {
@@ -5976,11 +5976,11 @@
               "id": "t3",
               "titlu": "Afișarea",
               "enunt": "Scrie funcția `afiseaza`, care afișează numărul `z` în forma `a+bi` sau `a-bi` (de exemplu `3+4i`, `3-2i`, `0+0i`), urmată de `\\n`.",
-              "semnatura": "void afiseaza(struct nr_complex z)",
+              "semnatura": "void afiseaza(NR_COMPLEX z)",
               "parametri": [
                 {
                   "nume": "z",
-                  "tip": "struct nr_complex",
+                  "tip": "NR_COMPLEX",
                   "rol": "numărul afișat"
                 }
               ],
@@ -5989,7 +5989,7 @@
                 "rol": "Funcția afișează numărul."
               },
               "indiciu": "Dacă partea imaginară e negativă, afișezi semnul `-` și valoarea ei absolută; altfel semnul `+`.",
-              "solutie": "void afiseaza(struct nr_complex z)\n{\n    if (z.imaginar >= 0)\n        printf(\"%d+%di\\n\", z.real, z.imaginar);\n    else\n        printf(\"%d-%di\\n\", z.real, -z.imaginar);\n}\n",
+              "solutie": "void afiseaza(NR_COMPLEX z)\n{\n    if (z.imaginar >= 0)\n        printf(\"%d+%di\\n\", z.real, z.imaginar);\n    else\n        printf(\"%d-%di\\n\", z.real, -z.imaginar);\n}\n",
               "teste": [
                 {
                   "input": "3 4\n",
@@ -6010,9 +6010,9 @@
                   "output": "-5-5i\n"
                 }
               ],
-              "cod_initial": "void afiseaza(struct nr_complex z)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct nr_complex z;\n    scanf(\"%d%d\", &z.real, &z.imaginar);\n    afiseaza(z);\n    return 0;\n}\n",
-              "antet": "struct nr_complex {\n    int real;\n    int imaginar;\n};\n",
+              "cod_initial": "void afiseaza(NR_COMPLEX z)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    NR_COMPLEX z;\n    scanf(\"%d%d\", &z.real, &z.imaginar);\n    afiseaza(z);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int real;\n    int imaginar;\n} NR_COMPLEX;\n",
               "exemplu": "Pentru inputul\n```\n3 4\n```\n`main`-ul ascuns afișează:\n```\n3+4i\n```"
             },
             {
@@ -6038,8 +6038,8 @@
                   "output": "suma: 0+6i\ndiferenta: 0+0i\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct nr_complex {\n    int real;\n    int imaginar;\n};\n\nstruct nr_complex suma(struct nr_complex a, struct nr_complex b)\n{\n    struct nr_complex r;\n    r.real = a.real + b.real;\n    r.imaginar = a.imaginar + b.imaginar;\n    return r;\n}\n\nstruct nr_complex diferenta(struct nr_complex a, struct nr_complex b)\n{\n    struct nr_complex r;\n    r.real = a.real - b.real;\n    r.imaginar = a.imaginar - b.imaginar;\n    return r;\n}\n\nvoid afiseaza(struct nr_complex z)\n{\n    if (z.imaginar >= 0)\n        printf(\"%d+%di\\n\", z.real, z.imaginar);\n    else\n        printf(\"%d-%di\\n\", z.real, -z.imaginar);\n}\n\nint main(void)\n{\n    struct nr_complex x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    printf(\"suma: \");\n    afiseaza(suma(x, y));\n    printf(\"diferenta: \");\n    afiseaza(diferenta(x, y));\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct nr_complex {\n    int real;\n    int imaginar;\n};\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int real;\n    int imaginar;\n} NR_COMPLEX;\n\nNR_COMPLEX suma(NR_COMPLEX a, NR_COMPLEX b)\n{\n    NR_COMPLEX r;\n    r.real = a.real + b.real;\n    r.imaginar = a.imaginar + b.imaginar;\n    return r;\n}\n\nNR_COMPLEX diferenta(NR_COMPLEX a, NR_COMPLEX b)\n{\n    NR_COMPLEX r;\n    r.real = a.real - b.real;\n    r.imaginar = a.imaginar - b.imaginar;\n    return r;\n}\n\nvoid afiseaza(NR_COMPLEX z)\n{\n    if (z.imaginar >= 0)\n        printf(\"%d+%di\\n\", z.real, z.imaginar);\n    else\n        printf(\"%d-%di\\n\", z.real, -z.imaginar);\n}\n\nint main(void)\n{\n    NR_COMPLEX x, y;\n    scanf(\"%d%d%d%d\", &x.real, &x.imaginar, &y.real, &y.imaginar);\n    printf(\"suma: \");\n    afiseaza(suma(x, y));\n    printf(\"diferenta: \");\n    afiseaza(diferenta(x, y));\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int real;\n    int imaginar;\n} NR_COMPLEX;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -6048,7 +6048,7 @@
           "titlu": "Suma a două momente de timp",
           "sursa": "Setul 8, problema 2",
           "recomandat": true,
-          "enunt": "Se definește tipul structură `timp`, cu câmpurile `ora`, `minut`, `secunda`. Pentru două momente ale zilei, citite de la tastatură, se cere suma lor, corectă din punct de vedere practic: secundele și minutele sub 60, iar ora trecută de miezul nopții începe de la 0.",
+          "enunt": "Se definește tipul structură `TIMP`, cu câmpurile `ora`, `minut`, `secunda`. Pentru două momente ale zilei, citite de la tastatură, se cere suma lor, corectă din punct de vedere practic: secundele și minutele sub 60, iar ora trecută de miezul nopții începe de la 0.",
           "cerinte": [
             "funcția care adună două momente de timp;",
             "funcția care afișează un moment în forma `HH:MM:SS`;",
@@ -6060,25 +6060,25 @@
               "id": "t1",
               "titlu": "Funcția aduna",
               "enunt": "Scrie funcția `aduna`, care returnează suma momentelor `a` și `b`, cu `0 ≤ secunda < 60`, `0 ≤ minut < 60` și `0 ≤ ora < 24` (dacă se trece de miezul nopții, se continuă de la ora 0).",
-              "semnatura": "struct timp aduna(struct timp a, struct timp b)",
+              "semnatura": "TIMP aduna(TIMP a, TIMP b)",
               "parametri": [
                 {
                   "nume": "a",
-                  "tip": "struct timp",
+                  "tip": "TIMP",
                   "rol": "primul moment (valori corecte)"
                 },
                 {
                   "nume": "b",
-                  "tip": "struct timp",
+                  "tip": "TIMP",
                   "rol": "al doilea moment (valori corecte)"
                 }
               ],
               "returneaza": {
-                "tip": "struct timp",
+                "tip": "TIMP",
                 "rol": "suma, cu câmpurile aduse în intervalele corecte"
               },
               "indiciu": "Cel mai simplu: transformi totul în secunde, `total = ore * 3600 + minute * 60 + secunde`, apoi extragi: `secunda = total % 60`, `minut = total / 60 % 60`, `ora = total / 3600 % 24`.",
-              "solutie": "struct timp aduna(struct timp a, struct timp b)\n{\n    struct timp r;\n    int total = (a.ora + b.ora) * 3600 + (a.minut + b.minut) * 60 + a.secunda + b.secunda;\n    r.secunda = total % 60;\n    r.minut = total / 60 % 60;\n    r.ora = total / 3600 % 24;\n    return r;\n}\n",
+              "solutie": "TIMP aduna(TIMP a, TIMP b)\n{\n    TIMP r;\n    int total = (a.ora + b.ora) * 3600 + (a.minut + b.minut) * 60 + a.secunda + b.secunda;\n    r.secunda = total % 60;\n    r.minut = total / 60 % 60;\n    r.ora = total / 3600 % 24;\n    return r;\n}\n",
               "teste": [
                 {
                   "input": "1 20 30\n2 50 45\n",
@@ -6099,9 +6099,9 @@
                   "output": "4 16 10\n"
                 }
               ],
-              "cod_initial": "struct timp aduna(struct timp a, struct timp b)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct timp x, y;\n    scanf(\"%d%d%d\", &x.ora, &x.minut, &x.secunda);\n    scanf(\"%d%d%d\", &y.ora, &y.minut, &y.secunda);\n    struct timp r = aduna(x, y);\n    printf(\"%d %d %d\\n\", r.ora, r.minut, r.secunda);\n    return 0;\n}\n",
-              "antet": "struct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n",
+              "cod_initial": "TIMP aduna(TIMP a, TIMP b)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    TIMP x, y;\n    scanf(\"%d%d%d\", &x.ora, &x.minut, &x.secunda);\n    scanf(\"%d%d%d\", &y.ora, &y.minut, &y.secunda);\n    TIMP r = aduna(x, y);\n    printf(\"%d %d %d\\n\", r.ora, r.minut, r.secunda);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n",
               "exemplu": "Pentru inputul\n```\n1 20 30\n2 50 45\n```\n`main`-ul ascuns afișează:\n```\n4 11 15\n```"
             },
             {
@@ -6109,11 +6109,11 @@
               "id": "t2",
               "titlu": "Afișarea HH:MM:SS",
               "enunt": "Scrie funcția `afiseaza_timp`, care afișează momentul `t` în forma `HH:MM:SS`, fiecare valoare pe exact două cifre (de exemplu `09:05:00`), urmată de `\\n`.",
-              "semnatura": "void afiseaza_timp(struct timp t)",
+              "semnatura": "void afiseaza_timp(TIMP t)",
               "parametri": [
                 {
                   "nume": "t",
-                  "tip": "struct timp",
+                  "tip": "TIMP",
                   "rol": "momentul afișat"
                 }
               ],
@@ -6122,7 +6122,7 @@
                 "rol": "Funcția afișează momentul."
               },
               "indiciu": "Formatul `%02d` afișează un număr pe 2 poziții, completând cu 0 în față.",
-              "solutie": "void afiseaza_timp(struct timp t)\n{\n    printf(\"%02d:%02d:%02d\\n\", t.ora, t.minut, t.secunda);\n}\n",
+              "solutie": "void afiseaza_timp(TIMP t)\n{\n    printf(\"%02d:%02d:%02d\\n\", t.ora, t.minut, t.secunda);\n}\n",
               "teste": [
                 {
                   "input": "9 5 0\n",
@@ -6138,9 +6138,9 @@
                   "output": "00:00:07\n"
                 }
               ],
-              "cod_initial": "void afiseaza_timp(struct timp t)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct timp t;\n    scanf(\"%d%d%d\", &t.ora, &t.minut, &t.secunda);\n    afiseaza_timp(t);\n    return 0;\n}\n",
-              "antet": "struct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n",
+              "cod_initial": "void afiseaza_timp(TIMP t)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    TIMP t;\n    scanf(\"%d%d%d\", &t.ora, &t.minut, &t.secunda);\n    afiseaza_timp(t);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n",
               "exemplu": "Pentru inputul\n```\n9 5 0\n```\n`main`-ul ascuns afișează:\n```\n09:05:00\n```"
             },
             {
@@ -6171,8 +6171,8 @@
                   "output": "suma: 00:00:00\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\nstruct timp aduna(struct timp a, struct timp b)\n{\n    struct timp r;\n    int total = (a.ora + b.ora) * 3600 + (a.minut + b.minut) * 60 + a.secunda + b.secunda;\n    r.secunda = total % 60;\n    r.minut = total / 60 % 60;\n    r.ora = total / 3600 % 24;\n    return r;\n}\n\nvoid afiseaza_timp(struct timp t)\n{\n    printf(\"%02d:%02d:%02d\\n\", t.ora, t.minut, t.secunda);\n}\n\nint main(void)\n{\n    struct timp x, y;\n    scanf(\"%d%d%d\", &x.ora, &x.minut, &x.secunda);\n    scanf(\"%d%d%d\", &y.ora, &y.minut, &y.secunda);\n    printf(\"suma: \");\n    afiseaza_timp(aduna(x, y));\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\n{{cod:t1}}\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\nTIMP aduna(TIMP a, TIMP b)\n{\n    TIMP r;\n    int total = (a.ora + b.ora) * 3600 + (a.minut + b.minut) * 60 + a.secunda + b.secunda;\n    r.secunda = total % 60;\n    r.minut = total / 60 % 60;\n    r.ora = total / 3600 % 24;\n    return r;\n}\n\nvoid afiseaza_timp(TIMP t)\n{\n    printf(\"%02d:%02d:%02d\\n\", t.ora, t.minut, t.secunda);\n}\n\nint main(void)\n{\n    TIMP x, y;\n    scanf(\"%d%d%d\", &x.ora, &x.minut, &x.secunda);\n    scanf(\"%d%d%d\", &y.ora, &y.minut, &y.secunda);\n    printf(\"suma: \");\n    afiseaza_timp(aduna(x, y));\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -6181,7 +6181,7 @@
           "titlu": "Evidența producției",
           "sursa": "Setul 8, problema 3",
           "recomandat": false,
-          "enunt": "Tipul structură `informatie` are câmpurile `firma`, `produs` și `cantitate` (cantitatea dintr-un produs realizată de o firmă). Un tablou cu astfel de elemente se completează de la tastatură. O firmă poate apărea de mai multe ori, cu produse diferite, iar același produs poate fi realizat de mai multe firme. Se cere:",
+          "enunt": "Tipul structură `INFORMATIE` are câmpurile `firma`, `produs` și `cantitate` (cantitatea dintr-un produs realizată de o firmă). Un tablou cu astfel de elemente se completează de la tastatură. O firmă poate apărea de mai multe ori, cu produse diferite, iar același produs poate fi realizat de mai multe firme. Se cere:",
           "cerinte": [
             "funcția care citește tabloul;",
             "firma care realizează cea mai mare cantitate dintr-un produs dat;",
@@ -6194,11 +6194,11 @@
               "id": "t1",
               "titlu": "Citirea tabloului",
               "enunt": "Scrie funcția `citeste`, care citește `n` înregistrări, fiecare în forma `firma produs cantitate`.",
-              "semnatura": "void citeste(struct informatie v[], int n)",
+              "semnatura": "void citeste(INFORMATIE v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct informatie v[]",
+                  "tip": "INFORMATIE v[]",
                   "rol": "tabloul de înregistrări"
                 },
                 {
@@ -6212,7 +6212,7 @@
                 "rol": "Înregistrările ajung în tablou."
               },
               "indiciu": "Câmpurile șir sunt vectori de `char`, deci nu primesc `&`: `scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);`.",
-              "solutie": "void citeste(struct informatie v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n}\n",
+              "solutie": "void citeste(INFORMATIE v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n}\n",
               "teste": [
                 {
                   "input": "6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\n",
@@ -6223,9 +6223,9 @@
                   "output": "Unica | apa | 1\n"
                 }
               ],
-              "cod_initial": "void citeste(struct informatie v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct informatie v[10];\n    int n;\n    scanf(\"%d\", &n);\n    citeste(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s | %s | %d\\n\", v[i].firma, v[i].produs, v[i].cantitate);\n    return 0;\n}\n",
-              "antet": "struct informatie {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n};\n",
+              "cod_initial": "void citeste(INFORMATIE v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    INFORMATIE v[10];\n    int n;\n    scanf(\"%d\", &n);\n    citeste(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s | %s | %d\\n\", v[i].firma, v[i].produs, v[i].cantitate);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n} INFORMATIE;\n",
               "exemplu": "Pentru inputul\n```\n6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\n```\n`main`-ul ascuns afișează:\n```\nAlfa | paine | 200\nBeta | lapte | 50\nAlfa | lapte | 70\nGama | paine | 350\nBeta | paine | 120\nGama | unt | 15\n```"
             },
             {
@@ -6233,11 +6233,11 @@
               "id": "t2",
               "titlu": "Firma cu cantitatea maximă",
               "enunt": "Scrie funcția `firma_max`, care returnează poziția înregistrării cu cea mai mare cantitate din produsul `produs` (prima, la egalitate), sau `-1` dacă produsul nu apare.",
-              "semnatura": "int firma_max(struct informatie v[], int n, char *produs)",
+              "semnatura": "int firma_max(INFORMATIE v[], int n, char *produs)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct informatie v[]",
+                  "tip": "INFORMATIE v[]",
                   "rol": "tabloul de înregistrări"
                 },
                 {
@@ -6256,7 +6256,7 @@
                 "rol": "poziția înregistrării cu cantitate maximă din produs, sau `-1`"
               },
               "indiciu": "Ignori înregistrările cu alt produs (`strcmp(v[i].produs, produs) != 0`). Ține minte poziția celei mai bune, pornind de la `-1`.",
-              "solutie": "int firma_max(struct informatie v[], int n, char *produs)\n{\n    int k = -1;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0 && (k == -1 || v[i].cantitate > v[k].cantitate))\n            k = i;\n    return k;\n}\n",
+              "solutie": "int firma_max(INFORMATIE v[], int n, char *produs)\n{\n    int k = -1;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0 && (k == -1 || v[i].cantitate > v[k].cantitate))\n            k = i;\n    return k;\n}\n",
               "teste": [
                 {
                   "input": "6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\npaine\n",
@@ -6272,9 +6272,9 @@
                   "output": "2 (Alfa)\n"
                 }
               ],
-              "cod_initial": "int firma_max(struct informatie v[], int n, char *produs)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct informatie v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n    scanf(\"%s\", produs);\n    int k = firma_max(v, n, produs);\n    if (k == -1)\n        printf(\"-1\\n\");\n    else\n        printf(\"%d (%s)\\n\", k, v[k].firma);\n    return 0;\n}\n",
-              "antet": "struct informatie {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n};\n",
+              "cod_initial": "int firma_max(INFORMATIE v[], int n, char *produs)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    INFORMATIE v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n    scanf(\"%s\", produs);\n    int k = firma_max(v, n, produs);\n    if (k == -1)\n        printf(\"-1\\n\");\n    else\n        printf(\"%d (%s)\\n\", k, v[k].firma);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n} INFORMATIE;\n",
               "exemplu": "Pentru inputul\n```\n6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\npaine\n```\n`main`-ul ascuns afișează:\n```\n3 (Gama)\n```"
             },
             {
@@ -6282,11 +6282,11 @@
               "id": "t3",
               "titlu": "Cantitatea totală",
               "enunt": "Scrie funcția `total`, care returnează suma cantităților produsului `produs`, de la toate firmele (0 dacă produsul nu apare).",
-              "semnatura": "int total(struct informatie v[], int n, char *produs)",
+              "semnatura": "int total(INFORMATIE v[], int n, char *produs)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct informatie v[]",
+                  "tip": "INFORMATIE v[]",
                   "rol": "tabloul de înregistrări"
                 },
                 {
@@ -6305,7 +6305,7 @@
                 "rol": "cantitatea totală din produs"
               },
               "indiciu": "Aduni `v[i].cantitate` pentru înregistrările cu produsul căutat.",
-              "solutie": "int total(struct informatie v[], int n, char *produs)\n{\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0)\n            s += v[i].cantitate;\n    return s;\n}\n",
+              "solutie": "int total(INFORMATIE v[], int n, char *produs)\n{\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0)\n            s += v[i].cantitate;\n    return s;\n}\n",
               "teste": [
                 {
                   "input": "6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\npaine\n",
@@ -6321,9 +6321,9 @@
                   "output": "15\n"
                 }
               ],
-              "cod_initial": "int total(struct informatie v[], int n, char *produs)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct informatie v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n    scanf(\"%s\", produs);\n    printf(\"%d\\n\", total(v, n, produs));\n    return 0;\n}\n",
-              "antet": "struct informatie {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n};\n",
+              "cod_initial": "int total(INFORMATIE v[], int n, char *produs)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    INFORMATIE v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n    scanf(\"%s\", produs);\n    printf(\"%d\\n\", total(v, n, produs));\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n} INFORMATIE;\n",
               "exemplu": "Pentru inputul\n```\n6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\npaine\n```\n`main`-ul ascuns afișează:\n```\n670\n```"
             },
             {
@@ -6333,7 +6333,7 @@
               "enunt": "Citește `n`, cele `n` înregistrări și numele unui produs. Afișează `firma: …` cu firma care produce cea mai mare cantitate din acel produs (sau `produs inexistent`), apoi `total: …` cu cantitatea totală din produs.",
               "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 10`), apoi `n` linii `firma produs cantitate` (cuvinte de cel mult 20 de litere), apoi numele produsului.",
               "iesire": "Linia `firma: …` sau `produs inexistent`, apoi linia `total: …`.",
-              "indiciu": "Tabloul se declară în `main`: `struct informatie v[10];`. Apoi folosești funcțiile de la a), b), c).",
+              "indiciu": "Tabloul se declară în `main`: `INFORMATIE v[10];`. Apoi folosești funcțiile de la a), b), c).",
               "teste": [
                 {
                   "input": "6\nAlfa paine 200\nBeta lapte 50\nAlfa lapte 70\nGama paine 350\nBeta paine 120\nGama unt 15\npaine\n",
@@ -6354,8 +6354,8 @@
                   "output": "firma: X\ntotal: 10\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct informatie {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n};\n\nvoid citeste(struct informatie v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n}\n\nint firma_max(struct informatie v[], int n, char *produs)\n{\n    int k = -1;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0 && (k == -1 || v[i].cantitate > v[k].cantitate))\n            k = i;\n    return k;\n}\n\nint total(struct informatie v[], int n, char *produs)\n{\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0)\n            s += v[i].cantitate;\n    return s;\n}\n\nint main(void)\n{\n    struct informatie v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    citeste(v, n);\n    scanf(\"%s\", produs);\n    int k = firma_max(v, n, produs);\n    if (k == -1)\n        printf(\"produs inexistent\\n\");\n    else\n        printf(\"firma: %s\\n\", v[k].firma);\n    printf(\"total: %d\\n\", total(v, n, produs));\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct informatie {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n};\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n} INFORMATIE;\n\nvoid citeste(INFORMATIE v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%d\", v[i].firma, v[i].produs, &v[i].cantitate);\n}\n\nint firma_max(INFORMATIE v[], int n, char *produs)\n{\n    int k = -1;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0 && (k == -1 || v[i].cantitate > v[k].cantitate))\n            k = i;\n    return k;\n}\n\nint total(INFORMATIE v[], int n, char *produs)\n{\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].produs, produs) == 0)\n            s += v[i].cantitate;\n    return s;\n}\n\nint main(void)\n{\n    INFORMATIE v[10];\n    int n;\n    char produs[21];\n    scanf(\"%d\", &n);\n    citeste(v, n);\n    scanf(\"%s\", produs);\n    int k = firma_max(v, n, produs);\n    if (k == -1)\n        printf(\"produs inexistent\\n\");\n    else\n        printf(\"firma: %s\\n\", v[k].firma);\n    printf(\"total: %d\\n\", total(v, n, produs));\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char firma[21];\n    char produs[21];\n    int cantitate;\n} INFORMATIE;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -6364,7 +6364,7 @@
           "titlu": "Data și ora (structuri ierarhizate)",
           "sursa": "Setul 8, problema 4",
           "recomandat": false,
-          "enunt": "Tipul structură `timp` are câmpurile `ora`, `minut`, `secunda`. Tipul `data` are câmpurile `zi`, `luna`, `an` și un al patrulea câmp, `moment`, de tip `struct timp`. Se cere citirea și afișarea corectă a unor variabile de tip `struct data`.",
+          "enunt": "Tipul structură `TIMP` are câmpurile `ora`, `minut`, `secunda`. Tipul `DATA` are câmpurile `zi`, `luna`, `an` și un al patrulea câmp, `moment`, de tip `TIMP`. Se cere citirea și afișarea corectă a unor variabile de tip `DATA`.",
           "cerinte": [
             "funcția care citește o dată (prin pointer);",
             "funcția care afișează o dată;",
@@ -6376,11 +6376,11 @@
               "id": "t1",
               "titlu": "Citirea unei date",
               "enunt": "Scrie funcția `citeste_data`, care citește în structura de la adresa `d` ziua, luna, anul, ora, minutul și secunda, în această ordine.",
-              "semnatura": "void citeste_data(struct data *d)",
+              "semnatura": "void citeste_data(DATA *d)",
               "parametri": [
                 {
                   "nume": "d",
-                  "tip": "struct data *",
+                  "tip": "DATA *",
                   "rol": "adresa structurii în care citești"
                 }
               ],
@@ -6389,7 +6389,7 @@
                 "rol": "Valorile ajung în structura de la adresa `d`."
               },
               "indiciu": "Prin pointer, câmpurile se accesează cu `->`: `&d->zi`. Câmpul `moment` e o structură, deci ora este `d->moment.ora`.",
-              "solutie": "void citeste_data(struct data *d)\n{\n    scanf(\"%d%d%d\", &d->zi, &d->luna, &d->an);\n    scanf(\"%d%d%d\", &d->moment.ora, &d->moment.minut, &d->moment.secunda);\n}\n",
+              "solutie": "void citeste_data(DATA *d)\n{\n    scanf(\"%d%d%d\", &d->zi, &d->luna, &d->an);\n    scanf(\"%d%d%d\", &d->moment.ora, &d->moment.minut, &d->moment.secunda);\n}\n",
               "teste": [
                 {
                   "input": "30 11 2026\n18 5 9\n",
@@ -6400,9 +6400,9 @@
                   "output": "zi=1 luna=1 an=2000 ora=0 minut=0 secunda=0\n"
                 }
               ],
-              "cod_initial": "void citeste_data(struct data *d)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct data d;\n    citeste_data(&d);\n    printf(\"zi=%d luna=%d an=%d ora=%d minut=%d secunda=%d\\n\", d.zi, d.luna, d.an, d.moment.ora, d.moment.minut, d.moment.secunda);\n    return 0;\n}\n",
-              "antet": "struct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\nstruct data {\n    int zi;\n    int luna;\n    int an;\n    struct timp moment;\n};\n",
+              "cod_initial": "void citeste_data(DATA *d)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    DATA d;\n    citeste_data(&d);\n    printf(\"zi=%d luna=%d an=%d ora=%d minut=%d secunda=%d\\n\", d.zi, d.luna, d.an, d.moment.ora, d.moment.minut, d.moment.secunda);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\ntypedef struct {\n    int zi;\n    int luna;\n    int an;\n    TIMP moment;\n} DATA;\n",
               "exemplu": "Pentru inputul\n```\n30 11 2026\n18 5 9\n```\n`main`-ul ascuns afișează:\n```\nzi=30 luna=11 an=2026 ora=18 minut=5 secunda=9\n```"
             },
             {
@@ -6410,11 +6410,11 @@
               "id": "t2",
               "titlu": "Afișarea unei date",
               "enunt": "Scrie funcția `afiseaza_data`, care afișează data în forma `ZZ.LL.AAAA HH:MM:SS` (ziua, luna, ora, minutul, secunda pe 2 cifre, anul pe 4), urmată de `\\n`.",
-              "semnatura": "void afiseaza_data(struct data d)",
+              "semnatura": "void afiseaza_data(DATA d)",
               "parametri": [
                 {
                   "nume": "d",
-                  "tip": "struct data",
+                  "tip": "DATA",
                   "rol": "data afișată"
                 }
               ],
@@ -6423,7 +6423,7 @@
                 "rol": "Funcția afișează data."
               },
               "indiciu": "`%02d` pentru două cifre, `%04d` pentru an. Câmpurile momentului: `d.moment.ora` etc.",
-              "solutie": "void afiseaza_data(struct data d)\n{\n    printf(\"%02d.%02d.%04d %02d:%02d:%02d\\n\", d.zi, d.luna, d.an,\n           d.moment.ora, d.moment.minut, d.moment.secunda);\n}\n",
+              "solutie": "void afiseaza_data(DATA d)\n{\n    printf(\"%02d.%02d.%04d %02d:%02d:%02d\\n\", d.zi, d.luna, d.an,\n           d.moment.ora, d.moment.minut, d.moment.secunda);\n}\n",
               "teste": [
                 {
                   "input": "30 11 2026\n18 5 9\n",
@@ -6439,9 +6439,9 @@
                   "output": "05.06.2007 23:59:01\n"
                 }
               ],
-              "cod_initial": "void afiseaza_data(struct data d)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct data d;\n    scanf(\"%d%d%d%d%d%d\", &d.zi, &d.luna, &d.an, &d.moment.ora, &d.moment.minut, &d.moment.secunda);\n    afiseaza_data(d);\n    return 0;\n}\n",
-              "antet": "struct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\nstruct data {\n    int zi;\n    int luna;\n    int an;\n    struct timp moment;\n};\n",
+              "cod_initial": "void afiseaza_data(DATA d)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    DATA d;\n    scanf(\"%d%d%d%d%d%d\", &d.zi, &d.luna, &d.an, &d.moment.ora, &d.moment.minut, &d.moment.secunda);\n    afiseaza_data(d);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\ntypedef struct {\n    int zi;\n    int luna;\n    int an;\n    TIMP moment;\n} DATA;\n",
               "exemplu": "Pentru inputul\n```\n30 11 2026\n18 5 9\n```\n`main`-ul ascuns afișează:\n```\n30.11.2026 18:05:09\n```"
             },
             {
@@ -6451,7 +6451,7 @@
               "enunt": "Citește `n`, apoi `n` date calendaristice cu oră, și afișează-le, câte una pe linie, în forma de la punctul b).",
               "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 10`), apoi pentru fiecare dată: `zi luna an` pe o linie și `ora minut secunda` pe următoarea.",
               "iesire": "`n` linii `ZZ.LL.AAAA HH:MM:SS`.",
-              "indiciu": "Un tablou `struct data v[10];`: `citeste_data(&v[i]);`, apoi `afiseaza_data(v[i]);`.",
+              "indiciu": "Un tablou `DATA v[10];`: `citeste_data(&v[i]);`, apoi `afiseaza_data(v[i]);`.",
               "teste": [
                 {
                   "input": "2\n30 11 2026\n18 5 9\n1 12 1918\n11 0 0\n",
@@ -6467,8 +6467,8 @@
                   "output": "01.01.2000 00:00:00\n31.12.1999 23:59:59\n29.02.2024 12:30:45\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\nstruct data {\n    int zi;\n    int luna;\n    int an;\n    struct timp moment;\n};\n\nvoid citeste_data(struct data *d)\n{\n    scanf(\"%d%d%d\", &d->zi, &d->luna, &d->an);\n    scanf(\"%d%d%d\", &d->moment.ora, &d->moment.minut, &d->moment.secunda);\n}\n\nvoid afiseaza_data(struct data d)\n{\n    printf(\"%02d.%02d.%04d %02d:%02d:%02d\\n\", d.zi, d.luna, d.an,\n           d.moment.ora, d.moment.minut, d.moment.secunda);\n}\n\nint main(void)\n{\n    struct data v[10];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        citeste_data(&v[i]);\n    for (int i = 0; i < n; i++)\n        afiseaza_data(v[i]);\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct timp {\n    int ora;\n    int minut;\n    int secunda;\n};\n\nstruct data {\n    int zi;\n    int luna;\n    int an;\n    struct timp moment;\n};\n\n{{cod:t1}}\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\ntypedef struct {\n    int zi;\n    int luna;\n    int an;\n    TIMP moment;\n} DATA;\n\nvoid citeste_data(DATA *d)\n{\n    scanf(\"%d%d%d\", &d->zi, &d->luna, &d->an);\n    scanf(\"%d%d%d\", &d->moment.ora, &d->moment.minut, &d->moment.secunda);\n}\n\nvoid afiseaza_data(DATA d)\n{\n    printf(\"%02d.%02d.%04d %02d:%02d:%02d\\n\", d.zi, d.luna, d.an,\n           d.moment.ora, d.moment.minut, d.moment.secunda);\n}\n\nint main(void)\n{\n    DATA v[10];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        citeste_data(&v[i]);\n    for (int i = 0; i < n; i++)\n        afiseaza_data(v[i]);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int ora;\n    int minut;\n    int secunda;\n} TIMP;\n\ntypedef struct {\n    int zi;\n    int luna;\n    int an;\n    TIMP moment;\n} DATA;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -6477,7 +6477,7 @@
           "titlu": "Figuri geometrice",
           "sursa": "Setul 8, problema 5",
           "recomandat": true,
-          "enunt": "Tipul structură `fig_geom` are câmpurile `nume` (o literă: `c` = cerc, `p` = pătrat, `d` = dreptunghi), `raza`, `lungime`, `latime`. După tipul figurii se citesc doar dimensiunile ei: raza pentru cerc, latura pentru pătrat (lățimea se completează automat), lungimea și lățimea pentru dreptunghi. Se cere perimetrul și aria figurii.",
+          "enunt": "Tipul structură `FIG_GEOM` are câmpurile `nume` (o literă: `c` = cerc, `p` = pătrat, `d` = dreptunghi), `raza`, `lungime`, `latime`. După tipul figurii se citesc doar dimensiunile ei: raza pentru cerc, latura pentru pătrat (lățimea se completează automat), lungimea și lățimea pentru dreptunghi. Se cere perimetrul și aria figurii.",
           "cerinte": [
             "funcția care citește o figură;",
             "funcția care calculează perimetrul;",
@@ -6490,11 +6490,11 @@
               "id": "t1",
               "titlu": "Citirea unei figuri",
               "enunt": "Scrie funcția `citeste_figura`, care citește litera figurii și apoi dimensiunile ei:\n\n- `c`: raza;\n- `p`: lungimea laturii, iar `latime` primește aceeași valoare;\n- `d`: lungimea și lățimea.\n\nPentru altă literă nu se mai citește nimic.",
-              "semnatura": "void citeste_figura(struct fig_geom *f)",
+              "semnatura": "void citeste_figura(FIG_GEOM *f)",
               "parametri": [
                 {
                   "nume": "f",
-                  "tip": "struct fig_geom *",
+                  "tip": "FIG_GEOM *",
                   "rol": "adresa structurii în care citești"
                 }
               ],
@@ -6503,7 +6503,7 @@
                 "rol": "Valorile ajung în structura de la adresa `f`."
               },
               "indiciu": "Pentru litera folosește `scanf(\" %c\", &f->nume);`: spațiul din fața lui `%c` sare peste spațiile și Enter-urile rămase de la citirea anterioară.",
-              "solutie": "void citeste_figura(struct fig_geom *f)\n{\n    scanf(\" %c\", &f->nume);\n    if (f->nume == 'c') {\n        scanf(\"%d\", &f->raza);\n    } else if (f->nume == 'p') {\n        scanf(\"%d\", &f->lungime);\n        f->latime = f->lungime;\n    } else if (f->nume == 'd') {\n        scanf(\"%d%d\", &f->lungime, &f->latime);\n    }\n}\n",
+              "solutie": "void citeste_figura(FIG_GEOM *f)\n{\n    scanf(\" %c\", &f->nume);\n    if (f->nume == 'c') {\n        scanf(\"%d\", &f->raza);\n    } else if (f->nume == 'p') {\n        scanf(\"%d\", &f->lungime);\n        f->latime = f->lungime;\n    } else if (f->nume == 'd') {\n        scanf(\"%d%d\", &f->lungime, &f->latime);\n    }\n}\n",
               "teste": [
                 {
                   "input": "p 4\n",
@@ -6524,9 +6524,9 @@
                   "output": "nume=x raza=0 lungime=0 latime=0\n"
                 }
               ],
-              "cod_initial": "void citeste_figura(struct fig_geom *f)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct fig_geom f = {'?', 0, 0, 0};\n    citeste_figura(&f);\n    printf(\"nume=%c raza=%d lungime=%d latime=%d\\n\", f.nume, f.raza, f.lungime, f.latime);\n    return 0;\n}\n",
-              "antet": "#define PI 3.14159265358979\n\nstruct fig_geom {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n};\n",
+              "cod_initial": "void citeste_figura(FIG_GEOM *f)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FIG_GEOM f = {'?', 0, 0, 0};\n    citeste_figura(&f);\n    printf(\"nume=%c raza=%d lungime=%d latime=%d\\n\", f.nume, f.raza, f.lungime, f.latime);\n    return 0;\n}\n",
+              "antet": "#define PI 3.14159265358979\n\ntypedef struct {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n} FIG_GEOM;\n",
               "exemplu": "Pentru inputul\n```\np 4\n```\n`main`-ul ascuns afișează:\n```\nnume=p raza=0 lungime=4 latime=4\n```"
             },
             {
@@ -6534,11 +6534,11 @@
               "id": "t2",
               "titlu": "Perimetrul",
               "enunt": "Scrie funcția `perimetru`: pentru cerc `2 · PI · raza`, pentru pătrat și dreptunghi `2 · (lungime + latime)`. Constanta `PI` e definită în declarațiile existente.",
-              "semnatura": "double perimetru(struct fig_geom f)",
+              "semnatura": "double perimetru(FIG_GEOM f)",
               "parametri": [
                 {
                   "nume": "f",
-                  "tip": "struct fig_geom",
+                  "tip": "FIG_GEOM",
                   "rol": "figura (cerc, pătrat sau dreptunghi)"
                 }
               ],
@@ -6547,7 +6547,7 @@
                 "rol": "perimetrul figurii"
               },
               "indiciu": "Pătratul are deja `latime == lungime`, deci se tratează exact ca dreptunghiul.",
-              "solutie": "double perimetru(struct fig_geom f)\n{\n    if (f.nume == 'c')\n        return 2 * PI * f.raza;\n    return 2.0 * (f.lungime + f.latime);\n}\n",
+              "solutie": "double perimetru(FIG_GEOM f)\n{\n    if (f.nume == 'c')\n        return 2 * PI * f.raza;\n    return 2.0 * (f.lungime + f.latime);\n}\n",
               "teste": [
                 {
                   "input": "c 5\n",
@@ -6563,9 +6563,9 @@
                   "output": "16.00\n"
                 }
               ],
-              "cod_initial": "double perimetru(struct fig_geom f)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct fig_geom f = {'?', 0, 0, 0};\n    scanf(\" %c\", &f.nume);\n    if (f.nume == 'c')\n        scanf(\"%d\", &f.raza);\n    else\n        scanf(\"%d%d\", &f.lungime, &f.latime);\n    printf(\"%.2f\\n\", perimetru(f));\n    return 0;\n}\n",
-              "antet": "#define PI 3.14159265358979\n\nstruct fig_geom {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n};\n",
+              "cod_initial": "double perimetru(FIG_GEOM f)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FIG_GEOM f = {'?', 0, 0, 0};\n    scanf(\" %c\", &f.nume);\n    if (f.nume == 'c')\n        scanf(\"%d\", &f.raza);\n    else\n        scanf(\"%d%d\", &f.lungime, &f.latime);\n    printf(\"%.2f\\n\", perimetru(f));\n    return 0;\n}\n",
+              "antet": "#define PI 3.14159265358979\n\ntypedef struct {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n} FIG_GEOM;\n",
               "exemplu": "Pentru inputul\n```\nc 5\n```\n`main`-ul ascuns afișează:\n```\n31.42\n```"
             },
             {
@@ -6573,11 +6573,11 @@
               "id": "t3",
               "titlu": "Aria",
               "enunt": "Scrie funcția `arie`: pentru cerc `PI · raza²`, pentru pătrat și dreptunghi `lungime · latime`.",
-              "semnatura": "double arie(struct fig_geom f)",
+              "semnatura": "double arie(FIG_GEOM f)",
               "parametri": [
                 {
                   "nume": "f",
-                  "tip": "struct fig_geom",
+                  "tip": "FIG_GEOM",
                   "rol": "figura (cerc, pătrat sau dreptunghi)"
                 }
               ],
@@ -6586,7 +6586,7 @@
                 "rol": "aria figurii"
               },
               "indiciu": "Ca la perimetru, un singur caz special: cercul.",
-              "solutie": "double arie(struct fig_geom f)\n{\n    if (f.nume == 'c')\n        return PI * f.raza * f.raza;\n    return (double)f.lungime * f.latime;\n}\n",
+              "solutie": "double arie(FIG_GEOM f)\n{\n    if (f.nume == 'c')\n        return PI * f.raza * f.raza;\n    return (double)f.lungime * f.latime;\n}\n",
               "teste": [
                 {
                   "input": "c 5\n",
@@ -6602,9 +6602,9 @@
                   "output": "16.00\n"
                 }
               ],
-              "cod_initial": "double arie(struct fig_geom f)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct fig_geom f = {'?', 0, 0, 0};\n    scanf(\" %c\", &f.nume);\n    if (f.nume == 'c')\n        scanf(\"%d\", &f.raza);\n    else\n        scanf(\"%d%d\", &f.lungime, &f.latime);\n    printf(\"%.2f\\n\", arie(f));\n    return 0;\n}\n",
-              "antet": "#define PI 3.14159265358979\n\nstruct fig_geom {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n};\n",
+              "cod_initial": "double arie(FIG_GEOM f)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FIG_GEOM f = {'?', 0, 0, 0};\n    scanf(\" %c\", &f.nume);\n    if (f.nume == 'c')\n        scanf(\"%d\", &f.raza);\n    else\n        scanf(\"%d%d\", &f.lungime, &f.latime);\n    printf(\"%.2f\\n\", arie(f));\n    return 0;\n}\n",
+              "antet": "#define PI 3.14159265358979\n\ntypedef struct {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n} FIG_GEOM;\n",
               "exemplu": "Pentru inputul\n```\nc 5\n```\n`main`-ul ascuns afișează:\n```\n78.54\n```"
             },
             {
@@ -6630,8 +6630,8 @@
                   "output": "dreptunghi: perimetru 24.00, aria 20.00\nfigura necunoscuta\npatrat: perimetru 4.00, aria 1.00\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define PI 3.14159265358979\n\nstruct fig_geom {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n};\n\nvoid citeste_figura(struct fig_geom *f)\n{\n    scanf(\" %c\", &f->nume);\n    if (f->nume == 'c') {\n        scanf(\"%d\", &f->raza);\n    } else if (f->nume == 'p') {\n        scanf(\"%d\", &f->lungime);\n        f->latime = f->lungime;\n    } else if (f->nume == 'd') {\n        scanf(\"%d%d\", &f->lungime, &f->latime);\n    }\n}\n\ndouble perimetru(struct fig_geom f)\n{\n    if (f.nume == 'c')\n        return 2 * PI * f.raza;\n    return 2.0 * (f.lungime + f.latime);\n}\n\ndouble arie(struct fig_geom f)\n{\n    if (f.nume == 'c')\n        return PI * f.raza * f.raza;\n    return (double)f.lungime * f.latime;\n}\n\nint main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        struct fig_geom f;\n        citeste_figura(&f);\n        if (f.nume == 'c')\n            printf(\"cerc\");\n        else if (f.nume == 'p')\n            printf(\"patrat\");\n        else if (f.nume == 'd')\n            printf(\"dreptunghi\");\n        else {\n            printf(\"figura necunoscuta\\n\");\n            continue;\n        }\n        printf(\": perimetru %.2f, aria %.2f\\n\", perimetru(f), arie(f));\n    }\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define PI 3.14159265358979\n\nstruct fig_geom {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n};\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define PI 3.14159265358979\n\ntypedef struct {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n} FIG_GEOM;\n\nvoid citeste_figura(FIG_GEOM *f)\n{\n    scanf(\" %c\", &f->nume);\n    if (f->nume == 'c') {\n        scanf(\"%d\", &f->raza);\n    } else if (f->nume == 'p') {\n        scanf(\"%d\", &f->lungime);\n        f->latime = f->lungime;\n    } else if (f->nume == 'd') {\n        scanf(\"%d%d\", &f->lungime, &f->latime);\n    }\n}\n\ndouble perimetru(FIG_GEOM f)\n{\n    if (f.nume == 'c')\n        return 2 * PI * f.raza;\n    return 2.0 * (f.lungime + f.latime);\n}\n\ndouble arie(FIG_GEOM f)\n{\n    if (f.nume == 'c')\n        return PI * f.raza * f.raza;\n    return (double)f.lungime * f.latime;\n}\n\nint main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        FIG_GEOM f;\n        citeste_figura(&f);\n        if (f.nume == 'c')\n            printf(\"cerc\");\n        else if (f.nume == 'p')\n            printf(\"patrat\");\n        else if (f.nume == 'd')\n            printf(\"dreptunghi\");\n        else {\n            printf(\"figura necunoscuta\\n\");\n            continue;\n        }\n        printf(\": perimetru %.2f, aria %.2f\\n\", perimetru(f), arie(f));\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define PI 3.14159265358979\n\ntypedef struct {\n    char nume;      // 'c' = cerc, 'p' = pătrat, 'd' = dreptunghi\n    int raza;\n    int lungime;\n    int latime;\n} FIG_GEOM;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -6640,7 +6640,7 @@
           "titlu": "Catalogul studenților",
           "sursa": "Setul 8, problema 6",
           "recomandat": false,
-          "enunt": "Tipul structură `student` are câmpurile `nume`, `nota1`, `nota2`, `nota3` (notele la aceleași 3 materii, în aceeași ordine pentru toți). Datele studenților se citesc într-un tablou. Se cere:",
+          "enunt": "Tipul structură `STUDENT` are câmpurile `nume`, `nota1`, `nota2`, `nota3` (notele la aceleași 3 materii, în aceeași ordine pentru toți). Datele studenților se citesc într-un tablou. Se cere:",
           "cerinte": [
             "căutarea unui student după nume;",
             "nota unui student la o materie dată (1, 2 sau 3);",
@@ -6657,11 +6657,11 @@
               "id": "t1",
               "titlu": "Căutarea după nume",
               "enunt": "Scrie funcția `cauta_student`, care returnează poziția studentului cu numele dat, sau `-1` dacă nu există.",
-              "semnatura": "int cauta_student(struct student v[], int n, char *nume)",
+              "semnatura": "int cauta_student(STUDENT v[], int n, char *nume)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct student v[]",
+                  "tip": "STUDENT v[]",
                   "rol": "tabloul de studenți"
                 },
                 {
@@ -6680,7 +6680,7 @@
                 "rol": "poziția studentului, sau `-1`"
               },
               "indiciu": "Compari `v[i].nume` cu `nume` folosind `strcmp`.",
-              "solutie": "int cauta_student(struct student v[], int n, char *nume)\n{\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].nume, nume) == 0)\n            return i;\n    return -1;\n}\n",
+              "solutie": "int cauta_student(STUDENT v[], int n, char *nume)\n{\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].nume, nume) == 0)\n            return i;\n    return -1;\n}\n",
               "teste": [
                 {
                   "input": "6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\nDinu\n",
@@ -6696,9 +6696,9 @@
                   "output": "0\n"
                 }
               ],
-              "cod_initial": "int cauta_student(struct student v[], int n, char *nume)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    char nume[21];\n    scanf(\"%s\", nume);\n    printf(\"%d\\n\", cauta_student(v, n, nume));\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "int cauta_student(STUDENT v[], int n, char *nume)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    char nume[21];\n    scanf(\"%s\", nume);\n    printf(\"%d\\n\", cauta_student(v, n, nume));\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\n6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\nDinu\n```\n`main`-ul ascuns afișează:\n```\n3\n```"
             },
             {
@@ -6706,11 +6706,11 @@
               "id": "t2",
               "titlu": "Nota la o materie",
               "enunt": "Scrie funcția `nota`, care returnează nota studentului `s` la materia `materia`: `nota1` pentru 1, `nota2` pentru 2, `nota3` pentru 3.",
-              "semnatura": "int nota(struct student s, int materia)",
+              "semnatura": "int nota(STUDENT s, int materia)",
               "parametri": [
                 {
                   "nume": "s",
-                  "tip": "struct student",
+                  "tip": "STUDENT",
                   "rol": "studentul"
                 },
                 {
@@ -6724,7 +6724,7 @@
                 "rol": "nota la materia cerută"
               },
               "indiciu": "Un `if` sau un `switch` după `materia`. Funcția aceasta face mai simple punctele următoare.",
-              "solutie": "int nota(struct student s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n",
+              "solutie": "int nota(STUDENT s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n",
               "teste": [
                 {
                   "input": "Ana 5 8 10\n2\n",
@@ -6740,9 +6740,9 @@
                   "output": "5\n"
                 }
               ],
-              "cod_initial": "int nota(struct student s, int materia)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student s;\n    int m;\n    scanf(\"%s%d%d%d%d\", s.nume, &s.nota1, &s.nota2, &s.nota3, &m);\n    printf(\"%d\\n\", nota(s, m));\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "int nota(STUDENT s, int materia)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT s;\n    int m;\n    scanf(\"%s%d%d%d%d\", s.nume, &s.nota1, &s.nota2, &s.nota3, &m);\n    printf(\"%d\\n\", nota(s, m));\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\nAna 5 8 10\n2\n```\n`main`-ul ascuns afișează:\n```\n8\n```"
             },
             {
@@ -6750,11 +6750,11 @@
               "id": "t3",
               "titlu": "Cei mai buni la o materie",
               "enunt": "Scrie funcția `cei_mai_buni`, care afișează, câte unul pe linie, numele tuturor studenților care au nota maximă la materia dată, **în ordine alfabetică**. Tabloul `v` nu trebuie modificat.\n\nFuncția `nota` de la punctul b) e deja în editor.",
-              "semnatura": "void cei_mai_buni(struct student v[], int n, int materia)",
+              "semnatura": "void cei_mai_buni(STUDENT v[], int n, int materia)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct student v[]",
+                  "tip": "STUDENT v[]",
                   "rol": "tabloul de studenți"
                 },
                 {
@@ -6773,7 +6773,7 @@
                 "rol": "Funcția afișează numele."
               },
               "indiciu": "Afli nota maximă, pui într-un vector local `idx` pozițiile studenților cu nota maximă, sortezi `idx` după nume (cu `strcmp`), apoi afișezi.",
-              "solutie": "int nota(struct student s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n\nvoid cei_mai_buni(struct student v[], int n, int materia)\n{\n    int idx[30], k = 0, max = 0;\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) > max)\n            max = nota(v[i], materia);\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) == max)\n            idx[k++] = i;\n    for (int i = 0; i < k - 1; i++)\n        for (int j = i + 1; j < k; j++)\n            if (strcmp(v[idx[i]].nume, v[idx[j]].nume) > 0) {\n                int aux = idx[i];\n                idx[i] = idx[j];\n                idx[j] = aux;\n            }\n    for (int i = 0; i < k; i++)\n        printf(\"%s\\n\", v[idx[i]].nume);\n}\n",
+              "solutie": "int nota(STUDENT s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n\nvoid cei_mai_buni(STUDENT v[], int n, int materia)\n{\n    int idx[30], k = 0, max = 0;\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) > max)\n            max = nota(v[i], materia);\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) == max)\n            idx[k++] = i;\n    for (int i = 0; i < k - 1; i++)\n        for (int j = i + 1; j < k; j++)\n            if (strcmp(v[idx[i]].nume, v[idx[j]].nume) > 0) {\n                int aux = idx[i];\n                idx[i] = idx[j];\n                idx[j] = aux;\n            }\n    for (int i = 0; i < k; i++)\n        printf(\"%s\\n\", v[idx[i]].nume);\n}\n",
               "teste": [
                 {
                   "input": "6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n2\n",
@@ -6794,9 +6794,9 @@
                   "output": "Popescu\n"
                 }
               ],
-              "cod_initial": "{{cod:t2}}\n\nvoid cei_mai_buni(struct student v[], int n, int materia)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    int m;\n    scanf(\"%d\", &m);\n    cei_mai_buni(v, n, m);\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "{{cod:t2}}\n\nvoid cei_mai_buni(STUDENT v[], int n, int materia)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    int m;\n    scanf(\"%d\", &m);\n    cei_mai_buni(v, n, m);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\n6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n2\n```\n`main`-ul ascuns afișează:\n```\nAvram\nBarbu\nIonescu\n```"
             },
             {
@@ -6804,11 +6804,11 @@
               "id": "t4",
               "titlu": "Media generală",
               "enunt": "Scrie funcția `media`, care returnează media celor trei note ale studentului (număr real).",
-              "semnatura": "double media(struct student s)",
+              "semnatura": "double media(STUDENT s)",
               "parametri": [
                 {
                   "nume": "s",
-                  "tip": "struct student",
+                  "tip": "STUDENT",
                   "rol": "studentul"
                 }
               ],
@@ -6817,7 +6817,7 @@
                 "rol": "media celor trei note"
               },
               "indiciu": "Atenție: `(a + b + c) / 3` este o împărțire între întregi și pierde zecimalele. Împarte la `3.0`.",
-              "solutie": "double media(struct student s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n",
+              "solutie": "double media(STUDENT s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n",
               "teste": [
                 {
                   "input": "Ana 5 8 10\n",
@@ -6833,9 +6833,9 @@
                   "output": "4.33\n"
                 }
               ],
-              "cod_initial": "double media(struct student s)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student s;\n    scanf(\"%s%d%d%d\", s.nume, &s.nota1, &s.nota2, &s.nota3);\n    printf(\"%.2f\\n\", media(s));\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "double media(STUDENT s)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT s;\n    scanf(\"%s%d%d%d\", s.nume, &s.nota1, &s.nota2, &s.nota3);\n    printf(\"%.2f\\n\", media(s));\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\nAna 5 8 10\n```\n`main`-ul ascuns afișează:\n```\n7.67\n```"
             },
             {
@@ -6843,11 +6843,11 @@
               "id": "t5",
               "titlu": "Premianții",
               "enunt": "Scrie funcția `premianti`, care afișează, câte unul pe linie și în ordinea din tablou, numele studenților cu media generală maximă.\n\nFuncția `media` de la punctul d) e deja în editor.",
-              "semnatura": "void premianti(struct student v[], int n)",
+              "semnatura": "void premianti(STUDENT v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct student v[]",
+                  "tip": "STUDENT v[]",
                   "rol": "tabloul de studenți"
                 },
                 {
@@ -6861,7 +6861,7 @@
                 "rol": "Funcția afișează numele."
               },
               "indiciu": "Două parcurgeri: prima găsește media maximă, a doua afișează studenții care o au.",
-              "solutie": "double media(struct student s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n\nvoid premianti(struct student v[], int n)\n{\n    double max = 0;\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) > max)\n            max = media(v[i]);\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) == max)\n            printf(\"%s\\n\", v[i].nume);\n}\n",
+              "solutie": "double media(STUDENT s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n\nvoid premianti(STUDENT v[], int n)\n{\n    double max = 0;\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) > max)\n            max = media(v[i]);\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) == max)\n            printf(\"%s\\n\", v[i].nume);\n}\n",
               "teste": [
                 {
                   "input": "6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n",
@@ -6877,9 +6877,9 @@
                   "output": "Singur\n"
                 }
               ],
-              "cod_initial": "{{cod:t4}}\n\nvoid premianti(struct student v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    premianti(v, n);\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "{{cod:t4}}\n\nvoid premianti(STUDENT v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    premianti(v, n);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\n6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n```\n`main`-ul ascuns afișează:\n```\nAvram\nBarbu\n```"
             },
             {
@@ -6887,11 +6887,11 @@
               "id": "t6",
               "titlu": "Nepromovații",
               "enunt": "Scrie funcția `nepromovati`, care afișează, câte unul pe linie, numele studenților care au cel puțin o notă sub 5. Dacă nu există niciunul, afișează `toti au promovat`.",
-              "semnatura": "void nepromovati(struct student v[], int n)",
+              "semnatura": "void nepromovati(STUDENT v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct student v[]",
+                  "tip": "STUDENT v[]",
                   "rol": "tabloul de studenți"
                 },
                 {
@@ -6905,7 +6905,7 @@
                 "rol": "Funcția afișează rezultatul."
               },
               "indiciu": "Numără câți ai afișat, ca să știi la final dacă trebuie mesajul.",
-              "solutie": "void nepromovati(struct student v[], int n)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].nota1 < 5 || v[i].nota2 < 5 || v[i].nota3 < 5) {\n            printf(\"%s\\n\", v[i].nume);\n            k++;\n        }\n    if (k == 0)\n        printf(\"toti au promovat\\n\");\n}\n",
+              "solutie": "void nepromovati(STUDENT v[], int n)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].nota1 < 5 || v[i].nota2 < 5 || v[i].nota3 < 5) {\n            printf(\"%s\\n\", v[i].nume);\n            k++;\n        }\n    if (k == 0)\n        printf(\"toti au promovat\\n\");\n}\n",
               "teste": [
                 {
                   "input": "6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n",
@@ -6921,9 +6921,9 @@
                   "output": "Marin\n"
                 }
               ],
-              "cod_initial": "void nepromovati(struct student v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    nepromovati(v, n);\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "void nepromovati(STUDENT v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    nepromovati(v, n);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\n6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n```\n`main`-ul ascuns afișează:\n```\nIonescu\nDinu\n```"
             },
             {
@@ -6931,11 +6931,11 @@
               "id": "t7",
               "titlu": "Sortarea după nota2",
               "enunt": "Scrie funcția `sorteaza_nota2`, care sortează tabloul descrescător după `nota2`. La note egale, studenții își păstrează ordinea din tablou.",
-              "semnatura": "void sorteaza_nota2(struct student v[], int n)",
+              "semnatura": "void sorteaza_nota2(STUDENT v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct student v[]",
+                  "tip": "STUDENT v[]",
                   "rol": "tabloul de studenți, pe care îl sortezi"
                 },
                 {
@@ -6948,8 +6948,8 @@
                 "tip": "void",
                 "rol": "Funcția modifică tabloul."
               },
-              "indiciu": "Metoda bulelor păstrează ordinea elementelor egale. Interschimbi structuri întregi: `struct student aux = v[i]; v[i] = v[i + 1]; v[i + 1] = aux;`.",
-              "solutie": "void sorteaza_nota2(struct student v[], int n)\n{\n    int schimbat;\n    do {\n        schimbat = 0;\n        for (int i = 0; i < n - 1; i++)\n            if (v[i].nota2 < v[i + 1].nota2) {\n                struct student aux = v[i];\n                v[i] = v[i + 1];\n                v[i + 1] = aux;\n                schimbat = 1;\n            }\n    } while (schimbat);\n}\n",
+              "indiciu": "Metoda bulelor păstrează ordinea elementelor egale. Interschimbi structuri întregi: `STUDENT aux = v[i]; v[i] = v[i + 1]; v[i + 1] = aux;`.",
+              "solutie": "void sorteaza_nota2(STUDENT v[], int n)\n{\n    int schimbat;\n    do {\n        schimbat = 0;\n        for (int i = 0; i < n - 1; i++)\n            if (v[i].nota2 < v[i + 1].nota2) {\n                STUDENT aux = v[i];\n                v[i] = v[i + 1];\n                v[i + 1] = aux;\n                schimbat = 1;\n            }\n    } while (schimbat);\n}\n",
               "teste": [
                 {
                   "input": "6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n",
@@ -6965,9 +6965,9 @@
                   "output": "C 1 3 1\nB 1 2 1\nD 1 2 1\nA 1 1 1\n"
                 }
               ],
-              "cod_initial": "void sorteaza_nota2(struct student v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    sorteaza_nota2(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %d %d %d\\n\", v[i].nume, v[i].nota1, v[i].nota2, v[i].nota3);\n    return 0;\n}\n",
-              "antet": "struct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n",
+              "cod_initial": "void sorteaza_nota2(STUDENT v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    sorteaza_nota2(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %d %d %d\\n\", v[i].nume, v[i].nota1, v[i].nota2, v[i].nota3);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n",
               "exemplu": "Pentru inputul\n```\n6\nPopescu 9 7 10\nIonescu 4 10 8\nAvram 9 10 9\nDinu 10 6 4\nBarbu 9 10 9\nMatei 7 8 5\n```\n`main`-ul ascuns afișează:\n```\nIonescu 4 10 8\nAvram 9 10 9\nBarbu 9 10 9\nMatei 7 8 5\nPopescu 9 7 10\nDinu 10 6 4\n```"
             },
             {
@@ -6993,8 +6993,8 @@
                   "output": "cautare: Matei 7 8 5\ncei mai buni la materia 3:\nPopescu\npremianti:\nAvram\nBarbu\nnepromovati:\nIonescu\nDinu\ndupa nota2:\nIonescu 4 10 8\nAvram 9 10 9\nBarbu 9 10 9\nMatei 7 8 5\nPopescu 9 7 10\nDinu 10 6 4\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n\nint cauta_student(struct student v[], int n, char *nume)\n{\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].nume, nume) == 0)\n            return i;\n    return -1;\n}\n\nint nota(struct student s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n\nvoid cei_mai_buni(struct student v[], int n, int materia)\n{\n    int idx[30], k = 0, max = 0;\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) > max)\n            max = nota(v[i], materia);\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) == max)\n            idx[k++] = i;\n    for (int i = 0; i < k - 1; i++)\n        for (int j = i + 1; j < k; j++)\n            if (strcmp(v[idx[i]].nume, v[idx[j]].nume) > 0) {\n                int aux = idx[i];\n                idx[i] = idx[j];\n                idx[j] = aux;\n            }\n    for (int i = 0; i < k; i++)\n        printf(\"%s\\n\", v[idx[i]].nume);\n}\n\ndouble media(struct student s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n\nvoid premianti(struct student v[], int n)\n{\n    double max = 0;\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) > max)\n            max = media(v[i]);\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) == max)\n            printf(\"%s\\n\", v[i].nume);\n}\n\nvoid nepromovati(struct student v[], int n)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].nota1 < 5 || v[i].nota2 < 5 || v[i].nota3 < 5) {\n            printf(\"%s\\n\", v[i].nume);\n            k++;\n        }\n    if (k == 0)\n        printf(\"toti au promovat\\n\");\n}\n\nvoid sorteaza_nota2(struct student v[], int n)\n{\n    int schimbat;\n    do {\n        schimbat = 0;\n        for (int i = 0; i < n - 1; i++)\n            if (v[i].nota2 < v[i + 1].nota2) {\n                struct student aux = v[i];\n                v[i] = v[i + 1];\n                v[i + 1] = aux;\n                schimbat = 1;\n            }\n    } while (schimbat);\n}\n\nint main(void)\n{\n    struct student v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    char nume[21];\n    int k;\n    scanf(\"%s%d\", nume, &k);\n    int p = cauta_student(v, n, nume);\n    if (p == -1)\n        printf(\"cautare: negasit\\n\");\n    else\n        printf(\"cautare: %s %d %d %d\\n\", v[p].nume, v[p].nota1, v[p].nota2, v[p].nota3);\n    printf(\"cei mai buni la materia %d:\\n\", k);\n    cei_mai_buni(v, n, k);\n    printf(\"premianti:\\n\");\n    premianti(v, n);\n    printf(\"nepromovati:\\n\");\n    nepromovati(v, n);\n    sorteaza_nota2(v, n);\n    printf(\"dupa nota2:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %d %d %d\\n\", v[i].nume, v[i].nota1, v[i].nota2, v[i].nota3);\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct student {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n};\n\n{{cod:t1}}\n\n{{cod:t3}}\n\n{{cod:t5}}\n\n{{cod:t6}}\n\n{{cod:t7}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n\nint cauta_student(STUDENT v[], int n, char *nume)\n{\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].nume, nume) == 0)\n            return i;\n    return -1;\n}\n\nint nota(STUDENT s, int materia)\n{\n    if (materia == 1)\n        return s.nota1;\n    if (materia == 2)\n        return s.nota2;\n    return s.nota3;\n}\n\nvoid cei_mai_buni(STUDENT v[], int n, int materia)\n{\n    int idx[30], k = 0, max = 0;\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) > max)\n            max = nota(v[i], materia);\n    for (int i = 0; i < n; i++)\n        if (nota(v[i], materia) == max)\n            idx[k++] = i;\n    for (int i = 0; i < k - 1; i++)\n        for (int j = i + 1; j < k; j++)\n            if (strcmp(v[idx[i]].nume, v[idx[j]].nume) > 0) {\n                int aux = idx[i];\n                idx[i] = idx[j];\n                idx[j] = aux;\n            }\n    for (int i = 0; i < k; i++)\n        printf(\"%s\\n\", v[idx[i]].nume);\n}\n\ndouble media(STUDENT s)\n{\n    return (s.nota1 + s.nota2 + s.nota3) / 3.0;\n}\n\nvoid premianti(STUDENT v[], int n)\n{\n    double max = 0;\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) > max)\n            max = media(v[i]);\n    for (int i = 0; i < n; i++)\n        if (media(v[i]) == max)\n            printf(\"%s\\n\", v[i].nume);\n}\n\nvoid nepromovati(STUDENT v[], int n)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].nota1 < 5 || v[i].nota2 < 5 || v[i].nota3 < 5) {\n            printf(\"%s\\n\", v[i].nume);\n            k++;\n        }\n    if (k == 0)\n        printf(\"toti au promovat\\n\");\n}\n\nvoid sorteaza_nota2(STUDENT v[], int n)\n{\n    int schimbat;\n    do {\n        schimbat = 0;\n        for (int i = 0; i < n - 1; i++)\n            if (v[i].nota2 < v[i + 1].nota2) {\n                STUDENT aux = v[i];\n                v[i] = v[i + 1];\n                v[i + 1] = aux;\n                schimbat = 1;\n            }\n    } while (schimbat);\n}\n\nint main(void)\n{\n    STUDENT v[30];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%d%d\", v[i].nume, &v[i].nota1, &v[i].nota2, &v[i].nota3);\n    char nume[21];\n    int k;\n    scanf(\"%s%d\", nume, &k);\n    int p = cauta_student(v, n, nume);\n    if (p == -1)\n        printf(\"cautare: negasit\\n\");\n    else\n        printf(\"cautare: %s %d %d %d\\n\", v[p].nume, v[p].nota1, v[p].nota2, v[p].nota3);\n    printf(\"cei mai buni la materia %d:\\n\", k);\n    cei_mai_buni(v, n, k);\n    printf(\"premianti:\\n\");\n    premianti(v, n);\n    printf(\"nepromovati:\\n\");\n    nepromovati(v, n);\n    sorteaza_nota2(v, n);\n    printf(\"dupa nota2:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %d %d %d\\n\", v[i].nume, v[i].nota1, v[i].nota2, v[i].nota3);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    int nota1;\n    int nota2;\n    int nota3;\n} STUDENT;\n\n{{cod:t1}}\n\n{{cod:t3}}\n\n{{cod:t5}}\n\n{{cod:t6}}\n\n{{cod:t7}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -7003,7 +7003,7 @@
           "titlu": "Evidența cărților unei edituri",
           "sursa": "Setul 8, problema 7",
           "recomandat": true,
-          "enunt": "Pentru evidența unei edituri, tipul structură `carte` are câmpurile titlu, anul apariției și autor, de tipul structură `autor` (nume, prenume, gen abordat: `D` dramatic, `C` comedie, `T` teatru). Se cere câte o funcție pentru fiecare operație:",
+          "enunt": "Pentru evidența unei edituri, tipul structură `CARTE` are câmpurile titlu, anul apariției și autor, de tipul structură `AUTOR` (nume, prenume, gen abordat: `D` dramatic, `C` comedie, `T` teatru). Se cere câte o funcție pentru fiecare operație:",
           "cerinte": [
             "construirea tabloului de cărți (citire);",
             "afișarea unei cărți;",
@@ -7019,11 +7019,11 @@
               "id": "t1",
               "titlu": "Citirea cărților",
               "enunt": "Scrie funcția `citeste_carti`, care citește `n` cărți, fiecare în forma `titlu an nume prenume gen` (titlul e un singur cuvânt; genul e o literă).",
-              "semnatura": "void citeste_carti(struct carte v[], int n)",
+              "semnatura": "void citeste_carti(CARTE v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct carte v[]",
+                  "tip": "CARTE v[]",
                   "rol": "tabloul de cărți"
                 },
                 {
@@ -7037,7 +7037,7 @@
                 "rol": "Cărțile ajung în tablou."
               },
               "indiciu": "Câmpurile autorului sunt într-o structură internă: `v[i].autor.nume`. Pentru gen folosește `\" %c\"`, ca să sari peste spațiul dinaintea literei.",
-              "solutie": "void citeste_carti(struct carte v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n}\n",
+              "solutie": "void citeste_carti(CARTE v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n}\n",
               "teste": [
                 {
                   "input": "6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n",
@@ -7048,9 +7048,9 @@
                   "output": "Iona | 1968 | Sorescu | Marin | T\n"
                 }
               ],
-              "cod_initial": "void citeste_carti(struct carte v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte v[20];\n    int n;\n    scanf(\"%d\", &n);\n    citeste_carti(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s | %d | %s | %s | %c\\n\", v[i].titlu, v[i].an, v[i].autor.nume, v[i].autor.prenume, v[i].autor.gen);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "void citeste_carti(CARTE v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE v[20];\n    int n;\n    scanf(\"%d\", &n);\n    citeste_carti(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s | %d | %s | %s | %c\\n\", v[i].titlu, v[i].an, v[i].autor.nume, v[i].autor.prenume, v[i].autor.gen);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\n6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n```\n`main`-ul ascuns afișează:\n```\nO_scrisoare_pierduta | 1884 | Caragiale | Ion | C\nNapasta | 1890 | Caragiale | Ion | D\nMesterul_Manole | 1927 | Blaga | Lucian | D\nD_ale_carnavalului | 1885 | Caragiale | Ion | C\nIona | 1968 | Sorescu | Marin | T\nZamolxe | 1921 | Blaga | Lucian | D\n```"
             },
             {
@@ -7058,11 +7058,11 @@
               "id": "t2",
               "titlu": "Afișarea unei cărți",
               "enunt": "Scrie funcția `afiseaza_carte`, care afișează cartea în forma `titlu (an), prenume nume, gen G`, urmată de `\\n`.",
-              "semnatura": "void afiseaza_carte(struct carte c)",
+              "semnatura": "void afiseaza_carte(CARTE c)",
               "parametri": [
                 {
                   "nume": "c",
-                  "tip": "struct carte",
+                  "tip": "CARTE",
                   "rol": "cartea afișată"
                 }
               ],
@@ -7071,7 +7071,7 @@
                 "rol": "Funcția afișează cartea."
               },
               "indiciu": "Un singur `printf` cu `c.titlu`, `c.an`, `c.autor.prenume`, `c.autor.nume`, `c.autor.gen`.",
-              "solutie": "void afiseaza_carte(struct carte c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n",
+              "solutie": "void afiseaza_carte(CARTE c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n",
               "teste": [
                 {
                   "input": "Iona 1968 Sorescu Marin T\n",
@@ -7082,9 +7082,9 @@
                   "output": "Napasta (1890), Ion Caragiale, gen D\n"
                 }
               ],
-              "cod_initial": "void afiseaza_carte(struct carte c)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte c;\n    scanf(\"%s%d%s%s %c\", c.titlu, &c.an, c.autor.nume, c.autor.prenume, &c.autor.gen);\n    afiseaza_carte(c);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "void afiseaza_carte(CARTE c)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE c;\n    scanf(\"%s%d%s%s %c\", c.titlu, &c.an, c.autor.nume, c.autor.prenume, &c.autor.gen);\n    afiseaza_carte(c);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\nIona 1968 Sorescu Marin T\n```\n`main`-ul ascuns afișează:\n```\nIona (1968), Marin Sorescu, gen T\n```"
             },
             {
@@ -7092,11 +7092,11 @@
               "id": "t3",
               "titlu": "Cărțile unui autor",
               "enunt": "Scrie funcția `carti_autor`, care afișează, cu `afiseaza_carte`, toate cărțile autorului cu numele și prenumele date, în ordinea din tablou. Dacă nu există niciuna, afișează `autor inexistent`.\n\nFuncția `afiseaza_carte` de la punctul b) e deja în editor.",
-              "semnatura": "void carti_autor(struct carte v[], int n, char *nume, char *prenume)",
+              "semnatura": "void carti_autor(CARTE v[], int n, char *nume, char *prenume)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct carte v[]",
+                  "tip": "CARTE v[]",
                   "rol": "tabloul de cărți"
                 },
                 {
@@ -7120,7 +7120,7 @@
                 "rol": "Funcția afișează rezultatul."
               },
               "indiciu": "Trebuie să coincidă **ambele**: `strcmp(...nume...) == 0 && strcmp(...prenume...) == 0`.",
-              "solutie": "void afiseaza_carte(struct carte c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n\nvoid carti_autor(struct carte v[], int n, char *nume, char *prenume)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].autor.nume, nume) == 0 && strcmp(v[i].autor.prenume, prenume) == 0) {\n            afiseaza_carte(v[i]);\n            k++;\n        }\n    if (k == 0)\n        printf(\"autor inexistent\\n\");\n}\n",
+              "solutie": "void afiseaza_carte(CARTE c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n\nvoid carti_autor(CARTE v[], int n, char *nume, char *prenume)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].autor.nume, nume) == 0 && strcmp(v[i].autor.prenume, prenume) == 0) {\n            afiseaza_carte(v[i]);\n            k++;\n        }\n    if (k == 0)\n        printf(\"autor inexistent\\n\");\n}\n",
               "teste": [
                 {
                   "input": "6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\nCaragiale Ion\n",
@@ -7136,9 +7136,9 @@
                   "output": "autor inexistent\n"
                 }
               ],
-              "cod_initial": "{{cod:t2}}\n\nvoid carti_autor(struct carte v[], int n, char *nume, char *prenume)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    char nume[21], prenume[21];\n    scanf(\"%s%s\", nume, prenume);\n    carti_autor(v, n, nume, prenume);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "{{cod:t2}}\n\nvoid carti_autor(CARTE v[], int n, char *nume, char *prenume)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    char nume[21], prenume[21];\n    scanf(\"%s%s\", nume, prenume);\n    carti_autor(v, n, nume, prenume);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\n6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\nCaragiale Ion\n```\n`main`-ul ascuns afișează:\n```\nO_scrisoare_pierduta (1884), Ion Caragiale, gen C\nNapasta (1890), Ion Caragiale, gen D\nD_ale_carnavalului (1885), Ion Caragiale, gen C\n```"
             },
             {
@@ -7146,11 +7146,11 @@
               "id": "t4",
               "titlu": "Autorul cu cele mai multe cărți",
               "enunt": "Scrie funcția `autor_prolific`, care afișează `prenume nume (k carti)` pentru autorul cu cele mai multe cărți. La egalitate, se alege autorul care apare primul în tablou.",
-              "semnatura": "void autor_prolific(struct carte v[], int n)",
+              "semnatura": "void autor_prolific(CARTE v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct carte v[]",
+                  "tip": "CARTE v[]",
                   "rol": "tabloul de cărți"
                 },
                 {
@@ -7164,7 +7164,7 @@
                 "rol": "Funcția afișează rezultatul."
               },
               "indiciu": "Pentru fiecare carte `i`, numeri câte cărți au același autor (nume și prenume). Păstrezi poziția cu numărul maxim, schimbând-o doar la un număr strict mai mare.",
-              "solutie": "void autor_prolific(struct carte v[], int n)\n{\n    int best = 0, maxim = 0;\n    for (int i = 0; i < n; i++) {\n        int k = 0;\n        for (int j = 0; j < n; j++)\n            if (strcmp(v[i].autor.nume, v[j].autor.nume) == 0 &&\n                strcmp(v[i].autor.prenume, v[j].autor.prenume) == 0)\n                k++;\n        if (k > maxim) {\n            maxim = k;\n            best = i;\n        }\n    }\n    printf(\"%s %s (%d carti)\\n\", v[best].autor.prenume, v[best].autor.nume, maxim);\n}\n",
+              "solutie": "void autor_prolific(CARTE v[], int n)\n{\n    int best = 0, maxim = 0;\n    for (int i = 0; i < n; i++) {\n        int k = 0;\n        for (int j = 0; j < n; j++)\n            if (strcmp(v[i].autor.nume, v[j].autor.nume) == 0 &&\n                strcmp(v[i].autor.prenume, v[j].autor.prenume) == 0)\n                k++;\n        if (k > maxim) {\n            maxim = k;\n            best = i;\n        }\n    }\n    printf(\"%s %s (%d carti)\\n\", v[best].autor.prenume, v[best].autor.nume, maxim);\n}\n",
               "teste": [
                 {
                   "input": "6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n",
@@ -7180,9 +7180,9 @@
                   "output": "b B (2 carti)\n"
                 }
               ],
-              "cod_initial": "void autor_prolific(struct carte v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    autor_prolific(v, n);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "void autor_prolific(CARTE v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    autor_prolific(v, n);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\n6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n```\n`main`-ul ascuns afișează:\n```\nIon Caragiale (3 carti)\n```"
             },
             {
@@ -7190,11 +7190,11 @@
               "id": "t5",
               "titlu": "Cărțile dintr-un an, cu un gen",
               "enunt": "Scrie funcția `carti_an_gen`, care afișează, câte unul pe linie, titlurile cărților publicate în anul `an` și care abordează genul `gen`. Dacă nu există niciuna, afișează `nicio carte`.",
-              "semnatura": "void carti_an_gen(struct carte v[], int n, int an, char gen)",
+              "semnatura": "void carti_an_gen(CARTE v[], int n, int an, char gen)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct carte v[]",
+                  "tip": "CARTE v[]",
                   "rol": "tabloul de cărți"
                 },
                 {
@@ -7218,7 +7218,7 @@
                 "rol": "Funcția afișează rezultatul."
               },
               "indiciu": "Genul e un `char`, deci se compară direct: `v[i].autor.gen == gen`.",
-              "solutie": "void carti_an_gen(struct carte v[], int n, int an, char gen)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].an == an && v[i].autor.gen == gen) {\n            printf(\"%s\\n\", v[i].titlu);\n            k++;\n        }\n    if (k == 0)\n        printf(\"nicio carte\\n\");\n}\n",
+              "solutie": "void carti_an_gen(CARTE v[], int n, int an, char gen)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].an == an && v[i].autor.gen == gen) {\n            printf(\"%s\\n\", v[i].titlu);\n            k++;\n        }\n    if (k == 0)\n        printf(\"nicio carte\\n\");\n}\n",
               "teste": [
                 {
                   "input": "6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n1890 D\n",
@@ -7234,9 +7234,9 @@
                   "output": "Mesterul_Manole\n"
                 }
               ],
-              "cod_initial": "void carti_an_gen(struct carte v[], int n, int an, char gen)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    int an;\n    char gen;\n    scanf(\"%d %c\", &an, &gen);\n    carti_an_gen(v, n, an, gen);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "void carti_an_gen(CARTE v[], int n, int an, char gen)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    int an;\n    char gen;\n    scanf(\"%d %c\", &an, &gen);\n    carti_an_gen(v, n, an, gen);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\n6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n1890 D\n```\n`main`-ul ascuns afișează:\n```\nNapasta\n```"
             },
             {
@@ -7244,11 +7244,11 @@
               "id": "t6",
               "titlu": "Ordonarea după titlu",
               "enunt": "Scrie funcția `sorteaza_titlu`, care ordonează tabloul crescător după titlu, în ordine lexicografică (ca `strcmp`).",
-              "semnatura": "void sorteaza_titlu(struct carte v[], int n)",
+              "semnatura": "void sorteaza_titlu(CARTE v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct carte v[]",
+                  "tip": "CARTE v[]",
                   "rol": "tabloul de cărți, pe care îl ordonezi"
                 },
                 {
@@ -7262,7 +7262,7 @@
                 "rol": "Funcția modifică tabloul."
               },
               "indiciu": "Orice sortare prin interschimbare; compari `strcmp(v[i].titlu, v[j].titlu) > 0` și interschimbi structuri întregi.",
-              "solutie": "void sorteaza_titlu(struct carte v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(v[i].titlu, v[j].titlu) > 0) {\n                struct carte aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n",
+              "solutie": "void sorteaza_titlu(CARTE v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(v[i].titlu, v[j].titlu) > 0) {\n                CARTE aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n",
               "teste": [
                 {
                   "input": "6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n",
@@ -7273,9 +7273,9 @@
                   "output": "a\nb\n"
                 }
               ],
-              "cod_initial": "void sorteaza_titlu(struct carte v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct carte v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    sorteaza_titlu(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s\\n\", v[i].titlu);\n    return 0;\n}\n",
-              "antet": "struct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n",
+              "cod_initial": "void sorteaza_titlu(CARTE v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    CARTE v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n    sorteaza_titlu(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s\\n\", v[i].titlu);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n",
               "exemplu": "Pentru inputul\n```\n6\nO_scrisoare_pierduta 1884 Caragiale Ion C\nNapasta 1890 Caragiale Ion D\nMesterul_Manole 1927 Blaga Lucian D\nD_ale_carnavalului 1885 Caragiale Ion C\nIona 1968 Sorescu Marin T\nZamolxe 1921 Blaga Lucian D\n```\n`main`-ul ascuns afișează:\n```\nD_ale_carnavalului\nIona\nMesterul_Manole\nNapasta\nO_scrisoare_pierduta\nZamolxe\n```"
             },
             {
@@ -7301,8 +7301,8 @@
                   "output": "carti de Ion Caragiale:\nO_scrisoare_pierduta (1884), Ion Caragiale, gen C\nNapasta (1890), Ion Caragiale, gen D\nD_ale_carnavalului (1885), Ion Caragiale, gen C\nautor cu cele mai multe carti: Ion Caragiale (3 carti)\nan 2000, gen D:\nnicio carte\nordonate dupa titlu:\nD_ale_carnavalului (1885), Ion Caragiale, gen C\nIona (1968), Marin Sorescu, gen T\nMesterul_Manole (1927), Lucian Blaga, gen D\nNapasta (1890), Ion Caragiale, gen D\nO_scrisoare_pierduta (1884), Ion Caragiale, gen C\nZamolxe (1921), Lucian Blaga, gen D\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n\nvoid citeste_carti(struct carte v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n}\n\nvoid afiseaza_carte(struct carte c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n\nvoid carti_autor(struct carte v[], int n, char *nume, char *prenume)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].autor.nume, nume) == 0 && strcmp(v[i].autor.prenume, prenume) == 0) {\n            afiseaza_carte(v[i]);\n            k++;\n        }\n    if (k == 0)\n        printf(\"autor inexistent\\n\");\n}\n\nvoid autor_prolific(struct carte v[], int n)\n{\n    int best = 0, maxim = 0;\n    for (int i = 0; i < n; i++) {\n        int k = 0;\n        for (int j = 0; j < n; j++)\n            if (strcmp(v[i].autor.nume, v[j].autor.nume) == 0 &&\n                strcmp(v[i].autor.prenume, v[j].autor.prenume) == 0)\n                k++;\n        if (k > maxim) {\n            maxim = k;\n            best = i;\n        }\n    }\n    printf(\"%s %s (%d carti)\\n\", v[best].autor.prenume, v[best].autor.nume, maxim);\n}\n\nvoid carti_an_gen(struct carte v[], int n, int an, char gen)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].an == an && v[i].autor.gen == gen) {\n            printf(\"%s\\n\", v[i].titlu);\n            k++;\n        }\n    if (k == 0)\n        printf(\"nicio carte\\n\");\n}\n\nvoid sorteaza_titlu(struct carte v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(v[i].titlu, v[j].titlu) > 0) {\n                struct carte aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n\nint main(void)\n{\n    struct carte v[20];\n    int n, an;\n    char nume[21], prenume[21], gen;\n    scanf(\"%d\", &n);\n    citeste_carti(v, n);\n    scanf(\"%s%s\", nume, prenume);\n    scanf(\"%d %c\", &an, &gen);\n    printf(\"carti de %s %s:\\n\", prenume, nume);\n    carti_autor(v, n, nume, prenume);\n    printf(\"autor cu cele mai multe carti: \");\n    autor_prolific(v, n);\n    printf(\"an %d, gen %c:\\n\", an, gen);\n    carti_an_gen(v, n, an, gen);\n    sorteaza_titlu(v, n);\n    printf(\"ordonate dupa titlu:\\n\");\n    for (int i = 0; i < n; i++)\n        afiseaza_carte(v[i]);\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct autor {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n};\n\nstruct carte {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    struct autor autor;\n};\n\n{{cod:t1}}\n\n{{cod:t3}}\n\n{{cod:t4}}\n\n{{cod:t5}}\n\n{{cod:t6}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n\nvoid citeste_carti(CARTE v[], int n)\n{\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%d%s%s %c\", v[i].titlu, &v[i].an, v[i].autor.nume, v[i].autor.prenume, &v[i].autor.gen);\n}\n\nvoid afiseaza_carte(CARTE c)\n{\n    printf(\"%s (%d), %s %s, gen %c\\n\", c.titlu, c.an, c.autor.prenume, c.autor.nume, c.autor.gen);\n}\n\nvoid carti_autor(CARTE v[], int n, char *nume, char *prenume)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (strcmp(v[i].autor.nume, nume) == 0 && strcmp(v[i].autor.prenume, prenume) == 0) {\n            afiseaza_carte(v[i]);\n            k++;\n        }\n    if (k == 0)\n        printf(\"autor inexistent\\n\");\n}\n\nvoid autor_prolific(CARTE v[], int n)\n{\n    int best = 0, maxim = 0;\n    for (int i = 0; i < n; i++) {\n        int k = 0;\n        for (int j = 0; j < n; j++)\n            if (strcmp(v[i].autor.nume, v[j].autor.nume) == 0 &&\n                strcmp(v[i].autor.prenume, v[j].autor.prenume) == 0)\n                k++;\n        if (k > maxim) {\n            maxim = k;\n            best = i;\n        }\n    }\n    printf(\"%s %s (%d carti)\\n\", v[best].autor.prenume, v[best].autor.nume, maxim);\n}\n\nvoid carti_an_gen(CARTE v[], int n, int an, char gen)\n{\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        if (v[i].an == an && v[i].autor.gen == gen) {\n            printf(\"%s\\n\", v[i].titlu);\n            k++;\n        }\n    if (k == 0)\n        printf(\"nicio carte\\n\");\n}\n\nvoid sorteaza_titlu(CARTE v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(v[i].titlu, v[j].titlu) > 0) {\n                CARTE aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n\nint main(void)\n{\n    CARTE v[20];\n    int n, an;\n    char nume[21], prenume[21], gen;\n    scanf(\"%d\", &n);\n    citeste_carti(v, n);\n    scanf(\"%s%s\", nume, prenume);\n    scanf(\"%d %c\", &an, &gen);\n    printf(\"carti de %s %s:\\n\", prenume, nume);\n    carti_autor(v, n, nume, prenume);\n    printf(\"autor cu cele mai multe carti: \");\n    autor_prolific(v, n);\n    printf(\"an %d, gen %c:\\n\", an, gen);\n    carti_an_gen(v, n, an, gen);\n    sorteaza_titlu(v, n);\n    printf(\"ordonate dupa titlu:\\n\");\n    for (int i = 0; i < n; i++)\n        afiseaza_carte(v[i]);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    char prenume[21];\n    char gen;         // 'D' = dramatic, 'C' = comedie, 'T' = teatru\n} AUTOR;\n\ntypedef struct {\n    char titlu[41];   // un singur cuvânt: spațiile din titlu se scriu cu _\n    int an;\n    AUTOR autor;\n} CARTE;\n\n{{cod:t1}}\n\n{{cod:t3}}\n\n{{cod:t4}}\n\n{{cod:t5}}\n\n{{cod:t6}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         },
@@ -7311,7 +7311,7 @@
           "titlu": "Persoane ordonate după data nașterii și ca în catalog",
           "sursa": "Setul 8, problema 8",
           "recomandat": true,
-          "enunt": "Tipul structură `persoana` are câmpurile `nume`, `prenume` și `CNP`, toate șiruri de caractere. Se construiește un tablou de persoane citit de la tastatură. Se cere ordonarea lui:",
+          "enunt": "Tipul structură `PERSOANA` are câmpurile `nume`, `prenume` și `CNP`, toate șiruri de caractere. Se construiește un tablou de persoane citit de la tastatură. Se cere ordonarea lui:",
           "cerinte": [
             "extragerea datei nașterii din CNP;",
             "descrescător după data nașterii;",
@@ -7360,7 +7360,7 @@
               ],
               "cod_initial": "int data_nasterii(char *cnp)\n{\n    \n}\n",
               "harness": "int main(void)\n{\n    char cnp[14];\n    scanf(\"%s\", cnp);\n    printf(\"%d\\n\", data_nasterii(cnp));\n    return 0;\n}\n",
-              "antet": "struct persoana {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n};\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n} PERSOANA;\n",
               "exemplu": "Pentru inputul\n```\n2950312123456\n```\n`main`-ul ascuns afișează:\n```\n19950312\n```"
             },
             {
@@ -7368,11 +7368,11 @@
               "id": "t2",
               "titlu": "Ordonare după data nașterii",
               "enunt": "Scrie funcția `sorteaza_varsta`, care ordonează tabloul descrescător după data nașterii: întâi persoana născută cel mai recent. Datele de naștere sunt diferite.\n\nFuncția `data_nasterii` de la punctul a) e deja în editor.",
-              "semnatura": "void sorteaza_varsta(struct persoana v[], int n)",
+              "semnatura": "void sorteaza_varsta(PERSOANA v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct persoana v[]",
+                  "tip": "PERSOANA v[]",
                   "rol": "tabloul de persoane, pe care îl sortezi"
                 },
                 {
@@ -7386,7 +7386,7 @@
                 "rol": "Funcția modifică tabloul."
               },
               "indiciu": "Compari `data_nasterii(v[i].cnp)` cu `data_nasterii(v[j].cnp)` și interschimbi structurile dacă prima e mai mică.",
-              "solutie": "int data_nasterii(char *cnp)\n{\n    int secol = (cnp[0] == '1' || cnp[0] == '2') ? 1900 : 2000;\n    int an = secol + (cnp[1] - '0') * 10 + (cnp[2] - '0');\n    int luna = (cnp[3] - '0') * 10 + (cnp[4] - '0');\n    int zi = (cnp[5] - '0') * 10 + (cnp[6] - '0');\n    return an * 10000 + luna * 100 + zi;\n}\n\nvoid sorteaza_varsta(struct persoana v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (data_nasterii(v[i].cnp) < data_nasterii(v[j].cnp)) {\n                struct persoana aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n",
+              "solutie": "int data_nasterii(char *cnp)\n{\n    int secol = (cnp[0] == '1' || cnp[0] == '2') ? 1900 : 2000;\n    int an = secol + (cnp[1] - '0') * 10 + (cnp[2] - '0');\n    int luna = (cnp[3] - '0') * 10 + (cnp[4] - '0');\n    int zi = (cnp[5] - '0') * 10 + (cnp[6] - '0');\n    return an * 10000 + luna * 100 + zi;\n}\n\nvoid sorteaza_varsta(PERSOANA v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (data_nasterii(v[i].cnp) < data_nasterii(v[j].cnp)) {\n                PERSOANA aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n",
               "teste": [
                 {
                   "input": "5\nPopescu Ana 2950312123456\nIonescu Mihai 5030721123456\nPopescu Andrei 1880101123456\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\n",
@@ -7397,9 +7397,9 @@
                   "output": "C D 5000101123456\nA B 1990101123456\n"
                 }
               ],
-              "cod_initial": "{{cod:t1}}\n\nvoid sorteaza_varsta(struct persoana v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct persoana v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_varsta(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
-              "antet": "struct persoana {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n};\n",
+              "cod_initial": "{{cod:t1}}\n\nvoid sorteaza_varsta(PERSOANA v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PERSOANA v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_varsta(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n} PERSOANA;\n",
               "exemplu": "Pentru inputul\n```\n5\nPopescu Ana 2950312123456\nIonescu Mihai 5030721123456\nPopescu Andrei 1880101123456\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\n```\n`main`-ul ascuns afișează:\n```\nIonescu Mihai 5030721123456\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\nPopescu Ana 2950312123456\nPopescu Andrei 1880101123456\n```"
             },
             {
@@ -7407,11 +7407,11 @@
               "id": "t3",
               "titlu": "Ordonare ca în catalog",
               "enunt": "Scrie funcția `sorteaza_catalog`, care ordonează tabloul alfabetic după nume, iar la nume egale, după prenume.",
-              "semnatura": "void sorteaza_catalog(struct persoana v[], int n)",
+              "semnatura": "void sorteaza_catalog(PERSOANA v[], int n)",
               "parametri": [
                 {
                   "nume": "v",
-                  "tip": "struct persoana v[]",
+                  "tip": "PERSOANA v[]",
                   "rol": "tabloul de persoane, pe care îl sortezi"
                 },
                 {
@@ -7425,7 +7425,7 @@
                 "rol": "Funcția modifică tabloul."
               },
               "indiciu": "Compari întâi numele cu `strcmp`; doar dacă rezultatul e 0, compari prenumele.",
-              "solutie": "void sorteaza_catalog(struct persoana v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++) {\n            int cmp = strcmp(v[i].nume, v[j].nume);\n            if (cmp == 0)\n                cmp = strcmp(v[i].prenume, v[j].prenume);\n            if (cmp > 0) {\n                struct persoana aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n        }\n}\n",
+              "solutie": "void sorteaza_catalog(PERSOANA v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++) {\n            int cmp = strcmp(v[i].nume, v[j].nume);\n            if (cmp == 0)\n                cmp = strcmp(v[i].prenume, v[j].prenume);\n            if (cmp > 0) {\n                PERSOANA aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n        }\n}\n",
               "teste": [
                 {
                   "input": "5\nPopescu Ana 2950312123456\nIonescu Mihai 5030721123456\nPopescu Andrei 1880101123456\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\n",
@@ -7436,9 +7436,9 @@
                   "output": "Alb Ada 2950312123458\nAlb Zoe 2950312123457\nZet Ana 2950312123456\n"
                 }
               ],
-              "cod_initial": "void sorteaza_catalog(struct persoana v[], int n)\n{\n    \n}\n",
-              "harness": "int main(void)\n{\n    struct persoana v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_catalog(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
-              "antet": "struct persoana {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n};\n",
+              "cod_initial": "void sorteaza_catalog(PERSOANA v[], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PERSOANA v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_catalog(v, n);\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
+              "antet": "typedef struct {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n} PERSOANA;\n",
               "exemplu": "Pentru inputul\n```\n5\nPopescu Ana 2950312123456\nIonescu Mihai 5030721123456\nPopescu Andrei 1880101123456\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\n```\n`main`-ul ascuns afișează:\n```\nAvram Elena 6011130123456\nIonescu Dan 1951224123456\nIonescu Mihai 5030721123456\nPopescu Ana 2950312123456\nPopescu Andrei 1880101123456\n```"
             },
             {
@@ -7464,8 +7464,8 @@
                   "output": "dupa data nasterii:\nB X 6100505123456\nA X 5000101123456\nA Y 2991231123456\ncatalog:\nA X 5000101123456\nA Y 2991231123456\nB X 6100505123456\n"
                 }
               ],
-              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct persoana {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n};\n\nint data_nasterii(char *cnp)\n{\n    int secol = (cnp[0] == '1' || cnp[0] == '2') ? 1900 : 2000;\n    int an = secol + (cnp[1] - '0') * 10 + (cnp[2] - '0');\n    int luna = (cnp[3] - '0') * 10 + (cnp[4] - '0');\n    int zi = (cnp[5] - '0') * 10 + (cnp[6] - '0');\n    return an * 10000 + luna * 100 + zi;\n}\n\nvoid sorteaza_varsta(struct persoana v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (data_nasterii(v[i].cnp) < data_nasterii(v[j].cnp)) {\n                struct persoana aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n\nvoid sorteaza_catalog(struct persoana v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++) {\n            int cmp = strcmp(v[i].nume, v[j].nume);\n            if (cmp == 0)\n                cmp = strcmp(v[i].prenume, v[j].prenume);\n            if (cmp > 0) {\n                struct persoana aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n        }\n}\n\nint main(void)\n{\n    struct persoana v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_varsta(v, n);\n    printf(\"dupa data nasterii:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_catalog(v, n);\n    printf(\"catalog:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
-              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct persoana {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n};\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n} PERSOANA;\n\nint data_nasterii(char *cnp)\n{\n    int secol = (cnp[0] == '1' || cnp[0] == '2') ? 1900 : 2000;\n    int an = secol + (cnp[1] - '0') * 10 + (cnp[2] - '0');\n    int luna = (cnp[3] - '0') * 10 + (cnp[4] - '0');\n    int zi = (cnp[5] - '0') * 10 + (cnp[6] - '0');\n    return an * 10000 + luna * 100 + zi;\n}\n\nvoid sorteaza_varsta(PERSOANA v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (data_nasterii(v[i].cnp) < data_nasterii(v[j].cnp)) {\n                PERSOANA aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n}\n\nvoid sorteaza_catalog(PERSOANA v[], int n)\n{\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++) {\n            int cmp = strcmp(v[i].nume, v[j].nume);\n            if (cmp == 0)\n                cmp = strcmp(v[i].prenume, v[j].prenume);\n            if (cmp > 0) {\n                PERSOANA aux = v[i];\n                v[i] = v[j];\n                v[j] = aux;\n            }\n        }\n}\n\nint main(void)\n{\n    PERSOANA v[20];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%s%s%s\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_varsta(v, n);\n    printf(\"dupa data nasterii:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    sorteaza_catalog(v, n);\n    printf(\"catalog:\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%s %s %s\\n\", v[i].nume, v[i].prenume, v[i].cnp);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char nume[21];\n    char prenume[21];\n    char cnp[14];     // 13 cifre\n} PERSOANA;\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
             }
           ]
         }

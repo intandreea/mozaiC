@@ -79,6 +79,9 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
    afișat „Nimic”); `exemplu` e opțional (implicit: primul test vizibil). Panoul arată și `main`-ul ascuns
    („Cum e apelată funcția”). Un task care folosește funcția altui pas are `cod_initial` cu `{{cod:tX}}`,
    iar soluția lui include și acea funcție.
+- **Structuri: convenția de la laborator** — tipurile se definesc cu `typedef struct { ... } NUME;`, cu
+  numele tipului **cu majuscule** (`TIMP`, `STUDENT`, `CARTE`), și se folosesc fără cuvântul `struct`
+  (`TIMP t;`, `void f(STUDENT v[], int n)`).
 - **`antet`** (la nivel de problemă, ex. definițiile `struct`): copiat de `prob()` în pașii de tip
   funcție/fragment și pus automat în codul inițial al programului final; panoul îl arată la
   „Declarații care există deja”.

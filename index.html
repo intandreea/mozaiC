@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mozaiC — exerciții de C</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='13' height='13' rx='3' fill='%232f6fdb'/><rect x='17' y='2' width='13' height='13' rx='3' fill='%23e0a82e'/><rect x='2' y='17' width='13' height='13' rx='3' fill='%23e0a82e'/><rect x='17' y='17' width='13' height='13' rx='3' fill='%232f6fdb'/></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">mozai<span>C</span></div>
+    <div id="compiler-status" class="compiler-status" role="status">
+      <span class="dot"></span><span class="label">Se pregătește compilatorul…</span>
+      <div class="bar"><div class="fill"></div></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card statement">
+      <nav class="crumbs" id="crumbs"></nav>
+      <h1 id="problem-title"></h1>
+      <p id="problem-text" class="problem-text"></p>
+      <ol class="steps" id="steps"></ol>
+      <article class="task">
+        <h2 id="task-title"></h2>
+        <div id="task-text" class="task-text"></div>
+        <div id="task-signature" class="signature"></div>
+      </article>
+    </section>
+
+    <section class="card workspace">
+      <div class="editor-head">
+        <span class="filename">solutie.c</span>
+        <div class="actions">
+          <button id="btn-reset" class="ghost" title="Înlocuiește codul cu cel inițial">Resetează</button>
+          <button id="btn-run" class="primary" disabled>
+            Rulează <kbd>Ctrl</kbd><kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+      <div id="editor" class="editor"></div>
+      <div id="results" class="results" aria-live="polite">
+        <p class="hint">Scrie codul și apasă <b>Rulează</b>. Programul tău va fi compilat și rulat pe teste, direct în browser.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

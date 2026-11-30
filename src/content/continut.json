@@ -1,0 +1,44 @@
+{
+  "capitole": [
+    {
+      "id": "tablouri",
+      "titlu": "Tablouri bidimensionale",
+      "probleme": [
+        {
+          "id": "matrice-diag",
+          "titlu": "Diagonala unei matrice",
+          "enunt": "Se citesc mai multe matrice pătratice. Pentru fiecare se calculează suma elementelor de pe diagonala principală, apoi se afișează matricea cu suma cea mai mare.",
+          "taskuri": [
+            {
+              "id": "t1",
+              "tip": "functie",
+              "titlu": "Suma diagonalei principale",
+              "enunt": "Scrie funcția `suma_diag` care primește o matrice pătratică `a` cu `n` linii și `n` coloane (`1 ≤ n ≤ 10`) și returnează suma elementelor de pe diagonala principală, adică `a[0][0] + a[1][1] + ... + a[n-1][n-1]`.",
+              "semnatura": "int suma_diag(int a[][10], int n)",
+              "cod_initial": "int suma_diag(int a[][10], int n)\n{\n    \n}\n",
+              "harness": "#include <stdio.h>\nint suma_diag(int a[][10], int n);\nint main(void)\n{\n    int a[10][10], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    printf(\"%d\\n\", suma_diag(a, n));\n    return 0;\n}\n",
+              "teste": [
+                { "input": "3\n1 2 3\n4 5 6\n7 8 9\n", "output": "15\n", "ascuns": false },
+                { "input": "1\n-7\n", "output": "-7\n", "ascuns": false },
+                { "input": "4\n2 0 0 9\n0 -3 9 0\n0 9 10 0\n9 0 0 1\n", "output": "10\n", "ascuns": true }
+              ]
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Matricea cu diagonala maximă",
+              "enunt": "Scrie programul complet. Pe prima linie se citește `T`, numărul de matrice. Pentru fiecare matrice se citește `n`, apoi cele `n × n` elemente. Afișează, pe câte o linie, suma diagonalei principale a fiecărei matrice. Pe ultima linie afișează `max: k`, unde `k` este indicele (de la 1) al primei matrice cu suma maximă.\n\nFolosește funcția `suma_diag` scrisă la pasul anterior.",
+              "cod_initial": "#include <stdio.h>\n\n{{cod_anterior}}\nint main(void)\n{\n    \n    return 0;\n}\n",
+              "teste": [
+                { "input": "2\n2\n1 2\n3 4\n3\n1 0 0\n0 1 0\n0 0 1\n", "output": "5\n3\nmax: 1\n", "ascuns": false },
+                { "input": "3\n1\n-5\n2\n1 1\n1 1\n2\n0 9\n9 2\n", "output": "-5\n2\n2\nmax: 2\n", "ascuns": false },
+                { "input": "1\n1\n0\n", "output": "0\nmax: 1\n", "ascuns": true },
+                { "input": "4\n1\n-1\n1\n-3\n1\n-1\n1\n-2\n", "output": "-1\n-3\n-1\n-2\nmax: 1\n", "ascuns": true }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

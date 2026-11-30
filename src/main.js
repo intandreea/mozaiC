@@ -133,7 +133,8 @@ function renderPickers() {
     `<option value="${i}" ${i === chapterIndex ? 'selected' : ''}>${escapeHtml(c.titlu)}</option>`).join('');
   $('#pick-chapter').hidden = content.capitole.length < 2;
   $('#pick-problem').innerHTML = chapter().probleme.map((p, i) =>
-    `<option value="${i}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}${p.greu ? ' *' : ''}</option>`).join('');
+    `<option value="${i}" class="${p.recomandat ? 'rec' : 'extra'}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}${p.greu ? ' *' : ''}${p.recomandat ? '' : ' (suplimentară)'}</option>`).join('');
+  $('#pick-problem').className = problem().recomandat ? 'rec' : 'extra';
 }
 
 function openChapter(i) {
@@ -178,7 +179,9 @@ function renderTask() {
   const t = task(), p = problem();
   store.set(`${chapter().id}/${p.id}:task`, String(taskIndex));
   $('#crumbs').textContent = `${chapter().titlu} › ${p.sursa ?? p.titlu}`;
-  $('#problem-title').innerHTML = escapeHtml(p.titlu) + star(p);
+  $('#problem-title').innerHTML = escapeHtml(p.titlu) + star(p) + (p.recomandat
+    ? ' <span class="badge rec" title="Problemă recomandată în fișa de laborator">Recomandată la laborator</span>'
+    : ' <span class="badge extra" title="Problemă din fișă care nu e pe lista celor recomandate">Suplimentară</span>');
   $('#problem-text').innerHTML = renderProblemText(p);
   renderSteps();
   $('#task-title').innerHTML = `${letter(taskIndex)}) ${escapeHtml(t.titlu)}${star(t)}`;

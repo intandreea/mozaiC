@@ -80,6 +80,22 @@ h2 { font-size: 17px; margin: 0 0 8px; }
 .star { color: var(--gold); font-weight: 700; margin-left: 2px; }
 .steps button.active .star { color: var(--accent-ink); }
 .legend { font-size: 12px; }
+
+/* recommended (green) vs supplementary (violet) problems */
+:root { --rec: #1f8a4c; --rec-bg: #e6f5ec; --extra: #7a4fc4; --extra-bg: #f1ebfb; }
+@media (prefers-color-scheme: dark) {
+  :root { --rec: #4cc382; --rec-bg: #18301f; --extra: #b496f0; --extra-bg: #2c2340; }
+}
+.badge {
+  display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.badge.rec { color: var(--rec); background: var(--rec-bg); }
+.badge.extra { color: var(--extra); background: var(--extra-bg); }
+.picker select.rec { border-left: 4px solid var(--rec); }
+.picker select.extra { border-left: 4px solid var(--extra); }
+.picker option.rec { color: var(--rec); }
+.picker option.extra { color: var(--extra); }
 .steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
 .steps button {
   border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -122,7 +138,7 @@ button.ghost.small { padding: 4px 10px; font-size: 13px; font-weight: 500; white
 .picker { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 0; }
 .picker select {
   font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
-  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; min-width: 0; max-width: 340px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; min-width: 0; max-width: 440px;
 }
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; }

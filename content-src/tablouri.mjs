@@ -59,6 +59,7 @@ const p1 = {
   id: 'prelucrari-vector',
   titlu: 'Prelucrări pe un vector',
   sursa: 'Setul 3, problema 1',
+  recomandat: true,
   enunt: 'Se citește un vector `v` cu `n` numere întregi și o valoare `prag`. Se cere:',
   cerinte: [
     'să se afișeze valorile mai mari decât pragul și pozițiile lor;',
@@ -286,6 +287,7 @@ const p2 = {
   id: 'pare-impare',
   titlu: 'Elementele pare și impare',
   sursa: 'Setul 3, problema 2',
+  recomandat: true,
   enunt: 'Fiind dat un vector `v` cu `n` numere întregi, construiește și afișează alți doi vectori, cu elementele în ordinea în care apar în `v`:',
   cerinte: [
     'vectorul care conține numai elementele pare;',
@@ -425,6 +427,7 @@ const p3 = {
   id: 'cele-mai-frecvente',
   titlu: 'Valorile cele mai frecvente',
   sursa: 'Setul 3, problema 3',
+  recomandat: true,
   enunt: 'Se dă un vector `v` cu `n` numere întregi (pozitive, negative sau zero). Se cer valorile care apar de cele mai multe ori; dacă sunt mai multe, se afișează toate. Pașii:',
   cerinte: [
     'calculează de câte ori apare fiecare element;',
@@ -595,6 +598,134 @@ int main(void)
   ],
 };
 
+// ---------------------------------------------------------------- Setul 3, problema 4
+const solIdentice = c`identice = 1;
+for (int i = 1; i < n; i++)
+    if (v[i] != v[0])
+        identice = 0;
+`;
+const solDiferite = c`diferite = 1;
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++)
+        if (v[i] == v[j])
+            diferite = 0;
+`;
+
+const pIdentice = {
+  id: 'diferite-identice',
+  titlu: 'Toate diferite sau toate identice',
+  sursa: 'Setul 3, problema 4',
+  recomandat: false,
+  enunt: 'Se dă un vector `v` cu `n` numere întregi. Se cere să se afișeze un mesaj care spune dacă valorile sunt „toate diferite” (diferite între ele), „toate identice” sau „oarecare” (altfel). Pașii:',
+  cerinte: [
+    'verifică dacă toate valorile sunt identice;',
+    'verifică dacă toate valorile sunt diferite între ele;',
+    'programul complet, care afișează mesajul potrivit.',
+  ],
+  taskuri: [
+    {
+      id: 't1', tip: 'fragment', titlu: 'Toate identice?',
+      enunt: 'Setează `identice` la `1` dacă toate elementele lui `v` sunt egale între ele, și la `0` în caz contrar.',
+      variabile: [
+        { nume: 'v', tip: 'int v[100]', rol: 'vectorul, deja citit' },
+        { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
+        { nume: 'identice', tip: 'int', rol: 'rezultatul: `1` = toate identice, `0` = nu' },
+      ],
+      iesire: '**Nu afișa nimic.** Setează `identice`; `main`-ul ascuns afișează `identice = …`.',
+      exemplu: 'Pentru `v = 4 4 4 4`, toate valorile sunt egale, deci se afișează:\n{{iesire}}',
+      indiciu: 'Nu trebuie să compari fiecare pereche: ajunge să compari fiecare element cu primul, `v[0]`. Pornește cu `identice = 1` și pune `0` la prima diferență.',
+      cod_initial: '',
+      harness: harness({ decl: 'int v[100], n, identice = -1;', read: readVector(), after: 'printf("identice = %d\\n", identice);' }),
+      solutie: solIdentice,
+      teste: [
+        { input: inp(4, [4, 4, 4, 4]) },
+        { input: inp(3, [4, 4, 5]) },
+        { input: inp(1, [-8]), ascuns: true },
+        { input: inp(5, [0, 1, 0, 0, 0]), ascuns: true },
+        { input: inp(2, [-3, -3]), ascuns: true },
+      ],
+    },
+    {
+      id: 't2', tip: 'fragment', titlu: 'Toate diferite?',
+      enunt: 'Setează `diferite` la `1` dacă **nicio** valoare nu apare de două ori în `v`, și la `0` în caz contrar.',
+      variabile: [
+        { nume: 'v', tip: 'int v[100]', rol: 'vectorul, deja citit' },
+        { nume: 'n', tip: 'int', rol: 'numărul de elemente, `1 ≤ n ≤ 100`' },
+        { nume: 'diferite', tip: 'int', rol: 'rezultatul: `1` = toate diferite, `0` = nu' },
+      ],
+      iesire: '**Nu afișa nimic.** Setează `diferite`; `main`-ul ascuns afișează `diferite = …`.',
+      exemplu: 'Pentru `v = 3 -1 7 0`, nicio valoare nu se repetă, deci se afișează:\n{{iesire}}',
+      indiciu: 'Aici trebuie comparate toate perechile: pentru fiecare `i`, compară `v[i]` cu toate `v[j]` cu `j > i`. Dacă găsești o pereche egală, `diferite = 0`.',
+      cod_initial: '',
+      harness: harness({ decl: 'int v[100], n, diferite = -1;', read: readVector(), after: 'printf("diferite = %d\\n", diferite);' }),
+      solutie: solDiferite,
+      teste: [
+        { input: inp(4, [3, -1, 7, 0]) },
+        { input: inp(5, [1, 2, 3, 4, 1]) },
+        { input: inp(1, [6]), ascuns: true },
+        { input: inp(3, [9, 9, 9]), ascuns: true },
+        { input: inp(6, [10, 20, 30, 40, 30, 50]), ascuns: true },
+      ],
+    },
+    {
+      id: 'final', tip: 'program', titlu: 'Programul complet',
+      enunt: 'Citește `n` și vectorul `v` și afișează unul dintre mesajele:\n\n- `toate identice`, dacă toate valorile sunt egale;\n- `toate diferite`, dacă nicio valoare nu se repetă;\n- `oarecare`, în celelalte cazuri.\n\nUn vector cu un singur element se consideră `toate identice`.',
+      intrare: 'Pe prima linie `n` (`1 ≤ n ≤ 100`), pe a doua cele `n` elemente.',
+      iesire: 'Unul dintre mesajele `toate identice`, `toate diferite`, `oarecare`.',
+      indiciu: 'Pentru `n = 1` ambele verificări dau `1`. Ca să afișezi `toate identice`, verifică întâi `identice`, apoi `diferite`.',
+      cod_initial: c`#include <stdio.h>
+
+int main(void)
+{
+    int v[100], n, identice, diferite;
+
+    // citește n și v
+
+
+    {
+        {{cod:t1}}
+    }
+    {
+        {{cod:t2}}
+    }
+
+    // afișează mesajul
+
+
+    return 0;
+}
+`,
+      solutie: c`#include <stdio.h>
+
+int main(void)
+{
+    int v[100], n, identice, diferite;
+
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &v[i]);
+
+` + [solIdentice, solDiferite].map(s => s.trimEnd().split('\n').map(l => '    ' + l).join('\n') + '\n').join('') + c`
+    if (identice)
+        printf("toate identice\n");
+    else if (diferite)
+        printf("toate diferite\n");
+    else
+        printf("oarecare\n");
+    return 0;
+}
+`,
+      teste: [
+        { input: inp(4, [3, -1, 7, 0]) },
+        { input: inp(3, [5, 5, 5]) },
+        { input: inp(5, [1, 2, 1, 3, 4]), ascuns: true },
+        { input: inp(1, [0]), ascuns: true },
+        { input: inp(2, [7, -7]), ascuns: true },
+      ],
+    },
+  ],
+};
+
 // ---------------------------------------------------------------- Problema 3b (Setul 3, problema 5*)
 const exDistincte = [6, [-23, -23, 1000, 3, 1000, -400]];
 
@@ -602,6 +733,7 @@ const pDistincte = {
   id: 'valori-distincte',
   titlu: 'Valorile distincte',
   sursa: 'Setul 3, problema 5*',
+  recomandat: false,
   greu: true,
   enunt: 'Se dă un vector `v` cu `n` numere întregi. De exemplu, pentru `v = -23 -23 1000 3 1000 -400`, valorile distincte sunt `-23 1000 3 -400` (4 valori), iar cele care apar o singură dată sunt `3 -400`. Se cere:',
   cerinte: [
@@ -787,6 +919,7 @@ const p4 = {
   id: 'permutare-circulara',
   titlu: 'Permutarea circulară',
   sursa: 'Setul 3, problema 6',
+  recomandat: true,
   enunt: 'Fiind dat un vector `v` cu `n` elemente și un număr natural `p`, se cere:',
   cerinte: [
     'permutarea circulară a elementelor cu o poziție la dreapta;',
@@ -1033,6 +1166,7 @@ const p5 = {
   id: 'matrice-patratica',
   titlu: 'Parcurgeri într-o matrice pătratică',
   sursa: 'Setul 3, problema 7',
+  recomandat: true,
   enunt: 'Se citește o matrice pătratică `a` cu `n` linii și `n` coloane. Se cere să se afișeze:',
   cerinte: [
     'valorile matricei;',
@@ -1155,6 +1289,203 @@ int main(void)
   ],
 };
 
+// ---------------------------------------------------------------- Setul 3, problema 8
+const solSuma = c`for (int i = 0; i < m; i++)
+    for (int j = 0; j < n; j++)
+        s[i][j] = a[i][j] + b[i][j];
+`;
+const solProdus = c`for (int i = 0; i < m; i++)
+    for (int j = 0; j < q; j++) {
+        c[i][j] = 0;
+        for (int k = 0; k < n; k++)
+            c[i][j] += a[i][k] * b[k][j];
+    }
+`;
+const readAB = readMatrix() + '\n' + readMatrix('b', 'p', 'q');
+const garbage = name => `for (int i = 0; i < 10; i++)\n    for (int j = 0; j < 10; j++)\n        ${name}[i][j] = 11 * i - 7 * j + 5;`;
+const A23 = [[2, 3], [1, 2, 3], [4, 5, 6]];
+
+const pOperatii = {
+  id: 'suma-produs-matrice',
+  titlu: 'Suma și produsul a două matrice',
+  sursa: 'Setul 3, problema 8',
+  recomandat: false,
+  enunt: 'Se citesc două matrice: `a`, cu `m` linii și `n` coloane, și `b`, cu `p` linii și `q` coloane. Se cere:',
+  cerinte: [
+    'calcularea matricei sumă `a + b` (când au aceleași dimensiuni);',
+    'calcularea matricei produs `a * b` (când `n == p`);',
+    'verificarea dacă cele două operații se pot efectua;',
+    'programul complet, care afișează `a + b` și `a * b` sau mesajul că operația nu se poate efectua.',
+  ],
+  taskuri: [
+    {
+      id: 't1', tip: 'fragment', titlu: 'Suma a două matrice',
+      enunt: 'Calculează în matricea `s` suma matricelor `a` și `b`: `s[i][j] = a[i][j] + b[i][j]`.',
+      variabile: [
+        { nume: 'a', tip: 'int a[10][10]', rol: 'prima matrice, deja citită' },
+        { nume: 'b', tip: 'int b[10][10]', rol: 'a doua matrice, deja citită, cu aceleași dimensiuni ca `a`' },
+        { nume: 'm', tip: 'int', rol: 'numărul de linii, `1 ≤ m ≤ 10`' },
+        { nume: 'n', tip: 'int', rol: 'numărul de coloane, `1 ≤ n ≤ 10`' },
+        { nume: 's', tip: 'int s[10][10]', rol: 'matricea sumă, pe care o completezi' },
+      ],
+      iesire: '**Nu afișa nimic.** Completează `s`; `main`-ul ascuns afișează apoi matricea `s`.',
+      exemplu: 'Pentru\n```\na = 1 2 3     b = 1 1 1\n    4 5 6         0 0 -6\n```\n`main`-ul ascuns afișează:\n{{iesire}}',
+      indiciu: 'Două bucle, pe linii și pe coloane, ca la citirea unei matrice. Fiecare element al lui `s` depinde doar de elementele de pe aceeași poziție din `a` și `b`.',
+      cod_initial: '',
+      harness: harness({ decl: 'int a[10][10], b[10][10], s[10][10], m, n, p, q;', read: readAB, after: printMatrix('s') }),
+      solutie: solSuma,
+      teste: [
+        { input: inp(...A23, [2, 3], [1, 1, 1], [0, 0, -6]) },
+        { input: inp([1, 1], [5], [1, 1], [-5]) },
+        { input: inp([3, 2], [1, 2], [3, 4], [5, 6], [3, 2], [6, 5], [4, 3], [2, 1]), ascuns: true },
+        { input: inp([1, 4], [1, 2, 3, 4], [1, 4], [10, 20, 30, 40]), ascuns: true },
+      ],
+    },
+    {
+      id: 't2', tip: 'fragment', titlu: 'Produsul a două matrice',
+      enunt: 'Calculează în matricea `c` produsul `a * b`, unde `a` are `m` linii și `n` coloane, iar `b` are `n` linii și `q` coloane. Rezultatul are `m` linii și `q` coloane:\n\n`c[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + … + a[i][n-1] * b[n-1][j]`',
+      variabile: [
+        { nume: 'a', tip: 'int a[10][10]', rol: 'prima matrice, `m × n`, deja citită' },
+        { nume: 'b', tip: 'int b[10][10]', rol: 'a doua matrice, `n × q`, deja citită' },
+        { nume: 'm', tip: 'int', rol: 'numărul de linii ale lui `a`' },
+        { nume: 'n', tip: 'int', rol: 'numărul de coloane ale lui `a` = numărul de linii ale lui `b`' },
+        { nume: 'q', tip: 'int', rol: 'numărul de coloane ale lui `b`' },
+        { nume: 'c', tip: 'int c[10][10]', rol: 'matricea produs, pe care o completezi (valorile inițiale sunt oarecare!)' },
+      ],
+      iesire: '**Nu afișa nimic.** Completează `c`; `main`-ul ascuns afișează apoi matricea `c` (`m` linii, `q` coloane).',
+      exemplu: 'Pentru\n```\na = 1 2 3     b = 1 0\n    4 5 6         0 1\n                  1 1\n```\n`main`-ul ascuns afișează:\n{{iesire}}',
+      indiciu: 'Trei bucle: `i` pe liniile lui `a`, `j` pe coloanele lui `b`, iar `k` de la 0 la `n - 1` pentru suma. Nu uita să pornești fiecare `c[i][j]` de la 0 înainte de a aduna.',
+      cod_initial: '',
+      harness: harness({ decl: 'int a[10][10], b[10][10], c[10][10], m, n, p, q;', read: readAB + '\n' + garbage('c'), after: printMatrix('c', 'm', 'q') }),
+      solutie: solProdus,
+      teste: [
+        { input: inp(...A23, [3, 2], [1, 0], [0, 1], [1, 1]) },
+        { input: inp([1, 1], [3], [1, 1], [-4]) },
+        { input: inp([2, 2], [1, 2], [3, 4], [2, 2], [5, 6], [7, 8]), ascuns: true },
+        { input: inp([1, 3], [1, 2, 3], [3, 1], [4], [5], [6]), ascuns: true },
+        { input: inp([3, 1], [1], [2], [3], [1, 3], [1, -1, 2]), ascuns: true },
+      ],
+    },
+    {
+      id: 't3', tip: 'fragment', titlu: 'Se pot efectua operațiile?',
+      enunt: 'Setează `pot_suma` la `1` dacă `a + b` se poate calcula (matricele au aceleași dimensiuni), altfel la `0`. Setează `pot_produs` la `1` dacă `a * b` se poate calcula (numărul de coloane ale lui `a` este egal cu numărul de linii ale lui `b`), altfel la `0`.',
+      variabile: [
+        { nume: 'm', tip: 'int', rol: 'numărul de linii ale lui `a`' },
+        { nume: 'n', tip: 'int', rol: 'numărul de coloane ale lui `a`' },
+        { nume: 'p', tip: 'int', rol: 'numărul de linii ale lui `b`' },
+        { nume: 'q', tip: 'int', rol: 'numărul de coloane ale lui `b`' },
+        { nume: 'pot_suma', tip: 'int', rol: 'rezultat: `1` sau `0`' },
+        { nume: 'pot_produs', tip: 'int', rol: 'rezultat: `1` sau `0`' },
+      ],
+      iesire: '**Nu afișa nimic.** Setează cele două variabile; `main`-ul ascuns le afișează.',
+      exemplu: 'Pentru `m = 2`, `n = 3`, `p = 3`, `q = 2`, suma nu se poate face (dimensiuni diferite), dar produsul da, deci se afișează:\n{{iesire}}',
+      indiciu: 'Fiecare rezultat e o singură condiție. În C, o comparație are valoarea 1 sau 0, deci poți scrie direct `pot_suma = (m == p && n == q);`.',
+      cod_initial: '',
+      harness: harness({ decl: 'int m, n, p, q, pot_suma = -1, pot_produs = -1;', read: 'scanf("%d%d%d%d", &m, &n, &p, &q);', after: 'printf("pot_suma = %d\\npot_produs = %d\\n", pot_suma, pot_produs);' }),
+      solutie: c`pot_suma = (m == p && n == q);
+pot_produs = (n == p);
+`,
+      teste: [
+        { input: inp([2, 3, 3, 2]) },
+        { input: inp([2, 2, 2, 2]) },
+        { input: inp([1, 4, 1, 4]), ascuns: true },
+        { input: inp([3, 2, 4, 5]), ascuns: true },
+        { input: inp([5, 1, 1, 7]), ascuns: true },
+      ],
+    },
+    {
+      id: 'final', tip: 'program', titlu: 'Programul complet',
+      enunt: 'Citește cele două matrice. Apoi:\n\n- dacă `a + b` se poate calcula, afișează linia `a+b:` urmată de matricea sumă; altfel afișează `nu se poate efectua a+b`;\n- dacă `a * b` se poate calcula, afișează linia `a*b:` urmată de matricea produs; altfel afișează `nu se poate efectua a*b`.\n\nMatricele se afișează câte o linie pe rând, cu elementele separate prin spații.',
+      intrare: 'Pe prima linie `m n`, apoi `m` linii cu câte `n` numere (matricea `a`); apoi `p q` și `p` linii cu câte `q` numere (matricea `b`). Toate dimensiunile sunt între 1 și 10.',
+      iesire: 'Rezultatul pentru `a + b`, apoi cel pentru `a * b`.',
+      indiciu: 'Folosește punctul c) ca să decizi ce afișezi. Pentru produs, matricea rezultat are `m` linii și `q` coloane; în codul de la punctul b) `n` e și numărul de linii ale lui `b`, ceea ce e adevărat doar când `n == p`.',
+      cod_initial: c`#include <stdio.h>
+
+int main(void)
+{
+    int a[10][10], b[10][10], s[10][10], c[10][10];
+    int m, n, p, q, pot_suma, pot_produs;
+
+    // citește a (m, n și elementele), apoi b (p, q și elementele)
+
+
+    {
+        {{cod:t3}}
+    }
+
+    // a+b: dacă se poate, calculează (codul de mai jos) și afișează; altfel afișează mesajul
+    {
+        {{cod:t1}}
+    }
+
+    // a*b: la fel
+    {
+        {{cod:t2}}
+    }
+
+    return 0;
+}
+`,
+      solutie: c`#include <stdio.h>
+
+int main(void)
+{
+    int a[10][10], b[10][10], s[10][10], c[10][10];
+    int m, n, p, q;
+
+    scanf("%d%d", &m, &n);
+    for (int i = 0; i < m; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &a[i][j]);
+    scanf("%d%d", &p, &q);
+    for (int i = 0; i < p; i++)
+        for (int j = 0; j < q; j++)
+            scanf("%d", &b[i][j]);
+
+    if (m == p && n == q) {
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++)
+                s[i][j] = a[i][j] + b[i][j];
+        printf("a+b:\n");
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++)
+                printf("%d ", s[i][j]);
+            printf("\n");
+        }
+    } else {
+        printf("nu se poate efectua a+b\n");
+    }
+
+    if (n == p) {
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < q; j++) {
+                c[i][j] = 0;
+                for (int k = 0; k < n; k++)
+                    c[i][j] += a[i][k] * b[k][j];
+            }
+        printf("a*b:\n");
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < q; j++)
+                printf("%d ", c[i][j]);
+            printf("\n");
+        }
+    } else {
+        printf("nu se poate efectua a*b\n");
+    }
+    return 0;
+}
+`,
+      teste: [
+        { input: inp(...A23, [3, 2], [1, 0], [0, 1], [1, 1]) },
+        { input: inp([2, 2], [1, 2], [3, 4], [2, 2], [1, 0], [0, 1]) },
+        { input: inp(...A23, [2, 3], [1, 1, 1], [1, 1, 1]), ascuns: true },
+        { input: inp([1, 2], [1, 2], [3, 1], [1], [2], [3]), ascuns: true },
+        { input: inp([1, 1], [7], [1, 1], [-2]), ascuns: true },
+      ],
+    },
+  ],
+};
+
 // ---------------------------------------------------------------- Problema 6 (Setul 3, problema 9)
 const mnVars = [
   { nume: 'a', tip: 'int a[10][10]', rol: 'matricea, deja citită; o modifici' },
@@ -1179,6 +1510,7 @@ const p6 = {
   id: 'interschimbare-coloane',
   titlu: 'Interschimbarea a două coloane',
   sursa: 'Setul 3, problema 9',
+  recomandat: true,
   enunt: 'Se citește o matrice `a` cu `m` linii și `n` coloane, indicii `c1`, `c2` a două coloane și indicii `l1`, `l2` a două linii (indicii se numără de la 0). Se cere:',
   cerinte: [
     'interschimbarea coloanelor `c1` și `c2`;',
@@ -1342,5 +1674,6 @@ export default {
   titlu: 'Tablouri',
   sursa: 'Setul 3 de laborator',
   recapitulare,
-  probleme: [p1, p2, p3, pDistincte, p4, p5, p6],
+  // în ordinea din fișa de laborator (Setul 3: 1–9)
+  probleme: [p1, p2, p3, pIdentice, pDistincte, p4, p5, pOperatii, p6],
 };

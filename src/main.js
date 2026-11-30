@@ -1,7 +1,8 @@
 import './style.css';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
-import { Prec } from '@codemirror/state';
+import { Prec, EditorState } from '@codemirror/state';
+import { indentUnit } from '@codemirror/language';
 import { indentWithTab } from '@codemirror/commands';
 import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -55,6 +56,10 @@ const editor = new EditorView({
   extensions: [
     basicSetup,
     cpp(),
+    // 4-space indentation everywhere (Tab, Enter, auto-indent), matching the starting code.
+    // The default unit is 2 spaces, which made a new line jump back half a level.
+    indentUnit.of('    '),
+    EditorState.tabSize.of(4),
     keymap.of([indentWithTab]),
     Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { run(); return true; } }])),
     EditorView.updateListener.of(u => { if (u.docChanged && !loadingCode) store.set(key() + ':code', u.state.doc.toString()); }),
@@ -67,6 +72,52 @@ function setCode(code) {
   loadingCode = true;
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code } });
   loadingCode = false;
+}
+
+// ---------- task info: parameters, return value, input/output, functions already written ----------
+const inlineCode = s => `<code>${escapeHtml(s)}</code>`;
+const rich = s => escapeHtml(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+const section = (title, body) => `<section class="info"><h3>${title}</h3>${body}</section>`;
+
+function renderTaskInfo(t, i) {
+  let html = '';
+  if (t.semnatura) html += section('Semnătura funcției', `<pre>${escapeHtml(t.semnatura)}</pre>`);
+
+  if (t.parametri?.length) {
+    html += section('Ce primește funcția', `<dl class="params">${t.parametri.map(p => `
+      <dt>${inlineCode(p.nume)}<span class="type">${escapeHtml(p.tip)}</span></dt>
+      <dd>${rich(p.rol)}</dd>`).join('')}</dl>`);
+  } else if (t.tip === 'functie') {
+    html += section('Ce primește funcția', '<p class="muted">Nu are parametri.</p>');
+  }
+
+  if (t.returneaza) {
+    const r = t.returneaza;
+    html += section('Ce returnează', r.tip === 'void'
+      ? `<p><b>Nimic</b> (${inlineCode('void')}): nu scrie <code>return valoare;</code>. ${rich(r.rol ?? '')}</p>`
+      : `<p>${inlineCode(r.tip)}: ${rich(r.rol)}</p>`);
+  }
+
+  if (t.intrare) html += section('Date de intrare (stdin)', `<p>${rich(t.intrare)}</p>`);
+  if (t.iesire) html += section('Date de ieșire (stdout)', `<p>${rich(t.iesire)}</p>`);
+
+  // Functions written in earlier steps: they are already in the editor and can be reused.
+  const earlier = problem.taskuri.slice(0, i).filter(p => p.tip === 'functie' && p.semnatura);
+  if (earlier.length) {
+    html += section('Funcții scrise deja (le poți folosi)', `<ul class="earlier">${earlier.map(p =>
+      `<li><pre>${escapeHtml(p.semnatura)}</pre><span>${rich(p.returneaza?.rol ?? p.titlu)}</span></li>`).join('')}</ul>`);
+  }
+
+  // Function tasks: a written example (students don't see stdin there). Programs: the first visible test.
+  const example = t.tip === 'program' && t.teste.find(x => !x.ascuns);
+  if (t.exemplu) {
+    html += section('Exemplu', `<p>${rich(t.exemplu)}</p>`);
+  } else if (example) {
+    html += section('Exemplu', `<div class="example">
+      <div><div class="label">Input</div><pre>${escapeHtml(example.input)}</pre></div>
+      <div><div class="label">Output</div><pre>${escapeHtml(example.output)}</pre></div></div>`);
+  }
+  return html;
 }
 
 // ---------- render statement ----------
@@ -82,8 +133,7 @@ function renderTask() {
     </button></li>`).join('');
   $('#task-title').textContent = t.titlu;
   $('#task-text').innerHTML = formatText(t.enunt);
-  $('#task-signature').innerHTML = t.semnatura
-    ? `<div class="label">Semnătura funcției</div><pre>${escapeHtml(t.semnatura)}</pre>` : '';
+  $('#task-signature').innerHTML = renderTaskInfo(t, taskIndex);
   setCode(codeFor(taskIndex));
   $('#results').innerHTML = `<p class="hint">${t.tip === 'functie'
     ? 'Scrie doar funcția cerută. Un <code>main</code> ascuns o va apela pe fiecare test.'

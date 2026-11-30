@@ -24,7 +24,8 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Stack (confirmat în pasul 1)
 - Vite 8 + JavaScript simplu (fără framework). `base: '/mozaiC/'`.
-- Editor: CodeMirror 6 + `@codemirror/lang-cpp`, temă one-dark pe dark mode. Ligaturile de font sunt
+- Editor: CodeMirror 6 + `@codemirror/lang-cpp`, temă one-dark pe dark mode. Indentare de 4 spații
+  (`indentUnit` + `tabSize`; implicit era 2, iar Enter muta linia nouă cu jumătate de nivel înapoi). Ligaturile de font sunt
   dezactivate (altfel `<=` apare ca `≤`).
 - Compilator: `@yowasp/clang` (LLVM 22, versiune fixată exact în package.json), include sysroot-ul
   wasi-libc. ~104 MB necomprimat (~23 MB gzip), descărcat o singură dată, apoi din cache-ul browserului.
@@ -51,7 +52,11 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
    numerele de linie din erori corespund editorului.
 2. **Problema finală, program complet.** Primește input pe stdin, output-ul se compară pe 3–5 teste
    (unele ascunse: se afișează doar ✓/✗, fără input/output).
-3. Codul taskurilor anterioare e reutilizat: `cod_initial` poate conține `{{cod_anterior}}`, înlocuit
+3. Panoul taskului arată mereu: semnătura, parametrii (nume, tip, rol), ce returnează (sau „Nimic” la
+   `void`), intrare/ieșire la programe, funcțiile scrise la pașii anteriori și un exemplu (`exemplu` la
+   funcții; primul test vizibil la programe). **Fiecare task de tip funcție trebuie să aibă `parametri`
+   și `returneaza`.**
+4. Codul taskurilor anterioare e reutilizat: `cod_initial` poate conține `{{cod_anterior}}`, înlocuit
    cu codul salvat la taskul precedent (cât timp utilizatorul n-a editat taskul curent).
 
 ## Limitări cunoscute (WebAssembly)
@@ -70,11 +75,16 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
         "id": "t1", "tip": "functie", "titlu": "...",
         "enunt": "Text; paragrafe separate prin linie goală; `cod` între backtick-uri.",
         "semnatura": "int suma_diag(int a[][10], int n)",
+        "parametri": [{ "nume": "a", "tip": "int a[][10]", "rol": "matricea; ..." }],
+        "returneaza": { "tip": "int", "rol": "suma ..." },   // tip "void" → afișat „Nimic”
+        "exemplu": "Pentru `n = 3` ... funcția returnează `15`.",   // text; 
+ = linie nouă
         "cod_initial": "...",
         "harness": "/* main ascuns care citește din stdin și apelează funcția */",
         "teste": [{ "input": "...", "output": "...", "ascuns": false }]
       }, {
         "id": "final", "tip": "program", "titlu": "...", "enunt": "...",
+        "intrare": "formatul datelor de intrare", "iesire": "formatul datelor de ieșire",
         "cod_initial": "#include <stdio.h>\n\n{{cod_anterior}}\nint main(void) { ... }",
         "teste": [{ "input": "...", "output": "...", "ascuns": true }]
       }]

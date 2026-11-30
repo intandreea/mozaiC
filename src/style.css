@@ -82,9 +82,23 @@ h2 { font-size: 17px; margin: 0 0 8px; }
 .steps button.active.done::before { color: var(--accent-ink); }
 .task { border-top: 1px solid var(--border); padding-top: 16px; }
 .task-text p { margin: 0 0 10px; }
-.signature { margin-top: 12px; }
-.signature pre { background: var(--code-bg); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 4px 0 0; }
-.signature .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.signature { margin-top: 4px; display: flex; flex-direction: column; gap: 14px; }
+.signature pre { background: var(--code-bg); padding: 8px 12px; border-radius: 8px; overflow-x: auto; margin: 0; font-size: 13px; }
+.signature .label { font-size: 12px; color: var(--muted); }
+.info h3 {
+  font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 0 0 6px;
+}
+.info p { margin: 0; }
+.info code { white-space: nowrap; }
+.muted { color: var(--muted); }
+.params { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: baseline; }
+.params dt { display: flex; flex-direction: column; gap: 2px; }
+.params dt code { font-weight: 700; align-self: flex-start; }
+.params .type { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.params dd { margin: 0; }
+.earlier { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.earlier span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.example { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* ---------- workspace ---------- */
 .workspace { display: flex; flex-direction: column; gap: 12px; padding: 14px; }

@@ -21,7 +21,8 @@ const store = {
 
 // ---------- state: which chapter / problem / task is open ----------
 const clampIndex = (v, len) => Math.min(Math.max(Number(v) || 0, 0), len - 1);
-let chapterIndex = clampIndex(store.get('chapter'), content.capitole.length);
+// The open chapter is remembered by id, so adding chapters in between doesn't move the student elsewhere.
+let chapterIndex = Math.max(0, content.capitole.findIndex(c => c.id === store.get('chapter-id')));
 let problemIndex = 0;
 let taskIndex = 0;
 let running = false;
@@ -153,7 +154,7 @@ function renderPickers() {
 
 function openChapter(i) {
   chapterIndex = i;
-  store.set('chapter', String(i));
+  store.set('chapter-id', content.capitole[i].id);
   problemIndex = clampIndex(store.get(`${chapter().id}:problem`), chapter().probleme.length);
   openProblem(problemIndex);
 }

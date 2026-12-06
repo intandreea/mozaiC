@@ -52,6 +52,22 @@ ${s}[strcspn(${s}, "\n")] = '\0';`;
 export const INCLUDES = '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n';
 export const INCLUDES_CTYPE = INCLUDES + '#include <ctype.h>\n';
 
+/** A `fragment` task: the student's code runs inside a hidden main made of `decl`, `read`, {{cod}}, `after`. */
+export function frag({ decl, read, after = '', ...t }) {
+  return { tip: 'fragment', cod_initial: '', ...t, harness: harness({ decl, read, after }) };
+}
+
+/**
+ * Starting code of a final program built from fragment steps: `parts` are step ids (each placed in its own
+ * block, filled with the student's code) or comment lines ("// ...") followed by room to write.
+ */
+export function schelet(decl, parts, includes = '#include <stdio.h>\n') {
+  const body = parts.map(p => (p.startsWith('//')
+    ? `    ${p}\n\n`
+    : `    {\n        {{cod:${p}}}\n    }`)).join('\n');
+  return `${includes}\nint main(void)\n{\n${indent(decl.trimEnd(), 4)}\n\n${body}\n\n    return 0;\n}\n`;
+}
+
 /** A `functie` task. `main` is the body of the hidden main (unindented); it calls the student's function. */
 export function fn({ main, cod_initial, ...t }) {
   return {

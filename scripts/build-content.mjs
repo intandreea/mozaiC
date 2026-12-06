@@ -46,7 +46,7 @@ async function run(module, input) {
 
 const REQUIRED = {
   functie: ['semnatura', 'parametri', 'returneaza', 'harness'],
-  fragment: ['variabile', 'harness', 'exemplu'],
+  fragment: ['variabile', 'harness'],
   program: ['intrare', 'iesire'],
 };
 
@@ -90,7 +90,7 @@ for (const ch of chapters) {
       if (typeof t.exemplu === 'string' && t.exemplu.includes('{{iesire}}')) {
         t.exemplu = t.exemplu.replace('{{iesire}}', '```\n' + visible.output.trimEnd() + '\n```');
       }
-      if (t.tip === 'functie' && t.exemplu === undefined) {
+      if ((t.tip === 'functie' || t.tip === 'fragment') && t.exemplu === undefined) {
         t.exemplu = 'Pentru inputul\n```\n' + visible.input.trimEnd() + '\n```\n`main`-ul ascuns afișează:\n```\n' +
           (visible.output.trimEnd() || ' ') + '\n```';
       }

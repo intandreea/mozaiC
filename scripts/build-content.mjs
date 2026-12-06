@@ -54,7 +54,11 @@ let nTasks = 0, nTests = 0;
 for (const ch of chapters) {
   console.log(`… ${ch.titlu}`);
   if (!ch.recapitulare) fail(ch.id, 'lipsește recapitulare');
+  const problemIds = new Set();
   for (const pb of ch.probleme) {
+    // progress is stored per chapter/problem id, so ids must be unique within a chapter
+    if (problemIds.has(pb.id)) fail(`${ch.id}/${pb.id}`, 'id de problemă duplicat în capitol');
+    problemIds.add(pb.id);
     const ids = new Set();
     if (typeof pb.recomandat !== 'boolean') fail(`${ch.id}/${pb.id}`, 'lipsește "recomandat" (true/false)');
     // requirement list a), b), … must line up with the steps a), b), … shown in the app

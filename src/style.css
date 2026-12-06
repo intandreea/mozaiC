@@ -98,6 +98,12 @@ details.harness[open] summary { margin-bottom: 4px; }
 .picker select.extra { border-left: 4px solid var(--extra); }
 .picker option.rec { color: var(--rec); }
 .picker option.extra { color: var(--extra); }
+:root { --prop: #0f7c86; --prop-bg: #e0f3f4; }
+@media (prefers-color-scheme: dark) { :root { --prop: #5cc8d0; --prop-bg: #183236; } }
+.badge.prop { color: var(--prop); background: var(--prop-bg); }
+.picker select.prop { border-left: 4px solid var(--prop); }
+.picker option.prop { color: var(--prop); }
+.picker optgroup { color: var(--muted); font-style: normal; }
 .steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
 .steps button {
   border: 1px solid var(--border); background: var(--bg); color: var(--text);

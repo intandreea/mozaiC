@@ -3,17 +3,7 @@
 import { c, fn, prog, prob, inp, INCLUDES } from './helpers.mjs';
 
 const recapitulare = `
-Problemele folosesc noțiunile din setul 8 (vezi recapitularea capitolului „Tipul structură”). Pe scurt:
-
-~~~c
-typedef struct {
-    int ora, minut, secunda;
-} TIMP;                       // numele tipului, cu majuscule
-
-TIMP t = {9, 30, 0};
-TIMP *p = &t;
-p->minut++;                   // câmp prin pointer
-~~~
+### Pentru problemele propuse
 
 ### Calcule cu momente de timp
 

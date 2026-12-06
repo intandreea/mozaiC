@@ -4,7 +4,9 @@
 import { c, fn, prog, prob, readLine, inp, INCLUDES_CTYPE } from './helpers.mjs';
 
 const recapitulare = `
-Problemele din acest capitol folosesc aceleași noțiuni ca setul 7 (vezi și recapitularea capitolului „Șiruri de caractere”). Câteva tehnici în plus:
+### Pentru problemele propuse
+
+Câteva tehnici care apar des în problemele propuse:
 
 ### Împărțirea unui text în cuvinte
 

@@ -1,5 +1,6 @@
-// Ordinea capitolelor din aplicație (ordinea seturilor de laborator, apoi listele de probleme propuse
-// imediat după capitolul lor).
+// Ordinea capitolelor din aplicație (ordinea seturilor de laborator).
+// Listele de „probleme propuse” fac parte din capitolul lor: problemele lor vin la sfârșit, marcate
+// `propusa: true` (afișate separat, în altă culoare), iar recapitularea lor se adaugă la cea a capitolului.
 import tablouri from './tablouri.mjs';
 import cautareOrdonare from './cautare-ordonare.mjs';
 import functii from './functii.mjs';
@@ -9,4 +10,19 @@ import siruriPropuse from './siruri-propuse.mjs';
 import structuri from './structuri.mjs';
 import structuriPropuse from './structuri-propuse.mjs';
 
-export const chapters = [tablouri, cautareOrdonare, functii, tablouriFunctii, siruri, siruriPropuse, structuri, structuriPropuse];
+function cuPropuse(capitol, propuse) {
+  return {
+    ...capitol,
+    recapitulare: capitol.recapitulare.trimEnd() + '\n\n' + propuse.recapitulare.trim() + '\n',
+    probleme: [...capitol.probleme, ...propuse.probleme.map(p => ({ ...p, propusa: true }))],
+  };
+}
+
+export const chapters = [
+  tablouri,
+  cautareOrdonare,
+  functii,
+  tablouriFunctii,
+  cuPropuse(siruri, siruriPropuse),
+  cuPropuse(structuri, structuriPropuse),
+];

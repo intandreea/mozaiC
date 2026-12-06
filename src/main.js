@@ -147,10 +147,27 @@ function renderPickers() {
   $('#pick-chapter').innerHTML = content.capitole.map((c, i) =>
     `<option value="${i}" ${i === chapterIndex ? 'selected' : ''}>${escapeHtml(c.titlu)}</option>`).join('');
   $('#pick-chapter').hidden = content.capitole.length < 2;
-  $('#pick-problem').innerHTML = chapter().probleme.map((p, i) =>
-    `<option value="${i}" class="${p.recomandat ? 'rec' : 'extra'}" ${i === problemIndex ? 'selected' : ''}>${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}${p.greu ? ' *' : ''}${p.recomandat ? '' : ' (suplimentară)'}</option>`).join('');
-  $('#pick-problem').className = problem().recomandat ? 'rec' : 'extra';
+  // Lab-sheet problems first; problems from the "proposed" lists in their own group at the end.
+  const option = (p, i) => `<option value="${i}" class="${kind(p)}" ${i === problemIndex ? 'selected' : ''}>` +
+    `${problemDone(p) ? '✓ ' : ''}${i + 1}. ${escapeHtml(p.titlu)}${p.greu ? ' *' : ''}` +
+    `${kind(p) === 'extra' ? ' (suplimentară)' : ''}</option>`;
+  const all = chapter().probleme.map((p, i) => ({ p, i }));
+  const sheet = all.filter(x => !x.p.propusa), proposed = all.filter(x => x.p.propusa);
+  $('#pick-problem').innerHTML = proposed.length
+    ? `<optgroup label="${escapeHtml(chapter().sursa ?? 'Laborator')}">${sheet.map(x => option(x.p, x.i)).join('')}</optgroup>` +
+      `<optgroup label="Probleme propuse">${proposed.map(x => option(x.p, x.i)).join('')}</optgroup>`
+    : sheet.map(x => option(x.p, x.i)).join('');
+  $('#pick-problem').className = kind(problem());
 }
+
+// rec = recommended on the lab sheet (green), extra = on the sheet but not recommended (violet),
+// prop = from the separate "proposed problems" lists (teal)
+const kind = p => (p.propusa ? 'prop' : p.recomandat ? 'rec' : 'extra');
+const BADGES = {
+  rec: '<span class="badge rec" title="Problemă recomandată în fișa de laborator">Recomandată la laborator</span>',
+  extra: '<span class="badge extra" title="Problemă din fișă care nu e pe lista celor recomandate">Suplimentară</span>',
+  prop: '<span class="badge prop" title="Din lista separată de probleme propuse pentru acest capitol">Problemă propusă</span>',
+};
 
 function openChapter(i) {
   chapterIndex = i;
@@ -194,9 +211,7 @@ function renderTask() {
   const t = task(), p = problem();
   store.set(`${chapter().id}/${p.id}:task`, String(taskIndex));
   $('#crumbs').textContent = `${chapter().titlu} › ${p.sursa ?? p.titlu}`;
-  $('#problem-title').innerHTML = escapeHtml(p.titlu) + star(p) + (p.recomandat
-    ? ' <span class="badge rec" title="Problemă recomandată în fișa de laborator">Recomandată la laborator</span>'
-    : ' <span class="badge extra" title="Problemă din fișă care nu e pe lista celor recomandate">Suplimentară</span>');
+  $('#problem-title').innerHTML = escapeHtml(p.titlu) + star(p) + ' ' + BADGES[kind(p)];
   $('#problem-text').innerHTML = renderProblemText(p);
   renderSteps();
   $('#task-title').innerHTML = `${letter(taskIndex)}) ${escapeHtml(t.titlu)}${star(t)}`;

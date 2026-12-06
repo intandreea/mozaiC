@@ -121,12 +121,17 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 8 capitole (343 de taskuri,
+2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 6 capitole (343 de taskuri,
    1159 de teste), în ordinea din `content-src/index.mjs`:
    - S3 „Tablouri” (9 probleme), S4 „Căutare și ordonare” (11 + „Problema 1 – Timpi de alergare”),
      S5 „Funcții definite de utilizator” (6 + 7 din „Setul 5 suplimentar”), S6 „Tablouri și funcții”
-     (18; nr. 19 trimite la manual), S7 „Șiruri de caractere” (17), „Șiruri – probleme propuse” (34 din 50),
-     S8 „Tipul structură” (8), „Structuri – probleme propuse” (9).
+     (18; nr. 19 trimite la manual), S7 „Șiruri de caractere” (17 + 34 propuse din 50),
+     S8 „Tipul structură” (8 + 9 propuse).
+   - **Listele de probleme propuse NU sunt capitole separate**: sunt scrise în `siruri-propuse.mjs` și
+     `structuri-propuse.mjs`, dar `cuPropuse()` din `index.mjs` le pune la sfârșitul capitolului lor, cu
+     `propusa: true` (grup separat „Probleme propuse” în meniu, culoare turcoaz, eticheta „Problemă
+     propusă”), iar recapitularea lor se adaugă la cea a capitolului.
+   - Trei culori: verde = recomandată în fișă, violet = din fișă, dar suplimentară, turcoaz = propusă.
    - Din lista de 50 de probleme propuse la șiruri lipsesc intenționat: cele cu fișiere (6, 18, 23–27, 31,
      33, 34, 41), 49 (parolă mascată în fișier) și duplicatele exacte (15 = 8, 37 = 13, 40 = 22, 43 = 12).
    - Problemele din listele „propuse” și din setul suplimentar au `recomandat: false`.

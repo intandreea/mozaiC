@@ -52,6 +52,16 @@ export function normalize(s) {
 }
 
 /**
+ * A run matches a test if stdout matches and every expected output file exists with the expected
+ * content (`test.fisiere_rezultat`, filled in at content generation from the reference solution).
+ */
+export function sameOutput(test, run) {
+  if (normalize(run.stdout) !== normalize(test.output)) return false;
+  return Object.entries(test.fisiere_rezultat ?? {}).every(([name, text]) =>
+    run.files?.[name] != null && normalize(run.files[name]) === normalize(text));
+}
+
+/**
  * Fills a task's starting code. A line containing only `{{cod:ID}}` (or `{{cod_anterior}}`, the previous
  * task) is replaced by that task's code, indented like the placeholder.
  * `codeOf(id)` returns the student's current code for a task id.

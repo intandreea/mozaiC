@@ -6,9 +6,9 @@
 //
 // Usage: npm run content
 import { runClang } from '@yowasp/clang';
-import { WASI, File, OpenFile, ConsoleStdout, WASIProcExit } from '@bjorn3/browser_wasi_shim';
 import { writeFileSync } from 'node:fs';
-import { CFLAGS, buildSource, normalize } from '../src/source.js';
+import { CFLAGS, buildSource, sameOutput } from '../src/source.js';
+import { runProgram } from '../src/run-wasi.js';
 import { chapters } from '../content-src/index.mjs';
 
 const errors = [];
@@ -26,22 +26,11 @@ async function compile(source) {
   }
 }
 
-async function run(module, input) {
-  let out = '';
-  const dec = new TextDecoder();
-  const wasi = new WASI([], [], [
-    new OpenFile(new File(new TextEncoder().encode(input))),
-    new ConsoleStdout(b => { out += dec.decode(b, { stream: true }); }),
-    new ConsoleStdout(() => {}),
-  ]);
-  try {
-    const inst = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport });
-    const code = wasi.start(inst); // run first: `out` must be read after the program finishes
-    return { out, code };
-  } catch (e) {
-    if (e instanceof WASIProcExit) return { out, code: e.code };
-    return { out, code: -1, error: String(e) };
-  }
+// Same runner as the app. Tests may give input files (`fisiere`); the task lists the files the program
+// must write (`fisiere_iesire`), which are read back after the run.
+async function run(module, test, outFiles = []) {
+  const r = await runProgram(module, { input: test.input, files: test.fisiere ?? {}, outFiles });
+  return { out: r.stdout, code: r.error ? -1 : r.exitCode, error: r.error, files: r.files };
 }
 
 const REQUIRED = {
@@ -50,8 +39,12 @@ const REQUIRED = {
   program: ['intrare', 'iesire'],
 };
 
+// Debugging: ONLY=<chapter id> checks a single chapter (and does not write the JSON); VERBOSE=1 logs each task.
+const ONLY = process.env.ONLY, VERBOSE = process.env.VERBOSE;
+
 let nTasks = 0, nTests = 0;
 for (const ch of chapters) {
+  if (ONLY && ch.id !== ONLY) continue;
   console.log(`… ${ch.titlu}`);
   if (!ch.recapitulare) fail(ch.id, 'lipsește recapitulare');
   const problemIds = new Set();
@@ -67,6 +60,7 @@ for (const ch of chapters) {
     }
     for (const t of pb.taskuri) {
       const where = `${ch.id}/${pb.id}/${t.id}`;
+      if (VERBOSE) console.log('   ', where);
       nTasks++;
       if (ids.has(t.id)) fail(where, 'id duplicat');
       ids.add(t.id);
@@ -82,9 +76,15 @@ for (const ch of chapters) {
       if (!ref.module) { fail(where, 'soluția nu compilează:\n' + ref.diag); continue; }
       if (ref.diag.trim()) fail(where, 'soluția are warning-uri:\n' + ref.diag);
       for (const [i, test] of t.teste.entries()) {
-        const r = await run(ref.module, test.input);
+        const r = await run(ref.module, test, t.fisiere_iesire);
         if (r.code !== 0) fail(where, `testul ${i + 1}: soluția s-a terminat cu ${r.code} ${r.error ?? ''}`);
         test.output = r.out;
+        if (t.fisiere_iesire?.length) {
+          for (const name of t.fisiere_iesire) {
+            if (r.files[name] == null) fail(where, `testul ${i + 1}: soluția nu a creat fișierul ${name}`);
+          }
+          test.fisiere_rezultat = r.files;
+        }
         nTests++;
       }
 
@@ -95,8 +95,12 @@ for (const ch of chapters) {
         t.exemplu = t.exemplu.replace('{{iesire}}', '```\n' + visible.output.trimEnd() + '\n```');
       }
       if ((t.tip === 'functie' || t.tip === 'fragment') && t.exemplu === undefined) {
-        t.exemplu = 'Pentru inputul\n```\n' + visible.input.trimEnd() + '\n```\n`main`-ul ascuns afișează:\n```\n' +
-          (visible.output.trimEnd() || ' ') + '\n```';
+        const block = s => '```\n' + (s.trimEnd() || ' ') + '\n```';
+        const files = Object.entries(visible.fisiere ?? {}).map(([n, s]) => `Fișierul \`${n}\`:\n${block(s)}`).join('\n');
+        t.exemplu = (visible.input.trim() ? `Pentru inputul\n${block(visible.input)}\n` : '') +
+          (files ? `${visible.input.trim() ? 'și ' : 'Pentru '}${files}\n` : '') +
+          '`main`-ul ascuns afișează:\n' + block(visible.output) +
+          Object.entries(visible.fisiere_rezultat ?? {}).map(([n, s]) => `\nși scrie în fișierul \`${n}\`:\n${block(s)}`).join('');
       }
 
       // 2) the tests must reject an empty answer (catches tests that check nothing)
@@ -107,8 +111,8 @@ for (const ch of chapters) {
       if (empty !== null) {
         const e = await compile(buildSource(t, empty));
         if (e.module) {
-          const outs = await Promise.all(t.teste.map(x => run(e.module, x.input)));
-          if (outs.every((o, i) => normalize(o.out) === normalize(t.teste[i].output))) {
+          const outs = await Promise.all(t.teste.map(x => run(e.module, x, t.fisiere_iesire)));
+          if (outs.every((o, i) => sameOutput(t.teste[i], { stdout: o.out, files: o.files }))) {
             fail(where, 'un răspuns gol trece toate testele');
           }
         }
@@ -121,6 +125,7 @@ if (errors.length) {
   console.error(`\n✗ ${errors.length} probleme:\n\n` + errors.join('\n\n'));
   process.exit(1);
 }
+if (ONLY) process.exit(0);
 writeFileSync(new URL('../src/content/continut.json', import.meta.url),
   JSON.stringify({ capitole: chapters }, null, 2) + '\n');
 console.log(`✓ ${chapters.length} capitole, ${nTasks} taskuri, ${nTests} teste generate → src/content/continut.json`);

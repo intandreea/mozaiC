@@ -1,7 +1,7 @@
 // Orchestrates compile → run each test (with time limit) → compare output.
 import CompilerWorker from './workers/compiler.worker.js?worker';
 import RunnerWorker from './workers/runner.worker.js?worker';
-import { buildSource, normalize } from './source.js';
+import { buildSource, normalize, sameOutput } from './source.js';
 
 export { buildSource, normalize };
 
@@ -32,17 +32,20 @@ function compile(source) {
 // ---------- runner (killable worker) ----------
 let runner = null;
 
-function runOnce(module, input) {
+function runOnce(module, test) {
   runner ??= new RunnerWorker();
   const worker = runner;
   return new Promise(resolve => {
     const timer = setTimeout(() => {
       worker.terminate();
       if (runner === worker) runner = null;
-      resolve({ stdout: '', stderr: '', exitCode: null, error: 'timeout' });
+      resolve({ stdout: '', stderr: '', exitCode: null, error: 'timeout', files: {} });
     }, TIME_LIMIT_MS);
     worker.onmessage = ({ data }) => { clearTimeout(timer); resolve(data); };
-    worker.postMessage({ id: 0, module, input });
+    worker.postMessage({
+      id: 0, module, input: test.input,
+      files: test.fisiere ?? {}, outFiles: Object.keys(test.fisiere_rezultat ?? {}),
+    });
   });
 }
 
@@ -61,10 +64,10 @@ export async function judge(task, userCode, onTest = () => {}) {
   for (const [i, test] of task.teste.entries()) {
     // After one timeout the rest would most likely hang too; don't make the student wait for each.
     const r = timedOut
-      ? { stdout: '', stderr: '', exitCode: null, error: 'skipped', ms: 0 }
-      : await runOnce(c.module, test.input);
+      ? { stdout: '', stderr: '', exitCode: null, error: 'skipped', ms: 0, files: {} }
+      : await runOnce(c.module, test);
     if (r.error === 'timeout') timedOut = true;
-    const passed = !r.error && r.exitCode === 0 && normalize(r.stdout) === normalize(test.output);
+    const passed = !r.error && r.exitCode === 0 && sameOutput(test, r);
     const result = { ...r, passed, test };
     results.push(result);
     onTest(i, result);

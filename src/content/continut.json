@@ -15489,6 +15489,1043 @@
           "propusa": true
         }
       ]
+    },
+    {
+      "id": "fisiere",
+      "titlu": "Fișiere",
+      "sursa": "Capitolul 10",
+      "recapitulare": "\n### Fluxuri de date (streams)\n\nProgramul nu lucrează direct cu tastatura, ecranul sau discul, ci cu **fluxuri** de date. Trei sunt deschise automat:\n\n- `stdin`: intrarea standard (tastatura);\n- `stdout`: ieșirea standard (ecranul);\n- `stderr`: ieșirea pentru mesaje de eroare (tot ecranul).\n\n`printf(...)` este de fapt `fprintf(stdout, ...)`, iar `scanf(...)` este `fscanf(stdin, ...)`.\n\n### Mod text și mod binar\n\n- **Text:** o succesiune de linii terminate cu `'\\n'`; se citește și se scrie cu `fgetc`, `fgets`, `fscanf`, `fprintf`.\n- **Binar:** o succesiune de octeți, exact ca în memorie; se citește și se scrie cu `fread` / `fwrite`.\n- Un fișier se citește în același mod în care a fost creat.\n\n### Deschiderea și închiderea unui fișier\n\n~~~c\nFILE *f = fopen(\"date.txt\", \"r\");      // FILE e un tip din stdio.h\nif (f == NULL) {                       // fișierul nu există sau nu poate fi deschis\n    printf(\"Fisierul nu poate fi deschis\\n\");\n    return 1;                          // sau exit(1);\n}\n...\nfclose(f);\n~~~\n\nModurile de deschidere (pentru fișiere binare se adaugă `b`: `\"rb\"`, `\"wb\"`…):\n\n- `\"r\"`: citire; fișierul trebuie să existe;\n- `\"w\"`: scriere; fișierul e creat, iar dacă exista, **conținutul vechi se șterge**;\n- `\"a\"`: adăugare la sfârșit;\n- `\"r+\"`, `\"w+\"`, `\"a+\"`: citire și scriere.\n\nVerifică **întotdeauna** dacă `fopen` a returnat `NULL`.\n\n### Citire și scriere\n\n~~~c\nint c = fgetc(f);                 // un caracter, sau EOF (-1) la sfârșitul fișierului\nfputc('x', g);\n\nfgets(linie, 101, f);             // o linie (păstrează '\\n'); NULL la sfârșitul fișierului\nfputs(\"text\\n\", g);              // fputs NU adaugă '\\n' (spre deosebire de puts)\n\nfscanf(f, \"%d\", &x);              // ca scanf; returnează câte valori a citit, sau EOF\nfprintf(g, \"%d\\n\", x);           // ca printf\n~~~\n\nTiparul de citire „până la sfârșitul fișierului”:\n\n~~~c\nwhile ((c = fgetc(f)) != EOF) ...            // caracter cu caracter (c trebuie să fie int!)\nwhile (fgets(linie, 101, f) != NULL) ...      // linie cu linie\nwhile (fscanf(f, \"%s\", cuvant) == 1) ...      // cuvânt cu cuvânt\n~~~\n\n- `feof(f)` devine adevărat abia **după** o citire eșuată, deci `while (!feof(f))` tinde să prelucreze ultimul element de două ori. Testează direct rezultatul funcției de citire, ca mai sus.\n\n### Fișiere binare și acces direct\n\n~~~c\nfwrite(v, sizeof(v[0]), n, g);    // scrie n elemente din vectorul v\nfread(v, sizeof(v[0]), n, f);     // citește n elemente; returnează câte a citit\n\nfseek(f, 0L, SEEK_END);           // poziționare: SEEK_SET (început), SEEK_CUR, SEEK_END\nlong dim = ftell(f);              // poziția curentă, în octeți de la început\nrewind(f);                        // înapoi la început\n~~~\n\n### Alte funcții\n\n`fflush(f)` (golește bufferul), `remove(\"nume\")` (șterge un fișier), `rename(\"vechi\", \"nou\")`.\n\n### Modificarea unui fișier existent\n\nCa să rescrii un fișier cu un conținut nou (de exemplu, sortat): îl deschizi cu `\"r\"`, citești tot în memorie și îl închizi; apoi îl redeschizi cu `\"w\"` și scrii noul conținut.\n\n### Despre teste\n\nFișierele de intrare există deja în directorul curent al programului, cu numele din enunț. Fișierele scrise de program se compară cu cele așteptate (spațiile de la sfârșitul liniilor nu contează).\n",
+      "probleme": [
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "caracter-in-fisier",
+          "titlu": "Un caracter într-un fișier",
+          "sursa": "Probleme propuse (șiruri), problema 6",
+          "enunt": "Se citește un text din fișierul `text.txt` și un caracter `c` de la tastatură. Să se determine de câte ori se găsește caracterul în text, fără a face distincție între literele mari și literele mici.",
+          "cerinte": [
+            "funcția care numără caracterul într-un fișier deschis;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția frecventa_fisier",
+              "enunt": "Scrie funcția `frecventa_fisier`, care citește caracter cu caracter fișierul `f`, până la sfârșit, și returnează de câte ori apare `c`, fără să țină cont de literele mari/mici.",
+              "semnatura": "int frecventa_fisier(FILE *f, char c)",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                },
+                {
+                  "nume": "c",
+                  "tip": "char",
+                  "rol": "caracterul căutat"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de apariții"
+              },
+              "indiciu": "`while ((ch = fgetc(f)) != EOF)`, cu `ch` de tip `int` (`EOF` este `-1`). Compari `tolower(ch)` cu `tolower(c)`.",
+              "solutie": "int frecventa_fisier(FILE *f, char c)\n{\n    int k = 0, ch;\n    while ((ch = fgetc(f)) != EOF)\n        if (tolower(ch) == tolower(c))\n            k++;\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "a\n",
+                  "fisiere": {
+                    "text.txt": "Ana are mere.\nAlina are pere si caise.\n"
+                  },
+                  "output": "7\n"
+                },
+                {
+                  "input": "z\n",
+                  "fisiere": {
+                    "text.txt": "Ana are mere.\nAlina are pere si caise.\n"
+                  },
+                  "output": "0\n"
+                },
+                {
+                  "input": "A\n",
+                  "fisiere": {
+                    "text.txt": "AAaa\n"
+                  },
+                  "ascuns": true,
+                  "output": "4\n"
+                }
+              ],
+              "cod_initial": "int frecventa_fisier(FILE *f, char c)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char c;\n    scanf(\" %c\", &c);\n    FILE *f = fopen(\"text.txt\", \"r\");\n    printf(\"%d\\n\", frecventa_fisier(f, c));\n    fclose(f);\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\na\n```\nși Fișierul `text.txt`:\n```\nAna are mere.\nAlina are pere si caise.\n```\n`main`-ul ascuns afișează:\n```\n7\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește caracterul `c` de la tastatură, deschide fișierul `text.txt` și afișează `aparitii: k`. Dacă fișierul nu poate fi deschis, afișează `fisierul text.txt nu poate fi deschis`.",
+              "intrare": "De la tastatură: caracterul `c` (diferit de spațiu). Fișierul `text.txt`: un text oarecare.",
+              "iesire": "Pe ecran, linia `aparitii: k` sau mesajul de eroare.",
+              "indiciu": "Testează `fopen(...) == NULL` înainte de a citi. Nu uita `fclose`.",
+              "teste": [
+                {
+                  "input": "a\n",
+                  "fisiere": {
+                    "text.txt": "Ana are mere.\nAlina are pere si caise.\n"
+                  },
+                  "output": "aparitii: 7\n"
+                },
+                {
+                  "input": "E\n",
+                  "fisiere": {
+                    "text.txt": "Ana are mere.\nAlina are pere si caise.\n"
+                  },
+                  "output": "aparitii: 7\n"
+                },
+                {
+                  "input": "a\n",
+                  "fisiere": {},
+                  "ascuns": true,
+                  "output": "fisierul text.txt nu poate fi deschis\n"
+                },
+                {
+                  "input": "x\n",
+                  "fisiere": {
+                    "text.txt": ""
+                  },
+                  "ascuns": true,
+                  "output": "aparitii: 0\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint frecventa_fisier(FILE *f, char c)\n{\n    int k = 0, ch;\n    while ((ch = fgetc(f)) != EOF)\n        if (tolower(ch) == tolower(c))\n            k++;\n    return k;\n}\n\nint main(void)\n{\n    char c;\n    scanf(\" %c\", &c);\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    printf(\"aparitii: %d\\n\", frecventa_fisier(f, c));\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "trei-consoane-sau-vocale",
+          "titlu": "Trei consoane sau trei vocale consecutive",
+          "sursa": "Probleme propuse (șiruri), problema 18",
+          "enunt": "În directorul curent se află fișierul `cuvinte.txt`, care conține mai multe linii de text formate din cuvinte separate de câte un spațiu. Să se afișeze cuvintele care au cel puțin 3 consoane sau 3 vocale consecutive.",
+          "cerinte": [
+            "funcția care verifică un cuvânt;",
+            "programul complet, care citește din fișier."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția trei_consecutive",
+              "enunt": "Scrie funcția `trei_consecutive`, care returnează `1` dacă cuvântul are cel puțin 3 consoane consecutive sau cel puțin 3 vocale consecutive (litere mici sau mari), și `0` altfel.",
+              "semnatura": "int trei_consecutive(char *w)",
+              "parametri": [
+                {
+                  "nume": "w",
+                  "tip": "char *w",
+                  "rol": "cuvântul"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "`1` sau `0`"
+              },
+              "indiciu": "Două contoare: lungimea șirului curent de vocale și a celui de consoane. La o vocală crești primul și îl faci 0 pe al doilea, și invers.",
+              "solutie": "int trei_consecutive(char *w)\n{\n    int voc = 0, cons = 0;\n    for (int i = 0; w[i] != '\\0'; i++) {\n        if (strchr(\"aeiouAEIOU\", w[i]) != NULL) {\n            voc++;\n            cons = 0;\n        } else if (isalpha(w[i])) {\n            cons++;\n            voc = 0;\n        } else {\n            voc = cons = 0;\n        }\n        if (voc >= 3 || cons >= 3)\n            return 1;\n    }\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "astrul mare ploaie copac\n",
+                  "output": "astrul: 1\nmare: 0\nploaie: 1\ncopac: 0\n"
+                },
+                {
+                  "input": "STRADA aEIb xyz\n",
+                  "output": "STRADA: 1\naEIb: 1\nxyz: 1\n"
+                }
+              ],
+              "cod_initial": "int trei_consecutive(char *w)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char w[101];\n    while (scanf(\"%s\", w) == 1)\n        printf(\"%s: %d\\n\", w, trei_consecutive(w));\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\nastrul mare ploaie copac\n```\n`main`-ul ascuns afișează:\n```\nastrul: 1\nmare: 0\nploaie: 1\ncopac: 0\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Deschide fișierul `cuvinte.txt`, citește cuvintele lui și afișează pe ecran, câte unul pe linie, cuvintele care au cel puțin 3 consoane sau 3 vocale consecutive. Dacă nu există niciunul, afișează `niciun cuvant`.",
+              "intrare": "Fișierul `cuvinte.txt`: mai multe linii cu cuvinte separate prin câte un spațiu.",
+              "iesire": "Pe ecran, cuvintele găsite sau mesajul.",
+              "indiciu": "`fscanf(f, \"%s\", w)` citește cuvânt cu cuvânt, peste toate liniile; returnează 1 cât timp a reușit să citească un cuvânt.",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "astrul straluceste\nmare ploaie alee\ncopac banca\n"
+                  },
+                  "output": "astrul\nstraluceste\nploaie\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "ana are mere\n"
+                  },
+                  "output": "niciun cuvant\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "Strasnic\nzmeura\nOaie\n"
+                  },
+                  "ascuns": true,
+                  "output": "Strasnic\nOaie\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint trei_consecutive(char *w)\n{\n    int voc = 0, cons = 0;\n    for (int i = 0; w[i] != '\\0'; i++) {\n        if (strchr(\"aeiouAEIOU\", w[i]) != NULL) {\n            voc++;\n            cons = 0;\n        } else if (isalpha(w[i])) {\n            cons++;\n            voc = 0;\n        } else {\n            voc = cons = 0;\n        }\n        if (voc >= 3 || cons >= 3)\n            return 1;\n    }\n    return 0;\n}\n\nint main(void)\n{\n    char w[101];\n    int k = 0;\n    FILE *f = fopen(\"cuvinte.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul cuvinte.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    while (fscanf(f, \"%s\", w) == 1)\n        if (trei_consecutive(w)) {\n            printf(\"%s\\n\", w);\n            k++;\n        }\n    if (k == 0)\n        printf(\"niciun cuvant\\n\");\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "cuvintele-unui-fisier",
+          "titlu": "Numărul de cuvinte dintr-un fișier",
+          "sursa": "Probleme propuse (șiruri), problema 23 (și 41)",
+          "enunt": "Dintr-un fișier se citește un text. Textul conține cuvinte separate printr-un spațiu. Să se determine câte cuvinte conține textul.",
+          "cerinte": [
+            "funcția care numără cuvintele unui fișier deschis;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția numara_cuvinte",
+              "enunt": "Scrie funcția `numara_cuvinte`, care citește fișierul `f` cuvânt cu cuvânt, până la sfârșit, și returnează numărul de cuvinte.",
+              "semnatura": "int numara_cuvinte(FILE *f)",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de cuvinte"
+              },
+              "indiciu": "`while (fscanf(f, \"%s\", w) == 1) k++;` (`%s` sare peste spații și linii noi).",
+              "solutie": "int numara_cuvinte(FILE *f)\n{\n    char w[101];\n    int k = 0;\n    while (fscanf(f, \"%s\", w) == 1)\n        k++;\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "Ana are mere\nsi pere\n"
+                  },
+                  "output": "5\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": ""
+                  },
+                  "output": "0\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "unu"
+                  },
+                  "ascuns": true,
+                  "output": "1\n"
+                }
+              ],
+              "cod_initial": "int numara_cuvinte(FILE *f)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FILE *f = fopen(\"text.txt\", \"r\");\n    printf(\"%d\\n\", numara_cuvinte(f));\n    fclose(f);\n    return 0;\n}\n",
+              "exemplu": "Pentru Fișierul `text.txt`:\n```\nAna are mere\nsi pere\n```\n`main`-ul ascuns afișează:\n```\n5\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Deschide fișierul `text.txt` și afișează `cuvinte: k`. Dacă fișierul nu poate fi deschis, afișează `fisierul text.txt nu poate fi deschis`.",
+              "intrare": "Fișierul `text.txt`.",
+              "iesire": "Pe ecran, linia `cuvinte: k` sau mesajul de eroare.",
+              "indiciu": "Deschidere cu verificarea lui `NULL`, apelul funcției, `fclose`.",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "Ana are mere\nsi pere\n"
+                  },
+                  "output": "cuvinte: 5\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {},
+                  "output": "fisierul text.txt nu poate fi deschis\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "a b c d e f\n"
+                  },
+                  "ascuns": true,
+                  "output": "cuvinte: 6\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint numara_cuvinte(FILE *f)\n{\n    char w[101];\n    int k = 0;\n    while (fscanf(f, \"%s\", w) == 1)\n        k++;\n    return k;\n}\n\nint main(void)\n{\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    printf(\"cuvinte: %d\\n\", numara_cuvinte(f));\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "cuvinte-sortate-in-fisier",
+          "titlu": "Cuvintele ordonate alfabetic, într-un fișier nou",
+          "sursa": "Probleme propuse (șiruri), problema 24",
+          "enunt": "Dintr-un fișier se citește un text. Textul conține cuvinte separate printr-un spațiu. Se va genera un nou text, care va conține cuvintele ordonate alfabetic.",
+          "cerinte": [
+            "citirea cuvintelor dintr-un fișier;",
+            "scrierea cuvintelor într-un fișier;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Citirea cuvintelor",
+              "enunt": "Scrie funcția `citeste_cuvinte`, care citește toate cuvintele din fișierul `f` în tabloul `cuv` (cel mult 100 de cuvinte, fiecare de cel mult 30 de caractere) și returnează câte a citit.",
+              "semnatura": "int citeste_cuvinte(FILE *f, char cuv[][31])",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                },
+                {
+                  "nume": "cuv",
+                  "tip": "char cuv[][31]",
+                  "rol": "tabloul de cuvinte, pe care îl completezi"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de cuvinte citite"
+              },
+              "indiciu": "`fscanf(f, \"%30s\", cuv[k])` citește un cuvânt de cel mult 30 de caractere direct în linia `k` a tabloului.",
+              "solutie": "int citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    int k = 0;\n    while (k < 100 && fscanf(f, \"%30s\", cuv[k]) == 1)\n        k++;\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "mere ana\npere\n"
+                  },
+                  "output": "[mere]\n[ana]\n[pere]\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": ""
+                  },
+                  "output": ""
+                }
+              ],
+              "cod_initial": "int citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FILE *f = fopen(\"text.txt\", \"r\");\n    char cuv[100][31];\n    int n = citeste_cuvinte(f, cuv);\n    fclose(f);\n    for (int i = 0; i < n; i++)\n        printf(\"[%s]\\n\", cuv[i]);\n    return 0;\n}\n",
+              "exemplu": "Pentru Fișierul `text.txt`:\n```\nmere ana\npere\n```\n`main`-ul ascuns afișează:\n```\n[mere]\n[ana]\n[pere]\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Scrierea cuvintelor",
+              "enunt": "Scrie funcția `scrie_cuvinte`, care scrie în fișierul `g` cele `n` cuvinte, pe o singură linie, separate prin câte un spațiu, urmate de `\\n`.",
+              "semnatura": "void scrie_cuvinte(FILE *g, char cuv[][31], int n)",
+              "parametri": [
+                {
+                  "nume": "g",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru scriere"
+                },
+                {
+                  "nume": "cuv",
+                  "tip": "char cuv[][31]",
+                  "rol": "cuvintele"
+                },
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de cuvinte"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția scrie în fișier."
+              },
+              "indiciu": "`fprintf(g, ...)` funcționează exact ca `printf`, dar scrie în fișierul `g`.",
+              "solutie": "void scrie_cuvinte(FILE *g, char cuv[][31], int n)\n{\n    for (int i = 0; i < n; i++)\n        fprintf(g, \"%s%s\", i == 0 ? \"\" : \" \", cuv[i]);\n    fprintf(g, \"\\n\");\n}\n",
+              "fisiere_iesire": [
+                "iesire.txt"
+              ],
+              "teste": [
+                {
+                  "input": "ana are mere\n",
+                  "fisiere": {},
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "iesire.txt": "ana are mere\n"
+                  }
+                },
+                {
+                  "input": "unu\n",
+                  "fisiere": {},
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "iesire.txt": "unu\n"
+                  }
+                }
+              ],
+              "cod_initial": "void scrie_cuvinte(FILE *g, char cuv[][31], int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char cuv[100][31];\n    int n = 0;\n    while (scanf(\"%30s\", cuv[n]) == 1)\n        n++;\n    FILE *g = fopen(\"iesire.txt\", \"w\");\n    scrie_cuvinte(g, cuv, n);\n    fclose(g);\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\nana are mere\n```\n`main`-ul ascuns afișează:\n```\n \n```\nși scrie în fișierul `iesire.txt`:\n```\nana are mere\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește cuvintele din fișierul `text.txt`, ordonează-le alfabetic (cu `strcmp`) și scrie-le în fișierul `sortat.txt`, pe o linie, separate prin câte un spațiu. Pe ecran nu se afișează nimic.",
+              "intrare": "Fișierul `text.txt`: cuvinte separate prin spații (pe una sau mai multe linii).",
+              "iesire": "Fișierul `sortat.txt`.",
+              "indiciu": "Citește cu funcția de la a), sortează tabloul de cuvinte (interschimbare cu `strcpy`), deschide `sortat.txt` cu `\"w\"` și scrie cu funcția de la b). Închide ambele fișiere.",
+              "fisiere_iesire": [
+                "sortat.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "mere ana pere\ncaise banane\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "sortat.txt": "ana banane caise mere pere\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "zeta alfa\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "sortat.txt": "alfa zeta\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "Zebra ana Bob\n"
+                  },
+                  "ascuns": true,
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "sortat.txt": "Bob Zebra ana\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    int k = 0;\n    while (k < 100 && fscanf(f, \"%30s\", cuv[k]) == 1)\n        k++;\n    return k;\n}\n\nvoid scrie_cuvinte(FILE *g, char cuv[][31], int n)\n{\n    for (int i = 0; i < n; i++)\n        fprintf(g, \"%s%s\", i == 0 ? \"\" : \" \", cuv[i]);\n    fprintf(g, \"\\n\");\n}\n\nint main(void)\n{\n    char cuv[100][31], aux[31];\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    int n = citeste_cuvinte(f, cuv);\n    fclose(f);\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(cuv[i], cuv[j]) > 0) {\n                strcpy(aux, cuv[i]);\n                strcpy(cuv[i], cuv[j]);\n                strcpy(cuv[j], aux);\n            }\n    FILE *g = fopen(\"sortat.txt\", \"w\");\n    scrie_cuvinte(g, cuv, n);\n    fclose(g);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "frecvente-in-fisier",
+          "titlu": "Frecvența cuvintelor, scrisă într-un fișier",
+          "sursa": "Probleme propuse (șiruri), problema 25",
+          "enunt": "Dintr-un fișier se citește un text. Textul conține cuvinte separate printr-un spațiu. Să se scrie într-un alt fișier, pe linii separate, fiecare cuvânt care apare în text, urmat de numărul lui de apariții. Să se determine cuvântul care apare de cele mai multe ori.",
+          "cerinte": [
+            "citirea cuvintelor dintr-un fișier;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Citirea cuvintelor",
+              "enunt": "Scrie funcția `citeste_cuvinte`, care citește toate cuvintele din fișierul `f` în tabloul `cuv` (cel mult 100 de cuvinte, fiecare de cel mult 30 de caractere) și returnează câte a citit.",
+              "semnatura": "int citeste_cuvinte(FILE *f, char cuv[][31])",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                },
+                {
+                  "nume": "cuv",
+                  "tip": "char cuv[][31]",
+                  "rol": "tabloul de cuvinte, pe care îl completezi"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de cuvinte citite"
+              },
+              "indiciu": "`fscanf(f, \"%30s\", cuv[k])` citește un cuvânt de cel mult 30 de caractere direct în linia `k` a tabloului.",
+              "solutie": "int citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    int k = 0;\n    while (k < 100 && fscanf(f, \"%30s\", cuv[k]) == 1)\n        k++;\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "mere ana\npere\n"
+                  },
+                  "output": "[mere]\n[ana]\n[pere]\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": ""
+                  },
+                  "output": ""
+                }
+              ],
+              "cod_initial": "int citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FILE *f = fopen(\"text.txt\", \"r\");\n    char cuv[100][31];\n    int n = citeste_cuvinte(f, cuv);\n    fclose(f);\n    for (int i = 0; i < n; i++)\n        printf(\"[%s]\\n\", cuv[i]);\n    return 0;\n}\n",
+              "exemplu": "Pentru Fișierul `text.txt`:\n```\nmere ana\npere\n```\n`main`-ul ascuns afișează:\n```\n[mere]\n[ana]\n[pere]\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește cuvintele din `text.txt`. Scrie în fișierul `frecvente.txt` fiecare cuvânt distinct o singură dată, în ordinea primei apariții, urmat de un spațiu și de numărul de apariții, câte unul pe linie. Pe ecran afișează `cel mai frecvent: X` (primul, la egalitate).",
+              "intrare": "Fișierul `text.txt`.",
+              "iesire": "Fișierul `frecvente.txt` și linia de pe ecran.",
+              "indiciu": "Pentru fiecare cuvânt `i`, verifici dacă apare înaintea lui (atunci l-ai scris deja); dacă nu, numeri aparițiile lui și scrii linia în fișier cu `fprintf`.",
+              "fisiere_iesire": [
+                "frecvente.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "ana are mere\nana are pere ana\n"
+                  },
+                  "output": "cel mai frecvent: ana\n",
+                  "fisiere_rezultat": {
+                    "frecvente.txt": "ana 3\nare 2\nmere 1\npere 1\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "unu doi\n"
+                  },
+                  "output": "cel mai frecvent: unu\n",
+                  "fisiere_rezultat": {
+                    "frecvente.txt": "unu 1\ndoi 1\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "b a b a c\n"
+                  },
+                  "ascuns": true,
+                  "output": "cel mai frecvent: b\n",
+                  "fisiere_rezultat": {
+                    "frecvente.txt": "b 2\na 2\nc 1\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint citeste_cuvinte(FILE *f, char cuv[][31])\n{\n    int k = 0;\n    while (k < 100 && fscanf(f, \"%30s\", cuv[k]) == 1)\n        k++;\n    return k;\n}\n\nint main(void)\n{\n    char cuv[100][31];\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    int n = citeste_cuvinte(f, cuv);\n    fclose(f);\n    FILE *g = fopen(\"frecvente.txt\", \"w\");\n    int best = 0, maxim = 0;\n    for (int i = 0; i < n; i++) {\n        int prima = 1, nr = 0;\n        for (int j = 0; j < n; j++)\n            if (strcmp(cuv[j], cuv[i]) == 0) {\n                nr++;\n                if (j < i)\n                    prima = 0;\n            }\n        if (!prima)\n            continue;\n        fprintf(g, \"%s %d\\n\", cuv[i], nr);\n        if (nr > maxim) {\n            maxim = nr;\n            best = i;\n        }\n    }\n    fclose(g);\n    printf(\"cel mai frecvent: %s\\n\", cuv[best]);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "liniile-cuvintelor-in-fisier",
+          "titlu": "Liniile pe care apare fiecare cuvânt",
+          "sursa": "Probleme propuse (șiruri), problema 26",
+          "greu": true,
+          "enunt": "Dintr-un fișier se citește un text. Textul conține cuvinte separate printr-un spațiu. Într-un alt fișier se va scrie, pe linii separate, fiecare cuvânt și liniile pe care apare.",
+          "cerinte": [
+            "citirea liniilor dintr-un fișier;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Citirea liniilor",
+              "enunt": "Scrie funcția `citeste_linii`, care citește, linie cu linie, toate liniile fișierului `f` (cel mult 50, fiecare de cel mult 100 caractere) în tabloul `linii`, fără caracterul `'\\n'` de la sfârșit, și returnează câte linii a citit.",
+              "semnatura": "int citeste_linii(FILE *f, char linii[][101])",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                },
+                {
+                  "nume": "linii",
+                  "tip": "char linii[][101]",
+                  "rol": "tabloul de linii, pe care îl completezi"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de linii citite"
+              },
+              "indiciu": "`while (fgets(linii[k], 101, f) != NULL)`; după fiecare citire ștergi `'\\n'` cu `linii[k][strcspn(linii[k], \"\\n\")] = '\\0';`.",
+              "solutie": "int citeste_linii(FILE *f, char linii[][101])\n{\n    int k = 0;\n    while (k < 50 && fgets(linii[k], 101, f) != NULL) {\n        linii[k][strcspn(linii[k], \"\\n\")] = '\\0';\n        k++;\n    }\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "prima linie\na doua\n\nultima"
+                  },
+                  "output": "1: [prima linie]\n2: [a doua]\n3: []\n4: [ultima]\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": ""
+                  },
+                  "output": ""
+                }
+              ],
+              "cod_initial": "int citeste_linii(FILE *f, char linii[][101])\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FILE *f = fopen(\"text.txt\", \"r\");\n    char linii[50][101];\n    int n = citeste_linii(f, linii);\n    fclose(f);\n    for (int i = 0; i < n; i++)\n        printf(\"%d: [%s]\\n\", i + 1, linii[i]);\n    return 0;\n}\n",
+              "exemplu": "Pentru Fișierul `text.txt`:\n```\nprima linie\na doua\n\nultima\n```\n`main`-ul ascuns afișează:\n```\n1: [prima linie]\n2: [a doua]\n3: []\n4: [ultima]\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește liniile fișierului `text.txt`. Scrie în fișierul `linii.txt`, pentru fiecare cuvânt distinct, în ordinea primei apariții, `cuvant:` urmat de numerele liniilor pe care apare (numerotate de la 1), fiecare o singură dată, câte un cuvânt pe linie.",
+              "intrare": "Fișierul `text.txt` (cel mult 50 de linii, cuvinte separate prin câte un spațiu).",
+              "iesire": "Fișierul `linii.txt`.",
+              "indiciu": "Cu `strtok` pe o **copie** a fiecărei linii obții cuvintele (strtok modifică șirul). Pentru a verifica dacă un cuvânt e pe linia `i`, împarți tot o copie a liniei și compari fiecare cuvânt cu `strcmp`.",
+              "fisiere_iesire": [
+                "linii.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "ana are mere\nmere si pere\nana are pere\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "linii.txt": "ana: 1 3\nare: 1 3\nmere: 1 2\nsi: 2\npere: 2 3\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "unu doi unu\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "linii.txt": "unu: 1\ndoi: 1\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "mare are\nare mare mar\n"
+                  },
+                  "ascuns": true,
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "linii.txt": "mare: 1 2\nare: 1 2\nmar: 2\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint citeste_linii(FILE *f, char linii[][101])\n{\n    int k = 0;\n    while (k < 50 && fgets(linii[k], 101, f) != NULL) {\n        linii[k][strcspn(linii[k], \"\\n\")] = '\\0';\n        k++;\n    }\n    return k;\n}\n\nint main(void)\n{\n    char linii[50][101], cuv[200][31], copie[101];\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    int n = citeste_linii(f, linii), k = 0;\n    fclose(f);\n    for (int i = 0; i < n; i++) {\n        strcpy(copie, linii[i]);\n        for (char *w = strtok(copie, \" \"); w != NULL; w = strtok(NULL, \" \")) {\n            int nou = 1;\n            for (int j = 0; j < k; j++)\n                if (strcmp(cuv[j], w) == 0)\n                    nou = 0;\n            if (nou)\n                strcpy(cuv[k++], w);\n        }\n    }\n    FILE *g = fopen(\"linii.txt\", \"w\");\n    for (int j = 0; j < k; j++) {\n        fprintf(g, \"%s:\", cuv[j]);\n        for (int i = 0; i < n; i++) {\n            int gasit = 0;\n            strcpy(copie, linii[i]);\n            for (char *w = strtok(copie, \" \"); w != NULL; w = strtok(NULL, \" \"))\n                if (strcmp(w, cuv[j]) == 0)\n                    gasit = 1;\n            if (gasit)\n                fprintf(g, \" %d\", i + 1);\n        }\n        fprintf(g, \"\\n\");\n    }\n    fclose(g);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "spatii-de-prisos-in-fisier",
+          "titlu": "Eliminarea spațiilor de prisos dintr-un fișier",
+          "sursa": "Probleme propuse (șiruri), problema 27",
+          "enunt": "Dintr-un fișier se citește un text. Textul conține cuvinte separate printr-un spațiu sau mai multe. Se va genera un nou fișier, care va conține textul inițial cu spațiile de prisos eliminate (între cuvinte rămâne un singur spațiu).",
+          "cerinte": [
+            "funcția care elimină spațiile de prisos dintr-o linie;",
+            "programul complet, care lucrează cu fișierele."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția elimina_spatii",
+              "enunt": "Scrie funcția `elimina_spatii`, care modifică linia `s` astfel încât între cuvinte să rămână un singur spațiu, fără spații la început sau la sfârșit.",
+              "semnatura": "void elimina_spatii(char *s)",
+              "parametri": [
+                {
+                  "nume": "s",
+                  "tip": "char *s",
+                  "rol": "linia, pe care o modifici"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția modifică șirul."
+              },
+              "indiciu": "Eliminare pe loc cu un al doilea indice `k`: copiezi un spațiu doar dacă ultimul caracter copiat nu e spațiu.",
+              "solutie": "void elimina_spatii(char *s)\n{\n    int k = 0;\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ')\n            s[k++] = s[i];\n        else if (k > 0 && s[k - 1] != ' ')\n            s[k++] = ' ';\n    }\n    if (k > 0 && s[k - 1] == ' ')\n        k--;\n    s[k] = '\\0';\n}\n",
+              "teste": [
+                {
+                  "input": "  ana   are    mere  \n",
+                  "output": "[ana are mere]\n"
+                },
+                {
+                  "input": "fara\n",
+                  "output": "[fara]\n"
+                }
+              ],
+              "cod_initial": "void elimina_spatii(char *s)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char s[101];\n    fgets(s, 101, stdin);\n    s[strcspn(s, \"\\n\")] = '\\0';\n    elimina_spatii(s);\n    printf(\"[%s]\\n\", s);\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\n  ana   are    mere\n```\n`main`-ul ascuns afișează:\n```\n[ana are mere]\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește linie cu linie fișierul `text.txt`. Scrie în fișierul `curat.txt` fiecare linie, fără spațiile de prisos (inclusiv liniile goale, care rămân goale).",
+              "intrare": "Fișierul `text.txt` (linii de cel mult 100 de caractere).",
+              "iesire": "Fișierul `curat.txt`, cu același număr de linii.",
+              "indiciu": "Deschizi ambele fișiere; într-o buclă `while (fgets(s, 101, f) != NULL)` ștergi `'\\n'`, cureți linia și o scrii cu `fprintf(g, \"%s\\n\", s);`.",
+              "fisiere_iesire": [
+                "curat.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "  ana   are  mere\n\nsi    pere   \n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "curat.txt": "ana are mere\n\nsi pere\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "curat\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "curat.txt": "curat\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "text.txt": "   \n a  b \n"
+                  },
+                  "ascuns": true,
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "curat.txt": "\na b\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nvoid elimina_spatii(char *s)\n{\n    int k = 0;\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ')\n            s[k++] = s[i];\n        else if (k > 0 && s[k - 1] != ' ')\n            s[k++] = ' ';\n    }\n    if (k > 0 && s[k - 1] == ' ')\n        k--;\n    s[k] = '\\0';\n}\n\nint main(void)\n{\n    char s[101];\n    FILE *f = fopen(\"text.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul text.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    FILE *g = fopen(\"curat.txt\", \"w\");\n    while (fgets(s, 101, f) != NULL) {\n        s[strcspn(s, \"\\n\")] = '\\0';\n        elimina_spatii(s);\n        fprintf(g, \"%s\\n\", s);\n    }\n    fclose(f);\n    fclose(g);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "nume-cu-majuscula",
+          "titlu": "Numele scrise cu majusculă la început",
+          "sursa": "Probleme propuse (șiruri), problema 31",
+          "enunt": "Dintr-un fișier se citesc numele a `n` persoane. Să se modifice conținutul fișierului astfel încât toate numele să fie scrise cu prima literă mare și restul litere mici.",
+          "cerinte": [
+            "funcția care formatează un nume;",
+            "programul complet, care rescrie fișierul."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția formateaza_nume",
+              "enunt": "Scrie funcția `formateaza_nume`, care transformă linia `s` astfel încât fiecare nume din ea (cuvânt separat prin spațiu sau cratimă) să înceapă cu literă mare și să continue cu litere mici. De exemplu, `ion POPESCU` devine `Ion Popescu`, iar `maria-ana` devine `Maria-Ana`.",
+              "semnatura": "void formateaza_nume(char *s)",
+              "parametri": [
+                {
+                  "nume": "s",
+                  "tip": "char *s",
+                  "rol": "linia, pe care o modifici"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția modifică șirul."
+              },
+              "indiciu": "Un caracter e începutul unui nume dacă e pe poziția 0 sau după un spațiu sau o cratimă: îl faci `toupper`; pe toate celelalte, `tolower`.",
+              "solutie": "void formateaza_nume(char *s)\n{\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (i == 0 || s[i - 1] == ' ' || s[i - 1] == '-')\n            s[i] = toupper(s[i]);\n        else\n            s[i] = tolower(s[i]);\n    }\n}\n",
+              "teste": [
+                {
+                  "input": "ion POPESCU\nmaria-ana ionescu\nDAN\n",
+                  "output": "Ion Popescu\nMaria-Ana Ionescu\nDan\n"
+                },
+                {
+                  "input": "aNA\n",
+                  "output": "Ana\n"
+                }
+              ],
+              "cod_initial": "void formateaza_nume(char *s)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char s[101];\n    while (fgets(s, 101, stdin) != NULL) {\n        s[strcspn(s, \"\\n\")] = '\\0';\n        formateaza_nume(s);\n        printf(\"%s\\n\", s);\n    }\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\nion POPESCU\nmaria-ana ionescu\nDAN\n```\n`main`-ul ascuns afișează:\n```\nIon Popescu\nMaria-Ana Ionescu\nDan\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Fișierul `nume.txt` conține câte un nume pe linie. Modifică fișierul astfel încât fiecare nume să fie scris cu prima literă mare și restul litere mici. Pe ecran nu se afișează nimic.",
+              "intrare": "Fișierul `nume.txt` (cel mult 50 de linii).",
+              "iesire": "Același fișier, `nume.txt`, cu numele formatate.",
+              "indiciu": "Nu poți citi și scrie în siguranță în același timp. Deschizi `nume.txt` cu `\"r\"`, citești toate liniile într-un tablou și îl închizi; apoi îl redeschizi cu `\"w\"` și scrii liniile formatate.",
+              "fisiere_iesire": [
+                "nume.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "nume.txt": "ion POPESCU\nmaria-ana ionescu\nDAN\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "nume.txt": "Ion Popescu\nMaria-Ana Ionescu\nDan\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "nume.txt": "ana\nBOGDAN\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "nume.txt": "Ana\nBogdan\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "nume.txt": "pOpA iOn\n"
+                  },
+                  "ascuns": true,
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "nume.txt": "Popa Ion\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nvoid formateaza_nume(char *s)\n{\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (i == 0 || s[i - 1] == ' ' || s[i - 1] == '-')\n            s[i] = toupper(s[i]);\n        else\n            s[i] = tolower(s[i]);\n    }\n}\n\nint main(void)\n{\n    char linii[50][101];\n    int n = 0;\n    FILE *f = fopen(\"nume.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul nume.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    while (n < 50 && fgets(linii[n], 101, f) != NULL) {\n        linii[n][strcspn(linii[n], \"\\n\")] = '\\0';\n        n++;\n    }\n    fclose(f);\n    f = fopen(\"nume.txt\", \"w\");\n    for (int i = 0; i < n; i++) {\n        formateaza_nume(linii[i]);\n        fprintf(f, \"%s\\n\", linii[i]);\n    }\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "cuvinte-cu-majuscule",
+          "titlu": "Cuvintele care conțin majuscule",
+          "sursa": "Probleme propuse (șiruri), problema 33",
+          "enunt": "Într-un fișier sunt scrise cuvinte, pe linii separate. Să se afișeze cuvintele care conțin majuscule.",
+          "cerinte": [
+            "funcția care verifică un cuvânt;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Funcția are_majuscule",
+              "enunt": "Scrie funcția `are_majuscule`, care returnează `1` dacă cuvântul conține cel puțin o literă mare, și `0` altfel.",
+              "semnatura": "int are_majuscule(char *w)",
+              "parametri": [
+                {
+                  "nume": "w",
+                  "tip": "char *w",
+                  "rol": "cuvântul"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "`1` sau `0`"
+              },
+              "indiciu": "`isupper(c)` din `ctype.h`.",
+              "solutie": "int are_majuscule(char *w)\n{\n    for (int i = 0; w[i] != '\\0'; i++)\n        if (isupper(w[i]))\n            return 1;\n    return 0;\n}\n",
+              "teste": [
+                {
+                  "input": "Ana mere iPhone XYZ\n",
+                  "output": "Ana: 1\nmere: 0\niPhone: 1\nXYZ: 1\n"
+                },
+                {
+                  "input": "abc\n",
+                  "output": "abc: 0\n"
+                }
+              ],
+              "cod_initial": "int are_majuscule(char *w)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    char w[101];\n    while (scanf(\"%s\", w) == 1)\n        printf(\"%s: %d\\n\", w, are_majuscule(w));\n    return 0;\n}\n",
+              "exemplu": "Pentru inputul\n```\nAna mere iPhone XYZ\n```\n`main`-ul ascuns afișează:\n```\nAna: 1\nmere: 0\niPhone: 1\nXYZ: 1\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește cuvintele din fișierul `cuvinte.txt` (câte unul pe linie) și afișează pe ecran, câte unul pe linie, pe cele care conțin majuscule. Dacă nu există niciunul, afișează `niciun cuvant`.",
+              "intrare": "Fișierul `cuvinte.txt`.",
+              "iesire": "Pe ecran, cuvintele găsite sau mesajul.",
+              "indiciu": "`fscanf(f, \"%s\", w)` într-o buclă, ca la problema 18.",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "Ana\nmere\niPhone\npere\nUPB\n"
+                  },
+                  "output": "Ana\niPhone\nUPB\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "ana\nare\n"
+                  },
+                  "output": "niciun cuvant\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "cuvinte.txt": "x\nY\n"
+                  },
+                  "ascuns": true,
+                  "output": "Y\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint are_majuscule(char *w)\n{\n    for (int i = 0; w[i] != '\\0'; i++)\n        if (isupper(w[i]))\n            return 1;\n    return 0;\n}\n\nint main(void)\n{\n    char w[101];\n    int k = 0;\n    FILE *f = fopen(\"cuvinte.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul cuvinte.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    while (fscanf(f, \"%s\", w) == 1)\n        if (are_majuscule(w)) {\n            printf(\"%s\\n\", w);\n            k++;\n        }\n    if (k == 0)\n        printf(\"niciun cuvant\\n\");\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "recomandat": false,
+          "propusa": true,
+          "id": "copii-ordonati-in-fisier",
+          "titlu": "Numele copiilor, ordonate în fișier",
+          "sursa": "Probleme propuse (șiruri), problema 34",
+          "enunt": "Într-un fișier sunt scrise, pe rânduri diferite, numele a `n` copii. Să se modifice conținutul fișierului astfel încât să conțină numele ordonate crescător.",
+          "cerinte": [
+            "citirea liniilor dintr-un fișier;",
+            "programul complet, care rescrie fișierul."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Citirea liniilor",
+              "enunt": "Scrie funcția `citeste_linii`, care citește, linie cu linie, toate liniile fișierului `f` (cel mult 50, fiecare de cel mult 50 caractere) în tabloul `linii`, fără caracterul `'\\n'` de la sfârșit, și returnează câte linii a citit.",
+              "semnatura": "int citeste_linii(FILE *f, char linii[][51])",
+              "parametri": [
+                {
+                  "nume": "f",
+                  "tip": "FILE *",
+                  "rol": "fișierul, deja deschis pentru citire"
+                },
+                {
+                  "nume": "linii",
+                  "tip": "char linii[][51]",
+                  "rol": "tabloul de linii, pe care îl completezi"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "numărul de linii citite"
+              },
+              "indiciu": "`while (fgets(linii[k], 51, f) != NULL)`; după fiecare citire ștergi `'\\n'` cu `linii[k][strcspn(linii[k], \"\\n\")] = '\\0';`.",
+              "solutie": "int citeste_linii(FILE *f, char linii[][51])\n{\n    int k = 0;\n    while (k < 50 && fgets(linii[k], 51, f) != NULL) {\n        linii[k][strcspn(linii[k], \"\\n\")] = '\\0';\n        k++;\n    }\n    return k;\n}\n",
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "copii.txt": "prima linie\na doua\n\nultima"
+                  },
+                  "output": "1: [prima linie]\n2: [a doua]\n3: []\n4: [ultima]\n"
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "copii.txt": ""
+                  },
+                  "output": ""
+                }
+              ],
+              "cod_initial": "int citeste_linii(FILE *f, char linii[][51])\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    FILE *f = fopen(\"copii.txt\", \"r\");\n    char linii[50][51];\n    int n = citeste_linii(f, linii);\n    fclose(f);\n    for (int i = 0; i < n; i++)\n        printf(\"%d: [%s]\\n\", i + 1, linii[i]);\n    return 0;\n}\n",
+              "exemplu": "Pentru Fișierul `copii.txt`:\n```\nprima linie\na doua\n\nultima\n```\n`main`-ul ascuns afișează:\n```\n1: [prima linie]\n2: [a doua]\n3: []\n4: [ultima]\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Fișierul `copii.txt` conține câte un nume pe linie. Rescrie fișierul cu numele ordonate crescător (cu `strcmp`), câte unul pe linie. Pe ecran nu se afișează nimic.",
+              "intrare": "Fișierul `copii.txt` (cel mult 50 de nume, fiecare de cel mult 50 de caractere).",
+              "iesire": "Același fișier, `copii.txt`, cu numele ordonate.",
+              "indiciu": "Citești toate liniile cu funcția de la a) și închizi fișierul; sortezi tabloul; redeschizi `copii.txt` cu `\"w\"` și scrii fiecare nume urmat de `\\n`.",
+              "fisiere_iesire": [
+                "copii.txt"
+              ],
+              "teste": [
+                {
+                  "input": "",
+                  "fisiere": {
+                    "copii.txt": "Popescu Ana\nIonescu Dan\nAvram Ioana\nIonescu Ana\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "copii.txt": "Avram Ioana\nIonescu Ana\nIonescu Dan\nPopescu Ana\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "copii.txt": "Zara\n"
+                  },
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "copii.txt": "Zara\n"
+                  }
+                },
+                {
+                  "input": "",
+                  "fisiere": {
+                    "copii.txt": "b\na\nc\na\n"
+                  },
+                  "ascuns": true,
+                  "output": "",
+                  "fisiere_rezultat": {
+                    "copii.txt": "a\na\nb\nc\n"
+                  }
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nint citeste_linii(FILE *f, char linii[][51])\n{\n    int k = 0;\n    while (k < 50 && fgets(linii[k], 51, f) != NULL) {\n        linii[k][strcspn(linii[k], \"\\n\")] = '\\0';\n        k++;\n    }\n    return k;\n}\n\nint main(void)\n{\n    char linii[50][51], aux[51];\n    FILE *f = fopen(\"copii.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"fisierul copii.txt nu poate fi deschis\\n\");\n        return 0;\n    }\n    int n = citeste_linii(f, linii);\n    fclose(f);\n    for (int i = 0; i < n - 1; i++)\n        for (int j = i + 1; j < n; j++)\n            if (strcmp(linii[i], linii[j]) > 0) {\n                strcpy(aux, linii[i]);\n                strcpy(linii[i], linii[j]);\n                strcpy(linii[j], aux);\n            }\n    f = fopen(\"copii.txt\", \"w\");\n    for (int i = 0; i < n; i++)\n        fprintf(f, \"%s\\n\", linii[i]);\n    fclose(f);\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\n{{cod:t1}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

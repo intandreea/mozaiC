@@ -43,8 +43,10 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
   Flaguri: `-std=gnu17 -Wall -O0 -Wl,-z,stack-size=8388608 -lm`. `-O0` intenționat: la `-O1`
   comportamentul nedefinit (ex. `/0`) era optimizat și apărea ca „răspuns greșit”. Stivă de 8 MB.
 - `src/workers/compiler.worker.js` — worker permanent cu Clang.
-- `src/workers/runner.worker.js` — rulează programul compilat pe un test. Limită de output 1 MB.
-  Clasifică erorile: împărțire la zero, acces în afara memoriei, depășire de stivă, abort.
+- `src/run-wasi.js` — **comun browser + Node**: rulează programul compilat pe un test (stdin, stdout,
+  stderr și un director curent ținut în memorie, cu fișierele testului). Limită de output 1 MB.
+  Clasifică erorile: împărțire la zero, acces în afara memoriei, depășire de stivă, abort. Îl folosesc
+  `src/workers/runner.worker.js` (aplicația) și `scripts/build-content.mjs` (generarea testelor).
 - `src/judge.js` — compilează → rulează fiecare test cu limită de 4 s (worker-ul e oprit cu
   `terminate()` și recreat) → compară. După primul timeout, testele rămase nu mai sunt rulate.
 - `src/main.js` — interfața (alegere capitol/problemă, pași, panoul taskului, indiciu, soluție,
@@ -61,11 +63,17 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
   2. **output-urile așteptate nu se scriu niciodată de mână**: sunt output-ul soluției pe fiecare input;
   3. verifică faptul că un răspuns gol **pică** testele (altfel testele nu verifică nimic);
   4. verifică câmpurile obligatorii; înlocuiește `{{iesire}}` din `exemplu` cu output-ul primului test vizibil.
-- După orice schimbare de conținut: `npm run content`, apoi verificare în browser.
+- După orice schimbare de conținut: `npm run content`, apoi verificare în browser. Generarea completă
+  durează câteva minute; pentru depanare: `ONLY=<id capitol> VERBOSE=1 node scripts/build-content.mjs`
+  (verifică un singur capitol, afișează fiecare task și nu scrie JSON-ul).
+- **Probleme cu fișiere:** un test poate avea `fisiere: { "text.txt": "..." }` (fișierele de intrare, puse
+  în directorul curent al programului), iar taskul `fisiere_iesire: ["rezultat.txt"]` (fișierele pe care
+  programul trebuie să le scrie). La generare, conținutul lor, scris de soluția de referință, se salvează
+  în `test.fisiere_rezultat`; un test trece doar dacă se potrivesc și ecranul, și fiecare fișier
+  (`sameOutput` din `source.js`). Un test fără fișierul de intrare verifică tratarea lui `fopen == NULL`.
 - Stilul enunțurilor: indici de la 0, format de output exact (etichete fără diacritice, ex.
   `pare: 2 4`), fiecare element precedat de un spațiu; programele interactive din laborator se adaptează
-  la input complet pe stdin; se sar problemele cu fișiere (cap. 10, nepredat) și întrebările teoretice;
-  `gets()` → `fgets()`.
+  la input complet pe stdin; se sar întrebările teoretice; `gets()` → `fgets()`.
 
 ## Tipuri de taskuri
 1. **`fragment`** (capitolele dinainte de funcții, S3–S4): utilizatorul scrie cod care va fi pus **în
@@ -121,19 +129,21 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 6 capitole (343 de taskuri,
-   1159 de teste), în ordinea din `content-src/index.mjs`:
+2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 7 capitole, în ordinea din
+   `content-src/index.mjs`:
    - S3 „Tablouri” (9 probleme), S4 „Căutare și ordonare” (11 + „Problema 1 – Timpi de alergare”),
      S5 „Funcții definite de utilizator” (6 + 7 din „Setul 5 suplimentar”), S6 „Tablouri și funcții”
      (18; nr. 19 trimite la manual), S7 „Șiruri de caractere” (17 + 34 propuse din 50),
-     S8 „Tipul structură” (8 + 9 propuse).
+     S8 „Tipul structură” (8 + 9 propuse), capitolul 10 „Fișiere” (recapitularea din curs + cele 10
+     probleme cu fișiere din lista propusă la șiruri: 6, 18, 23, 24, 25, 26, 27, 31, 33, 34; toate
+     `propusa: true`, deci turcoaz).
    - **Listele de probleme propuse NU sunt capitole separate**: sunt scrise în `siruri-propuse.mjs` și
      `structuri-propuse.mjs`, dar `cuPropuse()` din `index.mjs` le pune la sfârșitul capitolului lor, cu
      `propusa: true` (grup separat „Probleme propuse” în meniu, culoare turcoaz, eticheta „Problemă
      propusă”), iar recapitularea lor se adaugă la cea a capitolului.
    - Trei culori: verde = recomandată în fișă, violet = din fișă, dar suplimentară, turcoaz = propusă.
-   - Din lista de 50 de probleme propuse la șiruri lipsesc intenționat: cele cu fișiere (6, 18, 23–27, 31,
-     33, 34, 41), 49 (parolă mascată în fișier) și duplicatele exacte (15 = 8, 37 = 13, 40 = 22, 43 = 12).
+   - Din lista de 50 de probleme propuse la șiruri lipsesc intenționat doar 49 (parolă mascată la tastare)
+     și duplicatele exacte (15 = 8, 37 = 13, 40 = 22, 43 = 12, 41 = 23).
    - Problemele din listele „propuse” și din setul suplimentar au `recomandat: false`.
    - Capitolul deschis se ține minte după `id` (`mozaic:chapter-id`), ca inserarea de capitole noi să nu
      mute studentul în alt capitol.

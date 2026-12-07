@@ -8,7 +8,7 @@ import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
 import content from './content/continut.json';
 import { judge, preloadCompiler, TIME_LIMIT_MS } from './judge.js';
-import { fillTemplate } from './source.js';
+import { fillTemplate, normalize } from './source.js';
 import { markdown, inline, escapeHtml } from './markdown.js';
 
 const $ = sel => document.querySelector(sel);
@@ -112,9 +112,18 @@ function renderTaskInfo(t, i) {
       <pre class="code">${escapeHtml(t.harness.trimEnd())}</pre></details>`);
   }
 
+  // Tasks that work with files: which files exist for reading and which ones the program must write.
+  const inFiles = Object.keys(t.teste[0]?.fisiere ?? {});
+  if (inFiles.length || t.fisiere_iesire?.length) {
+    const list = names => names.map(n => `<code>${escapeHtml(n)}</code>`).join(', ');
+    html += section('Fișiere', `<ul class="files">${inFiles.length ? `<li>se citește din: ${list(inFiles)}</li>` : ''}` +
+      `${t.fisiere_iesire?.length ? `<li>se scrie în: ${list(t.fisiere_iesire)}</li>` : ''}</ul>`);
+  }
+
   if (t.tip === 'program') {
-    if (t.intrare) html += section('Date de intrare (stdin)', `<div class="md">${markdown(t.intrare)}</div>`);
-    if (t.iesire) html += section('Date de ieșire (stdout)', `<div class="md">${markdown(t.iesire)}</div>`);
+    const files = inFiles.length || t.fisiere_iesire?.length;
+    if (t.intrare) html += section(files ? 'Date de intrare' : 'Date de intrare (stdin)', `<div class="md">${markdown(t.intrare)}</div>`);
+    if (t.iesire) html += section(files ? 'Date de ieșire' : 'Date de ieșire (stdout)', `<div class="md">${markdown(t.iesire)}</div>`);
   }
 
   // Functions written in earlier steps: they are already in the editor and can be reused.
@@ -129,9 +138,16 @@ function renderTaskInfo(t, i) {
   if (t.exemplu) {
     html += section('Exemplu', `<div class="md">${markdown(t.exemplu)}</div>`);
   } else if (example) {
-    html += section('Exemplu', `<div class="example">
-      <div><div class="label">Input</div><pre class="code">${escapeHtml(example.input)}</pre></div>
-      <div><div class="label">Output</div><pre class="code">${escapeHtml(example.output)}</pre></div></div>`);
+    const box = (label, text) => `<div><div class="label">${label}</div><pre class="code">${escapeHtml(text)}</pre></div>`;
+    const ins = [
+      ...(example.input || !example.fisiere ? [box('Input (tastatură)', example.input)] : []),
+      ...Object.entries(example.fisiere ?? {}).map(([n, s]) => box(`Fișierul ${escapeHtml(n)}`, s)),
+    ];
+    const outs = [
+      ...(example.output || !example.fisiere_rezultat ? [box('Output (ecran)', example.output)] : []),
+      ...Object.entries(example.fisiere_rezultat ?? {}).map(([n, s]) => box(`Fișierul ${escapeHtml(n)}, după rulare`, s)),
+    ];
+    html += section('Exemplu', `<div class="example">${ins.join('')}${outs.join('')}</div>`);
   }
   return html;
 }
@@ -153,9 +169,9 @@ function renderPickers() {
     `${kind(p) === 'extra' ? ' (suplimentară)' : ''}</option>`;
   const all = chapter().probleme.map((p, i) => ({ p, i }));
   const sheet = all.filter(x => !x.p.propusa), proposed = all.filter(x => x.p.propusa);
+  const group = (label, xs) => (xs.length ? `<optgroup label="${escapeHtml(label)}">${xs.map(x => option(x.p, x.i)).join('')}</optgroup>` : '');
   $('#pick-problem').innerHTML = proposed.length
-    ? `<optgroup label="${escapeHtml(chapter().sursa ?? 'Laborator')}">${sheet.map(x => option(x.p, x.i)).join('')}</optgroup>` +
-      `<optgroup label="Probleme propuse">${proposed.map(x => option(x.p, x.i)).join('')}</optgroup>`
+    ? group(chapter().sursa ?? 'Laborator', sheet) + group('Probleme propuse', proposed)
     : sheet.map(x => option(x.p, x.i)).join('');
   $('#pick-problem').className = kind(problem());
 }
@@ -301,6 +317,10 @@ function explain(r) {
   }
   if (r.error) return 'Eroare la rulare: ' + r.error.replace(/^other:/, '');
   if (r.exitCode !== 0) return `Programul s-a terminat cu codul ${r.exitCode} (în loc de 0).`;
+  for (const [name, text] of Object.entries(r.test.fisiere_rezultat ?? {})) {
+    if (r.files?.[name] == null) return `Fișierul ${name} nu a fost creat.`;
+    if (normalize(r.files[name]) !== normalize(text)) return `Conținutul fișierului ${name} nu este cel așteptat.`;
+  }
   return 'Răspuns greșit.';
 }
 
@@ -311,11 +331,20 @@ function testRow(i, r) {
   const name = `Test ${i + 1}${hidden ? ' (ascuns)' : ''}`;
   if (!r) return `<li class="test wait"><summary><span class="icon">·</span>${name}<span class="why">în așteptare…</span></summary></li>`;
   if (r.passed) return `<li class="test pass"><summary><span class="icon">✓</span>${name}<span class="ms">${Math.round(r.ms)} ms</span></summary></li>`;
-  const details = hidden ? '' : `<div class="io">
-      <div><div class="label">Input</div>${pre(r.test.input)}</div>
-      <div><div class="label">Așteptat</div>${pre(r.test.output)}</div>
-      <div><div class="label">Obținut</div>${pre(r.stdout + (r.stderr ? r.stderr : ''))}</div>
-    </div>`;
+  const cell = (label, text) => `<div><div class="label">${label}</div>${pre(text)}</div>`;
+  const outFiles = Object.entries(r.test.fisiere_rezultat ?? {});
+  const fileRows = [
+    ...Object.entries(r.test.fisiere ?? {}).map(([n, s]) => cell(`Fișierul ${escapeHtml(n)}`, s) + '<div></div><div></div>'),
+    ...outFiles.map(([n, s]) => '<div class="label file-out">' + `Fișierul ${escapeHtml(n)}</div>` +
+      cell('Așteptat', s) + cell('Obținut', r.files?.[n] ?? '(fișierul nu a fost creat)')),
+  ];
+  const obtained = r.stdout + (r.stderr ? r.stderr : '');
+  // file-only tasks: skip the keyboard/screen row when there is nothing to show in it
+  const screenRow = r.test.fisiere && !r.test.input && !r.test.output && !obtained ? '' :
+    cell(r.test.fisiere ? 'Input (tastatură)' : 'Input', r.test.input) +
+    cell(r.test.fisiere ? 'Așteptat (ecran)' : 'Așteptat', r.test.output) +
+    cell(r.test.fisiere ? 'Obținut (ecran)' : 'Obținut', obtained);
+  const details = hidden ? '' : `<div class="io">${screenRow}${fileRows.join('')}</div>`;
   return `<li><details class="test fail" ${hidden ? '' : 'open'}>
       <summary><span class="icon">✗</span>${name}<span class="why">${escapeHtml(explain(r))}</span></summary>${details}
     </details></li>`;

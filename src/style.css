@@ -104,6 +104,8 @@ details.harness[open] summary { margin-bottom: 4px; }
 .picker select.prop { border-left: 4px solid var(--prop); }
 .picker option.prop { color: var(--prop); }
 .picker optgroup { color: var(--muted); font-style: normal; }
+ul.files { margin: 0; padding-left: 18px; }
+.io .file-out { grid-column: 1 / -1; margin-top: 6px; font-weight: 600; color: var(--text); }
 .steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
 .steps button {
   border: 1px solid var(--border); background: var(--bg); color: var(--text);

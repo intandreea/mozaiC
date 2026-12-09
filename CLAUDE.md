@@ -90,6 +90,11 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 - **Structuri: convenția de la laborator** — tipurile se definesc cu `typedef struct { ... } NUME;`, cu
   numele tipului **cu majuscule** (`TIMP`, `STUDENT`, `CARTE`), și se folosesc fără cuvântul `struct`
   (`TIMP t;`, `void f(STUDENT v[], int n)`).
+  Pentru structuri auto-referite (liste) se păstrează și numele etichetei, ca în curs:
+  `typedef struct element { int val; struct element *urm; } ELEM;`.
+- **Pași care se bazează unul pe altul:** dacă mai mulți pași ar include aceleași funcții ajutătoare, se
+  înlănțuie (`cod_initial` cu `{{cod:pasul_anterior}}`, iar soluția include tot lanțul), iar programul final
+  folosește doar ultimul pas (`foloseste: ['tN']`); altfel funcțiile ar fi definite de două ori.
 - **`antet`** (la nivel de problemă, ex. definițiile `struct`): copiat de `prob()` în pașii de tip
   funcție/fragment și pus automat în codul inițial al programului final; panoul îl arată la
   „Declarații care există deja”.
@@ -129,12 +134,14 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 7 capitole, în ordinea din
+2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 8 capitole, în ordinea din
    `content-src/index.mjs`:
    - S3 „Tablouri” (9 probleme), S4 „Căutare și ordonare” (11 + „Problema 1 – Timpi de alergare”),
      S5 „Funcții definite de utilizator” (6 + 7 din „Setul 5 suplimentar”), S6 „Tablouri și funcții”
      (18; nr. 19 trimite la manual), S7 „Șiruri de caractere” (17 + 34 propuse din 50),
-     S8 „Tipul structură” (8 + 9 propuse), capitolul 10 „Fișiere” (recapitularea din curs + cele 10
+     S8 „Tipul structură” (8 + 9 propuse), S9 „Pointeri și structuri. Liste înlănțuite” (6 probleme,
+     recapitularea din cursul 8.6; adresele nu se pot testa, deci la problema 3 legătura se afișează prin
+     cuvântul următor), capitolul 10 „Fișiere” (recapitularea din curs + cele 10
      probleme cu fișiere din lista propusă la șiruri: 6, 18, 23, 24, 25, 26, 27, 31, 33, 34; toate
      `propusa: true`, deci turcoaz).
    - **Listele de probleme propuse NU sunt capitole separate**: sunt scrise în `siruri-propuse.mjs` și

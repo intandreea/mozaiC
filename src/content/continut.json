@@ -15491,6 +15491,1404 @@
       ]
     },
     {
+      "id": "liste",
+      "titlu": "Pointeri și structuri. Liste înlănțuite",
+      "sursa": "Setul 9 de laborator",
+      "recapitulare": "\n### Structuri care conțin pointeri\n\nUn câmp al unei structuri poate fi un pointer, inclusiv un pointer către o structură de același tip:\n\n~~~c\ntypedef struct element {\n    int val;\n    struct element *urm;     // adresa elementului următor\n} ELEM;\n~~~\n\nÎn interiorul definiției tipul se numește încă `struct element` (numele `ELEM` apare abia la final), de aceea câmpul `urm` se declară cu `struct element *`.\n\nDacă `n1.urm = &n2;`, câmpul `val` al lui `n2` se poate accesa în trei moduri: `n2.val`, `n1.urm->val` sau `(*n1.urm).val`.\n\n### Lista simplu înlănțuită\n\n- o colecție de elemente de tip structură, **legate prin pointeri**: fiecare element ține adresa următorului;\n- memoria pentru fiecare element se **alocă dinamic** când e adăugat și se **eliberează** când e șters;\n- lista e accesată printr-un pointer la primul element (`cap`, „capul listei”);\n- ultimul element are `urm == NULL`; o listă goală are `cap == NULL`;\n- spre deosebire de un tablou, inserarea și ștergerea nu mută celelalte elemente: se schimbă doar câteva legături.\n\n### Crearea unui element\n\n~~~c\nELEM *p = malloc(sizeof(ELEM));\nif (p == NULL) {                  // alocarea poate eșua\n    printf(\"Alocare esuata!\\n\");\n    exit(1);\n}\np->val = 5;\np->urm = NULL;\n~~~\n\n### Parcurgerea\n\n~~~c\nfor (ELEM *p = cap; p != NULL; p = p->urm)\n    printf(\"%d \", p->val);\n~~~\n\n### Adăugarea la sfârșit\n\n~~~c\nif (cap == NULL)\n    cap = nou;                        // lista era goală\nelse {\n    ELEM *p = cap;\n    while (p->urm != NULL)            // caut ultimul element\n        p = p->urm;\n    p->urm = nou;\n}\n~~~\n\nLa construirea unei liste e mai rapid să ții minte și ultimul element (`ult`), ca să nu parcurgi lista la fiecare adăugare.\n\n### Inserarea după elementul `n`\n\n~~~c\nnou->urm = n->urm;        // 1: noul element arată spre succesorul lui n\nn->urm = nou;             // 2: n arată spre noul element (ordinea contează!)\n~~~\n\n- **Inserarea înaintea lui `n`:** într-o listă simplu înlănțuită nu se poate ajunge înapoi, la elementul anterior. Fie parcurgi lista ținând minte elementul anterior, fie inserezi după `n` și interschimbi valorile.\n- **Inserarea la început** schimbă capul listei: `nou->urm = cap; cap = nou;`.\n\n### Ștergerea\n\n~~~c\n// ștergerea succesorului lui n\nELEM *t = n->urm;\nn->urm = t->urm;\nfree(t);\n\n// ștergerea primului element: se schimbă capul listei\nELEM *t = cap;\ncap = cap->urm;\nfree(t);\n~~~\n\nO funcție care poate schimba primul element **returnează noul cap**, iar apelul este `cap = functie(cap, ...);`.\n\n### Căutarea\n\nParcurgere secvențială, până găsești elementul sau ajungi la `NULL`:\n\n~~~c\nfor (ELEM *p = cap; p != NULL; p = p->urm)\n    if (p->val == x)\n        return p;\nreturn NULL;\n~~~\n\n### Eliberarea întregii liste\n\n~~~c\nwhile (cap != NULL) {\n    ELEM *t = cap->urm;       // salvez adresa următorului ÎNAINTE de free\n    free(cap);\n    cap = t;\n}\n~~~\n\n### Atenție la cazurile speciale\n\nLista goală, lista cu un singur element, elementul căutat e primul sau ultimul, elementul nu există.\n",
+      "probleme": [
+        {
+          "id": "eliminarea-valorilor-pare",
+          "titlu": "Eliminarea valorilor pare dintr-o listă",
+          "sursa": "Setul 9, problema 1",
+          "recomandat": false,
+          "enunt": "Să se construiască o listă simplu înlănțuită care să conțină numere întregi. Să se elimine apoi din listă toate elementele cu valori pare.",
+          "cerinte": [
+            "construirea listei, cu valori citite de la tastatură;",
+            "afișarea listei;",
+            "eliminarea elementelor cu valori pare;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Construirea listei",
+              "enunt": "Scrie funcția `creeaza_lista`, care citește de la tastatură `n` numere întregi și construiește cu ele o listă simplu înlănțuită, **în ordinea citirii**. Funcția returnează adresa primului element (sau `NULL` pentru `n = 0`).",
+              "semnatura": "ELEM *creeaza_lista(int n)",
+              "parametri": [
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "câte numere citești, `n ≥ 0`"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "capul listei construite"
+              },
+              "indiciu": "Pentru fiecare număr: `malloc(sizeof(ELEM))`, citești `p->val`, pui `p->urm = NULL`. Ții minte și ultimul element (`ult`): primul element devine capul, iar următoarele se leagă cu `ult->urm = p`.",
+              "solutie": "ELEM *creeaza_lista(int n)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        if (p == NULL)\n            exit(1);\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "5\n5 8 -3 2 7\n",
+                  "output": "lista: 5 8 -3 2 7\n"
+                },
+                {
+                  "input": "0\n\n",
+                  "output": "lista:\n"
+                },
+                {
+                  "input": "1\n42\n",
+                  "ascuns": true,
+                  "output": "lista: 42\n"
+                }
+              ],
+              "cod_initial": "ELEM *creeaza_lista(int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    ELEM *cap = creeaza_lista(n);\n    printf(\"lista:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n5\n5 8 -3 2 7\n```\n`main`-ul ascuns afișează:\n```\nlista: 5 8 -3 2 7\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Afișarea listei",
+              "enunt": "Scrie funcția `afiseaza_lista`, care afișează valorile din listă, în ordine, fiecare precedată de un spațiu, apoi `\\n`. O listă goală produce doar `\\n`.",
+              "semnatura": "void afiseaza_lista(ELEM *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția afișează lista."
+              },
+              "indiciu": "Parcurgerea: `for (ELEM *p = cap; p != NULL; p = p->urm)`.",
+              "solutie": "void afiseaza_lista(ELEM *cap)\n{\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n}\n",
+              "teste": [
+                {
+                  "input": "5\n3 1 4 1 5\n",
+                  "output": "lista: 3 1 4 1 5\n"
+                },
+                {
+                  "input": "0\n\n",
+                  "output": "lista:\n"
+                }
+              ],
+              "cod_initial": "void afiseaza_lista(ELEM *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    printf(\"lista:\");\n    afiseaza_lista(cap);\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n5\n3 1 4 1 5\n```\n`main`-ul ascuns afișează:\n```\nlista: 3 1 4 1 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t3",
+              "titlu": "Eliminarea valorilor pare",
+              "enunt": "Scrie funcția `elimina_pare`, care elimină din listă toate elementele cu valori pare (eliberând memoria lor) și returnează capul listei rămase. Capul se poate schimba: primul element poate fi par, iar lista poate rămâne goală.",
+              "semnatura": "ELEM *elimina_pare(ELEM *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "capul listei după eliminare (`NULL` dacă nu rămâne nimic)"
+              },
+              "indiciu": "Două etape: (1) cât timp **primul** element e par, îl ștergi și muți capul; (2) apoi parcurgi lista cu `p` și verifici **succesorul** lui `p`: dacă e par, îl scoți din listă (`p->urm = t->urm; free(t);`) fără să avansezi `p`; altfel avansezi.",
+              "solutie": "ELEM *elimina_pare(ELEM *cap)\n{\n    while (cap != NULL && cap->val % 2 == 0) {\n        ELEM *t = cap;\n        cap = cap->urm;\n        free(t);\n    }\n    if (cap == NULL)\n        return NULL;\n    ELEM *p = cap;\n    while (p->urm != NULL) {\n        if (p->urm->val % 2 == 0) {\n            ELEM *t = p->urm;\n            p->urm = t->urm;\n            free(t);\n        } else {\n            p = p->urm;\n        }\n    }\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "6\n4 7 2 8 3 6\n",
+                  "output": "rezultat: 7 3\n"
+                },
+                {
+                  "input": "3\n2 4 6\n",
+                  "output": "rezultat:\n"
+                },
+                {
+                  "input": "3\n1 3 5\n",
+                  "ascuns": true,
+                  "output": "rezultat: 1 3 5\n"
+                },
+                {
+                  "input": "0\n\n",
+                  "ascuns": true,
+                  "output": "rezultat:\n"
+                },
+                {
+                  "input": "5\n9 0 -2 11 12\n",
+                  "ascuns": true,
+                  "output": "rezultat: 9 11\n"
+                }
+              ],
+              "cod_initial": "ELEM *elimina_pare(ELEM *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    cap = elimina_pare(cap);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n6\n4 7 2 8 3 6\n```\n`main`-ul ascuns afișează:\n```\nrezultat: 7 3\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și cele `n` numere, construiește lista, afișează `inainte:` urmat de listă, elimină valorile pare și afișează `dupa:` urmat de lista rămasă. La final eliberează memoria listei.",
+              "intrare": "Pe prima linie `n` (`n ≥ 0`), pe a doua cele `n` numere întregi.",
+              "iesire": "Liniile `inainte: …` și `dupa: …`.",
+              "indiciu": "`cap = elimina_pare(cap);`: funcția poate schimba capul listei, deci păstrezi valoarea returnată.",
+              "teste": [
+                {
+                  "input": "6\n4 7 2 8 3 6\n",
+                  "output": "inainte: 4 7 2 8 3 6\ndupa: 7 3\n"
+                },
+                {
+                  "input": "2\n10 20\n",
+                  "output": "inainte: 10 20\ndupa:\n"
+                },
+                {
+                  "input": "4\n-1 -2 -3 -4\n",
+                  "ascuns": true,
+                  "output": "inainte: -1 -2 -3 -4\ndupa: -1 -3\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n\nELEM *creeaza_lista(int n)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        if (p == NULL)\n            exit(1);\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    return cap;\n}\n\nvoid afiseaza_lista(ELEM *cap)\n{\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n}\n\nELEM *elimina_pare(ELEM *cap)\n{\n    while (cap != NULL && cap->val % 2 == 0) {\n        ELEM *t = cap;\n        cap = cap->urm;\n        free(t);\n    }\n    if (cap == NULL)\n        return NULL;\n    ELEM *p = cap;\n    while (p->urm != NULL) {\n        if (p->urm->val % 2 == 0) {\n            ELEM *t = p->urm;\n            p->urm = t->urm;\n            free(t);\n        } else {\n            p = p->urm;\n        }\n    }\n    return cap;\n}\n\nint main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    ELEM *cap = creeaza_lista(n);\n    printf(\"inainte:\");\n    afiseaza_lista(cap);\n    cap = elimina_pare(cap);\n    printf(\"dupa:\");\n    afiseaza_lista(cap);\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "lista-de-persoane",
+          "titlu": "Persoana următoare e mai tânără?",
+          "sursa": "Setul 9, problema 2",
+          "recomandat": true,
+          "enunt": "Să se creeze o listă simplu înlănțuită care să conțină elemente ce descriu persoane prin nume și vârstă. Să se caute în listă persoana numită George, cu vârsta de 19 ani, și, dacă este găsită, să se verifice dacă următoarea persoană din listă este mai tânără. Atenție la situația în care persoana căutată este chiar ultimul element din listă!",
+          "cerinte": [
+            "adăugarea unei persoane la sfârșitul listei;",
+            "căutarea unei persoane după nume și vârstă;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Adăugarea la sfârșit",
+              "enunt": "Scrie funcția `adauga_persoana`, care alocă un element nou cu numele și vârsta date, îl adaugă **la sfârșitul** listei și returnează capul listei (care se schimbă doar dacă lista era goală).",
+              "semnatura": "PERSOANA *adauga_persoana(PERSOANA *cap, char *nume, int varsta)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "PERSOANA *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "nume",
+                  "tip": "char *nume",
+                  "rol": "numele (cel mult 20 de caractere)"
+                },
+                {
+                  "nume": "varsta",
+                  "tip": "int",
+                  "rol": "vârsta"
+                }
+              ],
+              "returneaza": {
+                "tip": "PERSOANA *",
+                "rol": "capul listei"
+              },
+              "indiciu": "Numele se copiază cu `strcpy(nou->nume, nume)`. Dacă `cap == NULL`, noul element devine capul; altfel cauți ultimul element (cel cu `urm == NULL`) și legi noul element după el.",
+              "solutie": "PERSOANA *adauga_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    PERSOANA *nou = malloc(sizeof(PERSOANA));\n    if (nou == NULL)\n        exit(1);\n    strcpy(nou->nume, nume);\n    nou->varsta = varsta;\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    PERSOANA *p = cap;\n    while (p->urm != NULL)\n        p = p->urm;\n    p->urm = nou;\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\n",
+                  "output": "Ana 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\n"
+                },
+                {
+                  "input": "1\nUnic 30\n",
+                  "output": "Unic 30\n"
+                }
+              ],
+              "cod_initial": "PERSOANA *adauga_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PERSOANA *cap = NULL;\n    int n, v;\n    char nume[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%s%d\", nume, &v);\n        cap = adauga_persoana(cap, nume, v);\n    }\n    for (PERSOANA *p = cap; p != NULL; p = p->urm)\n        printf(\"%s %d\\n\", p->nume, p->varsta);\n    while (cap != NULL) {\n        PERSOANA *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct persoana {\n    char nume[21];\n    int varsta;\n    struct persoana *urm;\n} PERSOANA;\n",
+              "exemplu": "Pentru inputul\n```\n5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\n```\n`main`-ul ascuns afișează:\n```\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Căutarea unei persoane",
+              "enunt": "Scrie funcția `cauta_persoana`, care returnează adresa primului element cu numele și vârsta date, sau `NULL` dacă nu există.",
+              "semnatura": "PERSOANA *cauta_persoana(PERSOANA *cap, char *nume, int varsta)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "PERSOANA *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "nume",
+                  "tip": "char *nume",
+                  "rol": "numele căutat"
+                },
+                {
+                  "nume": "varsta",
+                  "tip": "int",
+                  "rol": "vârsta căutată"
+                }
+              ],
+              "returneaza": {
+                "tip": "PERSOANA *",
+                "rol": "adresa elementului găsit, sau `NULL`"
+              },
+              "indiciu": "Trebuie să coincidă și numele (`strcmp(...) == 0`), și vârsta.",
+              "solutie": "PERSOANA *adauga_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    PERSOANA *nou = malloc(sizeof(PERSOANA));\n    if (nou == NULL)\n        exit(1);\n    strcpy(nou->nume, nume);\n    nou->varsta = varsta;\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    PERSOANA *p = cap;\n    while (p->urm != NULL)\n        p = p->urm;\n    p->urm = nou;\n    return cap;\n}\n\nPERSOANA *cauta_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    for (PERSOANA *p = cap; p != NULL; p = p->urm)\n        if (strcmp(p->nume, nume) == 0 && p->varsta == varsta)\n            return p;\n    return NULL;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\nGeorge 19\n",
+                  "output": "gasit: George 19, urmatorul: Ion\n"
+                },
+                {
+                  "input": "5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\nGeorge 25\n",
+                  "output": "NULL\n"
+                },
+                {
+                  "input": "5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\nMaria 21\n",
+                  "ascuns": true,
+                  "output": "gasit: Maria 21, urmatorul: NULL\n"
+                }
+              ],
+              "cod_initial": "{{cod:t1}}\n\nPERSOANA *cauta_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PERSOANA *cap = NULL;\n    int n, v;\n    char nume[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%s%d\", nume, &v);\n        cap = adauga_persoana(cap, nume, v);\n    }\n    scanf(\"%s%d\", nume, &v);\n    PERSOANA *g = cauta_persoana(cap, nume, v);\n    if (g == NULL)\n        printf(\"NULL\\n\");\n    else\n        printf(\"gasit: %s %d, urmatorul: %s\\n\", g->nume, g->varsta, g->urm != NULL ? g->urm->nume : \"NULL\");\n    while (cap != NULL) {\n        PERSOANA *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct persoana {\n    char nume[21];\n    int varsta;\n    struct persoana *urm;\n} PERSOANA;\n",
+              "exemplu": "Pentru inputul\n```\n5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\nGeorge 19\n```\n`main`-ul ascuns afișează:\n```\ngasit: George 19, urmatorul: Ion\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește persoanele și construiește lista, apoi citește numele și vârsta persoanei căutate (în fișă: George, 19 ani). Afișează:\n\n- `X (V ani) nu exista in lista`, dacă persoana nu e găsită;\n- `X (V ani) este ultima persoana din lista`, dacă e găsită, dar e ultimul element;\n- `urmatoarea persoana, Y (W ani), este mai tanara` sau `urmatoarea persoana, Y (W ani), nu este mai tanara`, altfel.",
+              "intrare": "Pe prima linie `n`, apoi `n` linii `nume varsta`, apoi o linie cu numele și vârsta căutate.",
+              "iesire": "Unul dintre mesaje.",
+              "indiciu": "Codul de la b) conține și funcția de adăugare. După căutare verifici întâi dacă `g == NULL`, apoi dacă `g->urm == NULL`: abia apoi ai voie să folosești `g->urm->varsta`.",
+              "teste": [
+                {
+                  "input": "5\nAna 20\nGeorge 19\nIon 18\nGeorge 22\nMaria 21\nGeorge 19\n",
+                  "output": "urmatoarea persoana, Ion (18 ani), este mai tanara\n"
+                },
+                {
+                  "input": "3\nAna 20\nDan 22\nGeorge 19\nGeorge 19\n",
+                  "output": "George (19 ani) este ultima persoana din lista\n"
+                },
+                {
+                  "input": "2\nGeorge 19\nIon 25\nGeorge 19\n",
+                  "ascuns": true,
+                  "output": "urmatoarea persoana, Ion (25 ani), nu este mai tanara\n"
+                },
+                {
+                  "input": "2\nAna 19\nIon 25\nGeorge 19\n",
+                  "ascuns": true,
+                  "output": "George (19 ani) nu exista in lista\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct persoana {\n    char nume[21];\n    int varsta;\n    struct persoana *urm;\n} PERSOANA;\n\nPERSOANA *adauga_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    PERSOANA *nou = malloc(sizeof(PERSOANA));\n    if (nou == NULL)\n        exit(1);\n    strcpy(nou->nume, nume);\n    nou->varsta = varsta;\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    PERSOANA *p = cap;\n    while (p->urm != NULL)\n        p = p->urm;\n    p->urm = nou;\n    return cap;\n}\n\nPERSOANA *cauta_persoana(PERSOANA *cap, char *nume, int varsta)\n{\n    for (PERSOANA *p = cap; p != NULL; p = p->urm)\n        if (strcmp(p->nume, nume) == 0 && p->varsta == varsta)\n            return p;\n    return NULL;\n}\n\nint main(void)\n{\n    PERSOANA *cap = NULL;\n    int n, v;\n    char nume[21];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%s%d\", nume, &v);\n        cap = adauga_persoana(cap, nume, v);\n    }\n    scanf(\"%s%d\", nume, &v);\n    PERSOANA *g = cauta_persoana(cap, nume, v);\n    if (g == NULL)\n        printf(\"%s (%d ani) nu exista in lista\\n\", nume, v);\n    else if (g->urm == NULL)\n        printf(\"%s (%d ani) este ultima persoana din lista\\n\", nume, v);\n    else\n        printf(\"urmatoarea persoana, %s (%d ani), %s\\n\", g->urm->nume, g->urm->varsta,\n               g->urm->varsta < g->varsta ? \"este mai tanara\" : \"nu este mai tanara\");\n    while (cap != NULL) {\n        PERSOANA *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct persoana {\n    char nume[21];\n    int varsta;\n    struct persoana *urm;\n} PERSOANA;\n\n{{cod:t2}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "lista-de-cuvinte",
+          "titlu": "Lista de cuvinte și fraza",
+          "sursa": "Setul 9, problema 3",
+          "recomandat": true,
+          "enunt": "Să se construiască o listă simplu înlănțuită de cuvinte, cu câmpul `char cuv[15]` pentru cuvântul fiecărui element; cuvintele se citesc de la tastatură. Se afișează conținutul listei: cuvântul și legătura spre elementul următor. (În fișă se cere adresa elementului următor; adresele diferă de la o rulare la alta, așa că aici se afișează cuvântul următor.) Apoi se parcurge din nou lista și se generează o frază prin concatenarea cuvintelor, cu câte un spațiu între ele.",
+          "cerinte": [
+            "construirea listei de cuvinte;",
+            "afișarea fiecărui cuvânt împreună cu legătura spre următorul;",
+            "construirea frazei;",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Construirea listei de cuvinte",
+              "enunt": "Scrie funcția `citeste_cuvinte`, care citește `n` cuvinte (fiecare de cel mult 14 caractere) și construiește lista în ordinea citirii, returnând capul ei.",
+              "semnatura": "NOD *citeste_cuvinte(int n)",
+              "parametri": [
+                {
+                  "nume": "n",
+                  "tip": "int",
+                  "rol": "numărul de cuvinte, `n ≥ 1`"
+                }
+              ],
+              "returneaza": {
+                "tip": "NOD *",
+                "rol": "capul listei"
+              },
+              "indiciu": "Ca la problema 1, dar câmpul de informație e un șir: `scanf(\"%14s\", p->cuv);` (limita 14 lasă loc pentru `'\\0'`).",
+              "solutie": "NOD *citeste_cuvinte(int n)\n{\n    NOD *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        NOD *p = malloc(sizeof(NOD));\n        if (p == NULL)\n            exit(1);\n        scanf(\"%14s\", p->cuv);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nAna are mere si pere\n",
+                  "output": "[Ana]\n[are]\n[mere]\n[si]\n[pere]\n"
+                },
+                {
+                  "input": "1\nunu\n",
+                  "output": "[unu]\n"
+                }
+              ],
+              "cod_initial": "NOD *citeste_cuvinte(int n)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    NOD *cap = citeste_cuvinte(n);\n    for (NOD *p = cap; p != NULL; p = p->urm)\n        printf(\"[%s]\\n\", p->cuv);\n    while (cap != NULL) {\n        NOD *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct nod {\n    char cuv[15];\n    struct nod *urm;\n} NOD;\n",
+              "exemplu": "Pentru inputul\n```\n5\nAna are mere si pere\n```\n`main`-ul ascuns afișează:\n```\n[Ana]\n[are]\n[mere]\n[si]\n[pere]\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Cuvintele și legăturile lor",
+              "enunt": "Scrie funcția `afiseaza_legaturi`, care afișează, pentru fiecare element, o linie `cuvant -> urmator`, unde `urmator` este cuvântul din elementul următor sau `NULL` pentru ultimul element.",
+              "semnatura": "void afiseaza_legaturi(NOD *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "NOD *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția afișează lista."
+              },
+              "indiciu": "Elementul următor e `p->urm`; dacă nu e `NULL`, cuvântul lui e `p->urm->cuv`.",
+              "solutie": "void afiseaza_legaturi(NOD *cap)\n{\n    for (NOD *p = cap; p != NULL; p = p->urm)\n        printf(\"%s -> %s\\n\", p->cuv, p->urm != NULL ? p->urm->cuv : \"NULL\");\n}\n",
+              "teste": [
+                {
+                  "input": "5\nAna are mere si pere\n",
+                  "output": "Ana -> are\nare -> mere\nmere -> si\nsi -> pere\npere -> NULL\n"
+                },
+                {
+                  "input": "1\nsingur\n",
+                  "output": "singur -> NULL\n"
+                }
+              ],
+              "cod_initial": "void afiseaza_legaturi(NOD *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    NOD *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        NOD *p = malloc(sizeof(NOD));\n        scanf(\"%14s\", p->cuv);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    afiseaza_legaturi(cap);\n    while (cap != NULL) {\n        NOD *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct nod {\n    char cuv[15];\n    struct nod *urm;\n} NOD;\n",
+              "exemplu": "Pentru inputul\n```\n5\nAna are mere si pere\n```\n`main`-ul ascuns afișează:\n```\nAna -> are\nare -> mere\nmere -> si\nsi -> pere\npere -> NULL\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t3",
+              "titlu": "Fraza",
+              "enunt": "Scrie funcția `fraza`, care construiește în `rez` fraza formată din toate cuvintele listei, în ordine, separate prin câte un spațiu (fără spațiu la final).",
+              "semnatura": "void fraza(NOD *cap, char *rez)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "NOD *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "rez",
+                  "tip": "char *rez",
+                  "rol": "șirul în care construiești fraza (are loc suficient)"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Rezultatul e în `rez`."
+              },
+              "indiciu": "Pornești de la un șir gol (`rez[0] = '\\0'`) și adaugi cu `strcat` fiecare cuvânt și, dacă mai urmează un element, un spațiu.",
+              "solutie": "void fraza(NOD *cap, char *rez)\n{\n    rez[0] = '\\0';\n    for (NOD *p = cap; p != NULL; p = p->urm) {\n        strcat(rez, p->cuv);\n        if (p->urm != NULL)\n            strcat(rez, \" \");\n    }\n}\n",
+              "teste": [
+                {
+                  "input": "5\nAna are mere si pere\n",
+                  "output": "[Ana are mere si pere]\n"
+                },
+                {
+                  "input": "1\nunu\n",
+                  "output": "[unu]\n"
+                },
+                {
+                  "input": "3\na\nb\nc\n",
+                  "ascuns": true,
+                  "output": "[a b c]\n"
+                }
+              ],
+              "cod_initial": "void fraza(NOD *cap, char *rez)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    NOD *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        NOD *p = malloc(sizeof(NOD));\n        scanf(\"%14s\", p->cuv);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    char rez[1000];\n    fraza(cap, rez);\n    printf(\"[%s]\\n\", rez);\n    while (cap != NULL) {\n        NOD *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct nod {\n    char cuv[15];\n    struct nod *urm;\n} NOD;\n",
+              "exemplu": "Pentru inputul\n```\n5\nAna are mere si pere\n```\n`main`-ul ascuns afișează:\n```\n[Ana are mere si pere]\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și cele `n` cuvinte. Afișează legăturile (punctul b), apoi `fraza:` urmat de un spațiu și de fraza construită. La final eliberează memoria listei.",
+              "intrare": "Pe prima linie `n` (`1 ≤ n ≤ 50`), apoi `n` cuvinte (cel mult 14 caractere fiecare).",
+              "iesire": "`n` linii cu legăturile, apoi linia `fraza: …`.",
+              "indiciu": "Fraza poate avea până la `50 · 15` caractere: `char rez[1000];`.",
+              "teste": [
+                {
+                  "input": "5\nAna are mere si pere\n",
+                  "output": "Ana -> are\nare -> mere\nmere -> si\nsi -> pere\npere -> NULL\nfraza: Ana are mere si pere\n"
+                },
+                {
+                  "input": "2\nBuna\nziua\n",
+                  "output": "Buna -> ziua\nziua -> NULL\nfraza: Buna ziua\n"
+                },
+                {
+                  "input": "1\nGata\n",
+                  "ascuns": true,
+                  "output": "Gata -> NULL\nfraza: Gata\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct nod {\n    char cuv[15];\n    struct nod *urm;\n} NOD;\n\nNOD *citeste_cuvinte(int n)\n{\n    NOD *cap = NULL, *ult = NULL;\n    for (int i = 0; i < n; i++) {\n        NOD *p = malloc(sizeof(NOD));\n        if (p == NULL)\n            exit(1);\n        scanf(\"%14s\", p->cuv);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    return cap;\n}\n\nvoid afiseaza_legaturi(NOD *cap)\n{\n    for (NOD *p = cap; p != NULL; p = p->urm)\n        printf(\"%s -> %s\\n\", p->cuv, p->urm != NULL ? p->urm->cuv : \"NULL\");\n}\n\nvoid fraza(NOD *cap, char *rez)\n{\n    rez[0] = '\\0';\n    for (NOD *p = cap; p != NULL; p = p->urm) {\n        strcat(rez, p->cuv);\n        if (p->urm != NULL)\n            strcat(rez, \" \");\n    }\n}\n\nint main(void)\n{\n    int n;\n    char rez[1000];\n    scanf(\"%d\", &n);\n    NOD *cap = citeste_cuvinte(n);\n    afiseaza_legaturi(cap);\n    fraza(cap, rez);\n    printf(\"fraza: %s\\n\", rez);\n    while (cap != NULL) {\n        NOD *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct nod {\n    char cuv[15];\n    struct nod *urm;\n} NOD;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "cautare-stergere-inserare",
+          "titlu": "Căutare, ștergere și inserare",
+          "sursa": "Setul 9, problema 4",
+          "recomandat": true,
+          "enunt": "Se construiește o listă simplu înlănțuită cu numere întregi. Se caută elementul cu valoarea 6; dacă e găsit și **nu** este chiar primul element al listei, este eliminat. Apoi se inserează un element nou pe poziția a treia (după al doilea element existent). Fișa cere și variante de inserare, toate rezolvate cu funcții (varianta e):",
+          "cerinte": [
+            "căutarea unei valori în listă;",
+            "eliminarea unui element dat prin adresă;",
+            "inserarea unui element nou pe poziția a treia;",
+            "variantă a): inserarea înaintea primului element;",
+            "variantă b): inserarea după al patrulea element, dacă acesta nu e ultimul;",
+            "variantă c): inserarea după elementul cu o valoare dată (14);",
+            "variantă d): inserarea înaintea elementului cu o valoare dată (14);",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Căutarea",
+              "enunt": "Scrie funcția `cauta`, care returnează adresa primului element cu valoarea `x`, sau `NULL`.",
+              "semnatura": "ELEM *cauta(ELEM *cap, int x)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea căutată"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "adresa elementului găsit sau `NULL`"
+              },
+              "indiciu": "Parcurgere secvențială; returnezi imediat ce găsești valoarea.",
+              "solutie": "ELEM *cauta(ELEM *cap, int x)\n{\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        if (p->val == x)\n            return p;\n    return NULL;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n6\n",
+                  "output": "gasit 6, urmatorul: exista\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n100\n",
+                  "output": "NULL\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n5\n",
+                  "ascuns": true,
+                  "output": "gasit 5, urmatorul: NULL\n"
+                }
+              ],
+              "cod_initial": "ELEM *cauta(ELEM *cap, int x)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int x;\n    scanf(\"%d\", &x);\n    ELEM *g = cauta(cap, x);\n    if (g == NULL)\n        printf(\"NULL\\n\");\n    else\n        printf(\"gasit %d, urmatorul: %s\\n\", g->val, g->urm != NULL ? \"exista\" : \"NULL\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n6\n```\n`main`-ul ascuns afișează:\n```\ngasit 6, urmatorul: exista\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Ștergerea unui element dat",
+              "enunt": "Scrie funcția `sterge_elem`, care scoate din listă elementul de la adresa `acela`, îi eliberează memoria și returnează capul listei (care se schimbă dacă `acela` este primul element).",
+              "semnatura": "ELEM *sterge_elem(ELEM *cap, ELEM *acela)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "acela",
+                  "tip": "ELEM *",
+                  "rol": "adresa unui element din listă"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "capul listei după ștergere"
+              },
+              "indiciu": "Dacă `acela == cap`, noul cap e `cap->urm`. Altfel cauți elementul `p` cu `p->urm == acela` și faci `p->urm = acela->urm`. În ambele cazuri, la final `free(acela)`.",
+              "solutie": "ELEM *sterge_elem(ELEM *cap, ELEM *acela)\n{\n    if (acela == cap) {\n        cap = cap->urm;\n    } else {\n        ELEM *p = cap;\n        while (p != NULL && p->urm != acela)\n            p = p->urm;\n        if (p == NULL)\n            return cap;\n        p->urm = acela->urm;\n    }\n    free(acela);\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n2\n",
+                  "output": "rezultat: 3 9 14 2 8 5\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n0\n",
+                  "output": "rezultat: 9 6 14 2 8 5\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n6\n",
+                  "ascuns": true,
+                  "output": "rezultat: 3 9 6 14 2 8\n"
+                },
+                {
+                  "input": "1\n5\n0\n",
+                  "ascuns": true,
+                  "output": "rezultat:\n"
+                }
+              ],
+              "cod_initial": "ELEM *sterge_elem(ELEM *cap, ELEM *acela)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int k;\n    scanf(\"%d\", &k);\n    ELEM *acela = cap;\n    for (int i = 0; i < k; i++)\n        acela = acela->urm;\n    cap = sterge_elem(cap, acela);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n2\n```\n`main`-ul ascuns afișează:\n```\nrezultat: 3 9 14 2 8 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t3",
+              "titlu": "Inserarea pe poziția a treia",
+              "enunt": "Scrie funcția `insereaza_pozitia3`, care inserează un element nou, cu valoarea `x`, după al doilea element al listei (devine al treilea). Dacă lista are mai puțin de două elemente, noul element se adaugă la sfârșit. Funcția returnează capul listei.",
+              "semnatura": "ELEM *insereaza_pozitia3(ELEM *cap, int x)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea noului element"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "capul listei (se schimbă doar dacă lista era goală)"
+              },
+              "indiciu": "Avansezi cu cel mult un pas de la cap, ca să ajungi la al doilea element (sau rămâi pe primul, dacă lista are unul singur), apoi inserezi după el: `nou->urm = p->urm; p->urm = nou;`.",
+              "solutie": "ELEM *insereaza_pozitia3(ELEM *cap, int x)\n{\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    ELEM *p = cap;\n    if (p->urm != NULL)\n        p = p->urm;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n99\n",
+                  "output": "rezultat: 3 9 99 6 14 2 8 5\n"
+                },
+                {
+                  "input": "2\n1 2\n99\n",
+                  "output": "rezultat: 1 2 99\n"
+                },
+                {
+                  "input": "1\n1\n99\n",
+                  "ascuns": true,
+                  "output": "rezultat: 1 99\n"
+                },
+                {
+                  "input": "0\n\n99\n",
+                  "ascuns": true,
+                  "output": "rezultat: 99\n"
+                }
+              ],
+              "cod_initial": "ELEM *insereaza_pozitia3(ELEM *cap, int x)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int x;\n    scanf(\"%d\", &x);\n    cap = insereaza_pozitia3(cap, x);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n99\n```\n`main`-ul ascuns afișează:\n```\nrezultat: 3 9 99 6 14 2 8 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t4",
+              "titlu": "Variantă a): la început",
+              "enunt": "Scrie funcția `insereaza_inceput`, care inserează un element nou, cu valoarea `x`, înaintea primului element și returnează noul cap al listei.",
+              "semnatura": "ELEM *insereaza_inceput(ELEM *cap, int x)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea noului element"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "noul cap al listei (chiar elementul nou)"
+              },
+              "indiciu": "`nou->urm = cap;` și returnezi `nou`. Funcționează și pentru o listă goală.",
+              "solutie": "ELEM *insereaza_inceput(ELEM *cap, int x)\n{\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = cap;\n    return nou;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n99\n",
+                  "output": "rezultat: 99 3 9 6 14 2 8 5\n"
+                },
+                {
+                  "input": "0\n\n99\n",
+                  "output": "rezultat: 99\n"
+                }
+              ],
+              "cod_initial": "ELEM *insereaza_inceput(ELEM *cap, int x)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int x;\n    scanf(\"%d\", &x);\n    cap = insereaza_inceput(cap, x);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n99\n```\n`main`-ul ascuns afișează:\n```\nrezultat: 99 3 9 6 14 2 8 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t5",
+              "titlu": "Variantă b): după al patrulea",
+              "enunt": "Scrie funcția `insereaza_dupa_al4lea`, care inserează un element nou după al patrulea element al listei, **doar dacă acesta există și nu este ultimul**. Verificarea se face parcurgând lista, fără a cunoaște dinainte numărul de elemente. Funcția returnează `1` dacă a inserat și `0` altfel.",
+              "semnatura": "int insereaza_dupa_al4lea(ELEM *cap, int x)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea noului element"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "`1` dacă inserarea s-a făcut, altfel `0`"
+              },
+              "indiciu": "Avansezi cel mult 3 pași de la cap, oprindu-te dacă dai de `NULL`. Inserezi doar dacă ai ajuns la al patrulea element și `p->urm != NULL`.",
+              "solutie": "int insereaza_dupa_al4lea(ELEM *cap, int x)\n{\n    ELEM *p = cap;\n    for (int i = 1; i < 4 && p != NULL; i++)\n        p = p->urm;\n    if (p == NULL || p->urm == NULL)\n        return 0;\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return 1;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n99\n",
+                  "output": "ok = 1\nrezultat: 3 9 6 14 99 2 8 5\n"
+                },
+                {
+                  "input": "4\n1 2 3 4\n99\n",
+                  "output": "ok = 0\nrezultat: 1 2 3 4\n"
+                },
+                {
+                  "input": "5\n1 2 3 4 5\n99\n",
+                  "ascuns": true,
+                  "output": "ok = 1\nrezultat: 1 2 3 4 99 5\n"
+                },
+                {
+                  "input": "2\n1 2\n99\n",
+                  "ascuns": true,
+                  "output": "ok = 0\nrezultat: 1 2\n"
+                }
+              ],
+              "cod_initial": "int insereaza_dupa_al4lea(ELEM *cap, int x)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int x;\n    scanf(\"%d\", &x);\n    int ok = insereaza_dupa_al4lea(cap, x);\n    printf(\"ok = %d\\n\", ok);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n99\n```\n`main`-ul ascuns afișează:\n```\nok = 1\nrezultat: 3 9 6 14 99 2 8 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t6",
+              "titlu": "Variantă c): după o valoare",
+              "enunt": "Scrie funcția `insereaza_dupa_valoare`, care inserează un element nou cu valoarea `x` după primul element cu valoarea `v`, dacă acesta există. Returnează `1` dacă a inserat și `0` altfel.",
+              "semnatura": "int insereaza_dupa_valoare(ELEM *cap, int v, int x)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "v",
+                  "tip": "int",
+                  "rol": "valoarea după care se inserează (în fișă, 14)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea noului element"
+                }
+              ],
+              "returneaza": {
+                "tip": "int",
+                "rol": "`1` dacă inserarea s-a făcut, altfel `0`"
+              },
+              "indiciu": "Cauți elementul cu valoarea `v`; dacă îl găsești, inserezi după el, ca la punctul c).",
+              "solutie": "int insereaza_dupa_valoare(ELEM *cap, int v, int x)\n{\n    ELEM *p = cap;\n    while (p != NULL && p->val != v)\n        p = p->urm;\n    if (p == NULL)\n        return 0;\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return 1;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n14 99\n",
+                  "output": "ok = 1\nrezultat: 3 9 6 14 99 2 8 5\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n15 99\n",
+                  "output": "ok = 0\nrezultat: 3 9 6 14 2 8 5\n"
+                },
+                {
+                  "input": "3\n1 2 14\n14 99\n",
+                  "ascuns": true,
+                  "output": "ok = 1\nrezultat: 1 2 14 99\n"
+                }
+              ],
+              "cod_initial": "int insereaza_dupa_valoare(ELEM *cap, int v, int x)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int v, x;\n    scanf(\"%d%d\", &v, &x);\n    int ok = insereaza_dupa_valoare(cap, v, x);\n    printf(\"ok = %d\\n\", ok);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n14 99\n```\n`main`-ul ascuns afișează:\n```\nok = 1\nrezultat: 3 9 6 14 99 2 8 5\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t7",
+              "titlu": "Variantă d): înaintea unei valori",
+              "greu": true,
+              "enunt": "Scrie funcția `insereaza_inainte_valoare`, care inserează un element nou cu valoarea `x` **înaintea** primului element cu valoarea `v`, dacă acesta există. Pune în `*ok` valoarea `1` dacă a inserat și `0` altfel, și returnează capul listei. Atenție la cazul în care elementul cu valoarea `v` este chiar primul: atunci se schimbă capul listei.",
+              "semnatura": "ELEM *insereaza_inainte_valoare(ELEM *cap, int v, int x, int *ok)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "ELEM *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "v",
+                  "tip": "int",
+                  "rol": "valoarea înaintea căreia se inserează (în fișă, 14)"
+                },
+                {
+                  "nume": "x",
+                  "tip": "int",
+                  "rol": "valoarea noului element"
+                },
+                {
+                  "nume": "ok",
+                  "tip": "int *",
+                  "rol": "adresa indicatorului de reușită"
+                }
+              ],
+              "returneaza": {
+                "tip": "ELEM *",
+                "rol": "capul listei (se schimbă dacă inserarea se face înaintea primului element)"
+              },
+              "indiciu": "Tratezi separat cazul în care primul element are valoarea `v` (ca la varianta a). Altfel cauți elementul `p` al cărui **succesor** are valoarea `v` și inserezi după `p`.",
+              "solutie": "ELEM *insereaza_inainte_valoare(ELEM *cap, int v, int x, int *ok)\n{\n    *ok = 0;\n    if (cap == NULL)\n        return cap;\n    if (cap->val == v) {\n        *ok = 1;\n        ELEM *nou = malloc(sizeof(ELEM));\n        if (nou == NULL)\n            exit(1);\n        nou->val = x;\n        nou->urm = cap;\n        return nou;\n    }\n    ELEM *p = cap;\n    while (p->urm != NULL && p->urm->val != v)\n        p = p->urm;\n    if (p->urm == NULL)\n        return cap;\n    *ok = 1;\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n14 99\n",
+                  "output": "ok = 1\nrezultat: 3 9 6 99 14 2 8 5\n"
+                },
+                {
+                  "input": "3\n14 1 2\n14 99\n",
+                  "output": "ok = 1\nrezultat: 99 14 1 2\n"
+                },
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n15 99\n",
+                  "ascuns": true,
+                  "output": "ok = 0\nrezultat: 3 9 6 14 2 8 5\n"
+                },
+                {
+                  "input": "0\n\n14 99\n",
+                  "ascuns": true,
+                  "output": "ok = 0\nrezultat:\n"
+                }
+              ],
+              "cod_initial": "ELEM *insereaza_inainte_valoare(ELEM *cap, int v, int x, int *ok)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int v, x, ok = -1;\n    scanf(\"%d%d\", &v, &x);\n    cap = insereaza_inainte_valoare(cap, v, x, &ok);\n    printf(\"ok = %d\\n\", ok);\n    printf(\"rezultat:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n",
+              "exemplu": "Pentru inputul\n```\n7\n3 9 6 14 2 8 5\n14 99\n```\n`main`-ul ascuns afișează:\n```\nok = 1\nrezultat: 3 9 6 99 14 2 8 5\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n`, cele `n` valori ale listei și valoarea `x` a elementului nou. Caută elementul cu valoarea 6; dacă există și nu e primul, elimină-l. Afișează `dupa stergere:` urmat de listă. Apoi inserează `x` pe poziția a treia și afișează `dupa inserare:` urmat de listă. La final eliberează memoria.",
+              "intrare": "Pe prima linie `n` (`n ≥ 1`), pe a doua cele `n` valori, pe a treia `x`.",
+              "iesire": "Liniile `dupa stergere: …` și `dupa inserare: …`.",
+              "indiciu": "Condiția de ștergere: `g != NULL && g != cap`. Ambele funcții care pot schimba capul se apelează cu `cap = …`.",
+              "teste": [
+                {
+                  "input": "7\n3 9 6 14 2 8 5\n99\n",
+                  "output": "dupa stergere: 3 9 14 2 8 5\ndupa inserare: 3 9 99 14 2 8 5\n"
+                },
+                {
+                  "input": "4\n6 1 6 2\n99\n",
+                  "output": "dupa stergere: 6 1 6 2\ndupa inserare: 6 1 99 6 2\n"
+                },
+                {
+                  "input": "2\n5 7\n99\n",
+                  "ascuns": true,
+                  "output": "dupa stergere: 5 7\ndupa inserare: 5 7 99\n"
+                },
+                {
+                  "input": "1\n6\n99\n",
+                  "ascuns": true,
+                  "output": "dupa stergere: 6\ndupa inserare: 6 99\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n\nELEM *cauta(ELEM *cap, int x)\n{\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        if (p->val == x)\n            return p;\n    return NULL;\n}\n\nELEM *sterge_elem(ELEM *cap, ELEM *acela)\n{\n    if (acela == cap) {\n        cap = cap->urm;\n    } else {\n        ELEM *p = cap;\n        while (p != NULL && p->urm != acela)\n            p = p->urm;\n        if (p == NULL)\n            return cap;\n        p->urm = acela->urm;\n    }\n    free(acela);\n    return cap;\n}\n\nELEM *insereaza_pozitia3(ELEM *cap, int x)\n{\n    ELEM *nou = malloc(sizeof(ELEM));\n    if (nou == NULL)\n        exit(1);\n    nou->val = x;\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    ELEM *p = cap;\n    if (p->urm != NULL)\n        p = p->urm;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return cap;\n}\n\nint main(void)\n{\n    ELEM *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        ELEM *p = malloc(sizeof(ELEM));\n        scanf(\"%d\", &p->val);\n        p->urm = NULL;\n        if (cap == NULL)\n            cap = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int x;\n    scanf(\"%d\", &x);\n    ELEM *g = cauta(cap, 6);\n    if (g != NULL && g != cap)\n        cap = sterge_elem(cap, g);\n    printf(\"dupa stergere:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    cap = insereaza_pozitia3(cap, x);\n    printf(\"dupa inserare:\");\n    for (ELEM *p = cap; p != NULL; p = p->urm)\n        printf(\" %d\", p->val);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        ELEM *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct element {\n    int val;\n    struct element *urm;\n} ELEM;\n\n{{cod:t1}}\n\n{{cod:t2}}\n\n{{cod:t3}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "catalog-lista",
+          "titlu": "Catalogul grupei, ca listă înlănțuită",
+          "sursa": "Setul 9, problema 5",
+          "recomandat": true,
+          "enunt": "Se creează o listă simplu înlănțuită cu informații despre studenți, ca într-un catalog: `char nume[21]`, `int nr_matricol`, `int cod_materie[3]`, `float medie_materie[3]`. Informațiile se introduc de la tastatură, în ordinea dată de numele studenților. Se cere:",
+          "cerinte": [
+            "citirea unui student într-un element alocat dinamic;",
+            "media generală a unui student (media celor 3 medii);",
+            "media generală a grupei (punctul a din fișă);",
+            "premiantul grupei (punctul b);",
+            "adăugarea unui student transferat la sfârșit și mutarea lui la locul potrivit după nume (punctul c);",
+            "eliminarea celui de-al treilea student (punctul d);",
+            "programul complet."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Citirea unui student",
+              "enunt": "Scrie funcția `citeste_student`, care alocă dinamic un element, citește în el `nume nr_matricol` și apoi cele 3 perechi `cod_materie medie_materie`, pune `urm = NULL` și returnează adresa elementului.",
+              "semnatura": "STUDENT *citeste_student(void)",
+              "parametri": [],
+              "returneaza": {
+                "tip": "STUDENT *",
+                "rol": "adresa studentului citit"
+              },
+              "indiciu": "Prin pointer câmpurile se accesează cu `->`: `scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);`.",
+              "solutie": "STUDENT *citeste_student(void)\n{\n    STUDENT *s = malloc(sizeof(STUDENT));\n    if (s == NULL)\n        exit(1);\n    scanf(\"%s%d\", s->nume, &s->nr_matricol);\n    for (int j = 0; j < 3; j++)\n        scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n    s->urm = NULL;\n    return s;\n}\n",
+              "teste": [
+                {
+                  "input": "Ionescu 201 1 9 2 8 3 10\n",
+                  "output": "Ionescu 201 [1: 9.00] [2: 8.00] [3: 10.00] NULL\n"
+                },
+                {
+                  "input": "Barbu 101 1 8.5 2 9 3 7.5\n",
+                  "output": "Barbu 101 [1: 8.50] [2: 9.00] [3: 7.50] NULL\n"
+                }
+              ],
+              "cod_initial": "STUDENT *citeste_student(void)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *s = citeste_student();\n    printf(\"%s %d\", s->nume, s->nr_matricol);\n    for (int j = 0; j < 3; j++)\n        printf(\" [%d: %.2f]\", s->cod_materie[j], s->medie_materie[j]);\n    printf(\" %s\\n\", s->urm == NULL ? \"NULL\" : \"?\");\n    free(s);\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\nIonescu 201 1 9 2 8 3 10\n```\n`main`-ul ascuns afișează:\n```\nIonescu 201 [1: 9.00] [2: 8.00] [3: 10.00] NULL\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Media unui student",
+              "enunt": "Scrie funcția `media_student`, care returnează media celor trei medii ale studentului de la adresa `s`.",
+              "semnatura": "double media_student(STUDENT *s)",
+              "parametri": [
+                {
+                  "nume": "s",
+                  "tip": "STUDENT *",
+                  "rol": "adresa studentului"
+                }
+              ],
+              "returneaza": {
+                "tip": "double",
+                "rol": "media generală a studentului"
+              },
+              "indiciu": "`(s->medie_materie[0] + s->medie_materie[1] + s->medie_materie[2]) / 3.0`.",
+              "solutie": "double media_student(STUDENT *s)\n{\n    return (s->medie_materie[0] + s->medie_materie[1] + s->medie_materie[2]) / 3.0;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n",
+                  "output": "Barbu 8.33\nGheorghe 9.50\nLeonte 7.17\nPopa 9.67\nStan 6.00\n"
+                },
+                {
+                  "input": "1\nIonescu 201 1 9 2 8 3 10\n",
+                  "output": "Ionescu 9.00\n"
+                }
+              ],
+              "cod_initial": "double media_student(STUDENT *s)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = malloc(sizeof(STUDENT));\n        scanf(\"%s%d\", s->nume, &s->nr_matricol);\n        for (int j = 0; j < 3; j++)\n            scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n        s->urm = NULL;\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        printf(\"%s %.2f\\n\", p->nume, media_student(p));\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\n5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n```\n`main`-ul ascuns afișează:\n```\nBarbu 8.33\nGheorghe 9.50\nLeonte 7.17\nPopa 9.67\nStan 6.00\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t3",
+              "titlu": "Media grupei",
+              "enunt": "Scrie funcția `media_grupei`, care parcurge lista și returnează media mediilor generale ale tuturor studenților (0 pentru o listă goală).\n\nFuncția `media_student` de la punctul b) e deja în editor.",
+              "semnatura": "double media_grupei(STUDENT *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "STUDENT *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                }
+              ],
+              "returneaza": {
+                "tip": "double",
+                "rol": "media generală a grupei"
+              },
+              "indiciu": "O parcurgere în care aduni `media_student(p)` și numeri studenții.",
+              "solutie": "double media_student(STUDENT *s)\n{\n    return (s->medie_materie[0] + s->medie_materie[1] + s->medie_materie[2]) / 3.0;\n}\n\ndouble media_grupei(STUDENT *cap)\n{\n    double suma = 0;\n    int n = 0;\n    for (STUDENT *p = cap; p != NULL; p = p->urm) {\n        suma += media_student(p);\n        n++;\n    }\n    return n > 0 ? suma / n : 0;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n",
+                  "output": "8.13\n"
+                },
+                {
+                  "input": "1\nIonescu 201 1 9 2 8 3 10\n",
+                  "output": "9.00\n"
+                },
+                {
+                  "input": "0\n",
+                  "ascuns": true,
+                  "output": "0.00\n"
+                }
+              ],
+              "cod_initial": "{{cod:t2}}\n\ndouble media_grupei(STUDENT *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = malloc(sizeof(STUDENT));\n        scanf(\"%s%d\", s->nume, &s->nr_matricol);\n        for (int j = 0; j < 3; j++)\n            scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n        s->urm = NULL;\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    printf(\"%.2f\\n\", media_grupei(cap));\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\n5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n```\n`main`-ul ascuns afișează:\n```\n8.13\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t4",
+              "titlu": "Premiantul",
+              "enunt": "Scrie funcția `premiant`, care returnează adresa studentului cu cea mai mare medie generală (primul, la egalitate).\n\nCodul de la punctele b) și c) e deja în editor.",
+              "semnatura": "STUDENT *premiant(STUDENT *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "STUDENT *",
+                  "rol": "capul listei (nevidă)"
+                }
+              ],
+              "returneaza": {
+                "tip": "STUDENT *",
+                "rol": "adresa premiantului"
+              },
+              "indiciu": "Ții minte adresa celui mai bun student găsit până acum și o schimbi doar la o medie strict mai mare.",
+              "solutie": "double media_student(STUDENT *s)\n{\n    return (s->medie_materie[0] + s->medie_materie[1] + s->medie_materie[2]) / 3.0;\n}\n\ndouble media_grupei(STUDENT *cap)\n{\n    double suma = 0;\n    int n = 0;\n    for (STUDENT *p = cap; p != NULL; p = p->urm) {\n        suma += media_student(p);\n        n++;\n    }\n    return n > 0 ? suma / n : 0;\n}\n\nSTUDENT *premiant(STUDENT *cap)\n{\n    STUDENT *best = cap;\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        if (media_student(p) > media_student(best))\n            best = p;\n    return best;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n",
+                  "output": "Popa 104\n"
+                },
+                {
+                  "input": "1\nIonescu 201 1 9 2 8 3 10\n",
+                  "output": "Ionescu 201\n"
+                }
+              ],
+              "cod_initial": "{{cod:t3}}\n\nSTUDENT *premiant(STUDENT *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = malloc(sizeof(STUDENT));\n        scanf(\"%s%d\", s->nume, &s->nr_matricol);\n        for (int j = 0; j < 3; j++)\n            scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n        s->urm = NULL;\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    STUDENT *p = premiant(cap);\n    printf(\"%s %d\\n\", p->nume, p->nr_matricol);\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\n5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n```\n`main`-ul ascuns afișează:\n```\nPopa 104\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t5",
+              "titlu": "Studentul transferat",
+              "greu": true,
+              "enunt": "Lista e ordonată alfabetic după nume. Scrie funcția `adauga_ordonat`, care adaugă studentul `nou` **la sfârșitul** listei (catalogul provizoriu), apoi îl **mută** pe poziția potrivită în raport cu numele (catalogul final; de exemplu, Ionescu ajunge între Gheorghe și Leonte). Funcția returnează capul listei.",
+              "semnatura": "STUDENT *adauga_ordonat(STUDENT *cap, STUDENT *nou)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "STUDENT *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                },
+                {
+                  "nume": "nou",
+                  "tip": "STUDENT *",
+                  "rol": "adresa studentului transferat (alocat dinamic)"
+                }
+              ],
+              "returneaza": {
+                "tip": "STUDENT *",
+                "rol": "capul listei (se schimbă dacă noul student ajunge primul)"
+              },
+              "indiciu": "După adăugarea la sfârșit, îl scoți de acolo (elementul dinaintea lui primește `urm = NULL`) și îl reinserezi: înaintea capului, dacă numele lui e mai mic decât al primului; altfel după ultimul element `p` cu `strcmp(p->urm->nume, nou->nume) < 0`.",
+              "solutie": "STUDENT *adauga_ordonat(STUDENT *cap, STUDENT *nou)\n{\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    STUDENT *p = cap;\n    while (p->urm != NULL)\n        p = p->urm;\n    p->urm = nou;\n    if (cap == nou)\n        return cap;\n    STUDENT *ant = cap;\n    while (ant->urm != nou)\n        ant = ant->urm;\n    ant->urm = NULL;\n    if (strcmp(nou->nume, cap->nume) < 0) {\n        nou->urm = cap;\n        return nou;\n    }\n    p = cap;\n    while (p->urm != NULL && strcmp(p->urm->nume, nou->nume) < 0)\n        p = p->urm;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\nIonescu 201 1 9 2 8 3 10\n",
+                  "output": "catalog: Barbu Gheorghe Ionescu Leonte Popa Stan\n"
+                },
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\nAlbu 300 1 5 2 5 3 5\n",
+                  "output": "catalog: Albu Barbu Gheorghe Leonte Popa Stan\n"
+                },
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\nZamfir 301 1 5 2 5 3 5\n",
+                  "ascuns": true,
+                  "output": "catalog: Barbu Gheorghe Leonte Popa Stan Zamfir\n"
+                },
+                {
+                  "input": "0\nIonescu 201 1 9 2 8 3 10\n",
+                  "ascuns": true,
+                  "output": "catalog: Ionescu\n"
+                }
+              ],
+              "cod_initial": "STUDENT *adauga_ordonat(STUDENT *cap, STUDENT *nou)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = malloc(sizeof(STUDENT));\n        scanf(\"%s%d\", s->nume, &s->nr_matricol);\n        for (int j = 0; j < 3; j++)\n            scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n        s->urm = NULL;\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    STUDENT *s = malloc(sizeof(STUDENT));\n    scanf(\"%s%d\", s->nume, &s->nr_matricol);\n    for (int j = 0; j < 3; j++)\n        scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n    cap = adauga_ordonat(cap, s);\n    printf(\"catalog:\");\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        printf(\" %s\", p->nume);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\n5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\nIonescu 201 1 9 2 8 3 10\n```\n`main`-ul ascuns afișează:\n```\ncatalog: Barbu Gheorghe Ionescu Leonte Popa Stan\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t6",
+              "titlu": "Al treilea student pleacă",
+              "enunt": "Scrie funcția `elimina_al_treilea`, care elimină din listă al treilea student (dacă există), eliberându-i memoria, și returnează capul listei.",
+              "semnatura": "STUDENT *elimina_al_treilea(STUDENT *cap)",
+              "parametri": [
+                {
+                  "nume": "cap",
+                  "tip": "STUDENT *",
+                  "rol": "adresa primului element (`NULL` pentru o listă goală)"
+                }
+              ],
+              "returneaza": {
+                "tip": "STUDENT *",
+                "rol": "capul listei (neschimbat)"
+              },
+              "indiciu": "Al treilea element este `cap->urm->urm`; verifică întâi că primele trei elemente există. Al doilea trebuie să ajungă să arate spre al patrulea.",
+              "solutie": "STUDENT *elimina_al_treilea(STUDENT *cap)\n{\n    if (cap == NULL || cap->urm == NULL || cap->urm->urm == NULL)\n        return cap;\n    STUDENT *t = cap->urm->urm;\n    cap->urm->urm = t->urm;\n    free(t);\n    return cap;\n}\n",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n",
+                  "output": "ramas: Barbu Gheorghe Popa Stan\n"
+                },
+                {
+                  "input": "2\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\n",
+                  "output": "ramas: Barbu Gheorghe\n"
+                },
+                {
+                  "input": "3\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\n",
+                  "ascuns": true,
+                  "output": "ramas: Barbu Gheorghe\n"
+                }
+              ],
+              "cod_initial": "STUDENT *elimina_al_treilea(STUDENT *cap)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = malloc(sizeof(STUDENT));\n        scanf(\"%s%d\", s->nume, &s->nr_matricol);\n        for (int j = 0; j < 3; j++)\n            scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n        s->urm = NULL;\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    cap = elimina_al_treilea(cap);\n    printf(\"ramas:\");\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        printf(\" %s\", p->nume);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "antet": "typedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n",
+              "exemplu": "Pentru inputul\n```\n5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\n```\n`main`-ul ascuns afișează:\n```\nramas: Barbu Gheorghe Popa Stan\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește `n` și cei `n` studenți (în ordinea numelor), apoi studentul transferat. Afișează:\n\n- `media grupei: M` (2 zecimale);\n- `premiant: Nume (nr_matricol)`;\n- după adăugarea și mutarea studentului transferat, linia `catalog:` urmată de numele tuturor studenților;\n- după plecarea celui de-al treilea student, linia `primii 4:` urmată de numele primilor (cel mult) 4 studenți.",
+              "intrare": "Pe prima linie `n` (`n ≥ 1`), apoi `n` linii `nume nr_matricol cod1 medie1 cod2 medie2 cod3 medie3`, apoi o linie de același fel pentru studentul transferat.",
+              "iesire": "Cele patru linii.",
+              "indiciu": "Codul de la d) include deja `media_student` și `media_grupei`. Citirea fiecărui student se face cu funcția de la a); construiești lista ținând minte și ultimul element.",
+              "teste": [
+                {
+                  "input": "5\nBarbu 101 1 8.5 2 9 3 7.5\nGheorghe 102 1 9.5 2 10 3 9\nLeonte 103 1 6 2 7.5 3 8\nPopa 104 1 10 2 9.5 3 9.5\nStan 105 1 5 2 6 3 7\nIonescu 201 1 9 2 8 3 10\n",
+                  "output": "media grupei: 8.13\npremiant: Popa (104)\ncatalog: Barbu Gheorghe Ionescu Leonte Popa Stan\nprimii 4: Barbu Gheorghe Leonte Popa\n"
+                },
+                {
+                  "input": "2\nGheorghe 102 1 9.5 2 10 3 9\nPopa 104 1 10 2 9.5 3 9.5\nAlbu 300 1 10 2 10 3 10\n",
+                  "output": "media grupei: 9.58\npremiant: Popa (104)\ncatalog: Albu Gheorghe Popa\nprimii 4: Albu Gheorghe\n"
+                },
+                {
+                  "input": "3\n5\nBarbu 101 1 8.5 2 9 3 7.5\nLeonte 103 1 6 2 7.5 3 8\nZamfir 301 1 5 2 5 3 5\n",
+                  "ascuns": true,
+                  "output": "media grupei: 5.17\npremiant: Barbu (101)\ncatalog: 5 Barbu Leonte Zamfir\nprimii 4: 5 Barbu Zamfir\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n\nSTUDENT *citeste_student(void)\n{\n    STUDENT *s = malloc(sizeof(STUDENT));\n    if (s == NULL)\n        exit(1);\n    scanf(\"%s%d\", s->nume, &s->nr_matricol);\n    for (int j = 0; j < 3; j++)\n        scanf(\"%d%f\", &s->cod_materie[j], &s->medie_materie[j]);\n    s->urm = NULL;\n    return s;\n}\n\ndouble media_student(STUDENT *s)\n{\n    return (s->medie_materie[0] + s->medie_materie[1] + s->medie_materie[2]) / 3.0;\n}\n\ndouble media_grupei(STUDENT *cap)\n{\n    double suma = 0;\n    int n = 0;\n    for (STUDENT *p = cap; p != NULL; p = p->urm) {\n        suma += media_student(p);\n        n++;\n    }\n    return n > 0 ? suma / n : 0;\n}\n\nSTUDENT *premiant(STUDENT *cap)\n{\n    STUDENT *best = cap;\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        if (media_student(p) > media_student(best))\n            best = p;\n    return best;\n}\n\nSTUDENT *adauga_ordonat(STUDENT *cap, STUDENT *nou)\n{\n    nou->urm = NULL;\n    if (cap == NULL)\n        return nou;\n    STUDENT *p = cap;\n    while (p->urm != NULL)\n        p = p->urm;\n    p->urm = nou;\n    if (cap == nou)\n        return cap;\n    STUDENT *ant = cap;\n    while (ant->urm != nou)\n        ant = ant->urm;\n    ant->urm = NULL;\n    if (strcmp(nou->nume, cap->nume) < 0) {\n        nou->urm = cap;\n        return nou;\n    }\n    p = cap;\n    while (p->urm != NULL && strcmp(p->urm->nume, nou->nume) < 0)\n        p = p->urm;\n    nou->urm = p->urm;\n    p->urm = nou;\n    return cap;\n}\n\nSTUDENT *elimina_al_treilea(STUDENT *cap)\n{\n    if (cap == NULL || cap->urm == NULL || cap->urm->urm == NULL)\n        return cap;\n    STUDENT *t = cap->urm->urm;\n    cap->urm->urm = t->urm;\n    free(t);\n    return cap;\n}\n\nint main(void)\n{\n    STUDENT *cap = NULL, *ult = NULL;\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        STUDENT *s = citeste_student();\n        if (cap == NULL)\n            cap = s;\n        else\n            ult->urm = s;\n        ult = s;\n    }\n    printf(\"media grupei: %.2f\\n\", media_grupei(cap));\n    STUDENT *p = premiant(cap);\n    printf(\"premiant: %s (%d)\\n\", p->nume, p->nr_matricol);\n    cap = adauga_ordonat(cap, citeste_student());\n    printf(\"catalog:\");\n    for (STUDENT *p = cap; p != NULL; p = p->urm)\n        printf(\" %s\", p->nume);\n    printf(\"\\n\");\n    cap = elimina_al_treilea(cap);\n    printf(\"primii 4:\");\n    int k = 0;\n    for (STUDENT *q = cap; q != NULL && k < 4; q = q->urm, k++)\n        printf(\" %s\", q->nume);\n    printf(\"\\n\");\n    while (cap != NULL) {\n        STUDENT *t = cap->urm;\n        free(cap);\n        cap = t;\n    }\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct student {\n    char nume[21];\n    int nr_matricol;\n    int cod_materie[3];\n    float medie_materie[3];\n    struct student *urm;\n} STUDENT;\n\n{{cod:t1}}\n\n{{cod:t4}}\n\n{{cod:t5}}\n\n{{cod:t6}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "magazin-si-cos",
+          "titlu": "Magazinul și coșul de cumpărături",
+          "sursa": "Setul 9, problema 6",
+          "recomandat": false,
+          "greu": true,
+          "enunt": "Se creează o listă simplu înlănțuită pentru evidența unor produse (`id`, cantitate în stoc, preț). Pe baza ei se implementează un coș de cumpărături, tot ca listă simplu înlănțuită. Utilizatorul poate adăuga și elimina produse în/din coș și poate modifica cantitățile. Se determină costul total al coșului. Cele două liste sunt corelate: prețul unui produs din coș se ia din lista de produse, iar dacă utilizatorul vrea 5 bucăți dintr-un produs și pe stoc sunt doar 3, se cumpără doar 3 (stocul nu poate deveni negativ).",
+          "cerinte": [
+            "căutarea unui produs în magazin și a unui articol în coș;",
+            "adăugarea în coș, în limita stocului;",
+            "eliminarea unui produs din coș, cu returnarea lui în stoc;",
+            "modificarea cantității unui produs din coș;",
+            "costul total al coșului;",
+            "programul complet, condus prin comenzi."
+          ],
+          "taskuri": [
+            {
+              "tip": "functie",
+              "id": "t1",
+              "titlu": "Căutările",
+              "enunt": "Scrie funcția `cauta_produs`, care returnează adresa produsului cu codul `id` din lista magazinului, sau `NULL`. În editor scrie, la fel, și `cauta_articol` (aceeași căutare, în lista coșului): o vei folosi la punctele următoare.",
+              "semnatura": "PRODUS *cauta_produs(PRODUS *mag, int id)",
+              "parametri": [
+                {
+                  "nume": "mag",
+                  "tip": "PRODUS *",
+                  "rol": "lista de produse din magazin"
+                },
+                {
+                  "nume": "id",
+                  "tip": "int",
+                  "rol": "codul produsului"
+                }
+              ],
+              "returneaza": {
+                "tip": "PRODUS *",
+                "rol": "adresa produsului sau `NULL`"
+              },
+              "indiciu": "Parcurgere secvențială. `cauta_articol(ARTICOL *cos, int id)` are exact aceeași formă, cu tipul `ARTICOL`.",
+              "solutie": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\n",
+                  "output": "2 3 12.00\narticol: gasit\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n9\n",
+                  "output": "NULL\narticol: gasit\n"
+                }
+              ],
+              "cod_initial": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    \n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    int id;\n    scanf(\"%d\", &id);\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL)\n        printf(\"NULL\\n\");\n    else\n        printf(\"%d %d %.2f\\n\", p->id, p->cant, p->pret);\n    ARTICOL a = {id, 1, NULL};\n    printf(\"articol: %s\\n\", cauta_articol(&a, id) == &a ? \"gasit\" : \"?\");\n    return 0;\n}\n",
+              "antet": "typedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n",
+              "exemplu": "Pentru inputul\n```\n3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\n```\n`main`-ul ascuns afișează:\n```\n2 3 12.00\narticol: gasit\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t2",
+              "titlu": "Adăugarea în coș",
+              "enunt": "Scrie funcția `adauga_in_cos`, care pune în coș `cant` bucăți din produsul `id`, **în limita stocului**: se iau cel mult câte bucăți sunt pe stoc, iar stocul scade cu numărul de bucăți luate. Dacă produsul e deja în coș, i se mărește cantitatea; altfel se adaugă un articol nou **la sfârșitul** coșului. Dacă produsul nu există sau are stocul 0, nu se întâmplă nimic. Funcția returnează capul coșului.\n\nFuncțiile de căutare de la punctul a) sunt deja în editor.",
+              "semnatura": "ARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)",
+              "parametri": [
+                {
+                  "nume": "cos",
+                  "tip": "ARTICOL *",
+                  "rol": "lista coșului (`NULL` dacă e gol)"
+                },
+                {
+                  "nume": "mag",
+                  "tip": "PRODUS *",
+                  "rol": "lista de produse din magazin"
+                },
+                {
+                  "nume": "id",
+                  "tip": "int",
+                  "rol": "codul produsului"
+                },
+                {
+                  "nume": "cant",
+                  "tip": "int",
+                  "rol": "câte bucăți se cer"
+                }
+              ],
+              "returneaza": {
+                "tip": "ARTICOL *",
+                "rol": "capul coșului"
+              },
+              "indiciu": "Întâi limitezi `cant` la `p->cant` și scazi din stoc; abia apoi cauți articolul în coș sau creezi unul nou.",
+              "solutie": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL || p->cant == 0 || cant <= 0)\n        return cos;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a != NULL) {\n        a->cant += cant;\n        return cos;\n    }\n    a = malloc(sizeof(ARTICOL));\n    if (a == NULL)\n        exit(1);\n    a->id = id;\n    a->cant = cant;\n    a->urm = NULL;\n    if (cos == NULL)\n        return a;\n    ARTICOL *u = cos;\n    while (u->urm != NULL)\n        u = u->urm;\n    u->urm = a;\n    return cos;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n3\n1 4\n2 5\n1 2\n",
+                  "output": "cos: 1:6 2:3\nstoc: 1:4 2:0 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\n3 1\n9 1\n",
+                  "output": "cos:\nstoc: 1:10 2:3 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\n2 1\n2 10\n",
+                  "ascuns": true,
+                  "output": "cos: 2:3\nstoc: 1:10 2:0 3:0\n"
+                }
+              ],
+              "cod_initial": "{{cod:t1}}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    ARTICOL *cos = NULL;\n    int k, id, cant;\n    scanf(\"%d\", &k);\n    for (int i = 0; i < k; i++) {\n        scanf(\"%d%d\", &id, &cant);\n        cos = adauga_in_cos(cos, mag, id, cant);\n    }\n    printf(\"cos:\");\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        printf(\" %d:%d\", a->id, a->cant);\n    printf(\"\\n\");\n    printf(\"stoc:\");\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        printf(\" %d:%d\", p->id, p->cant);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "antet": "typedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n",
+              "exemplu": "Pentru inputul\n```\n3\n1 10 2.5\n2 3 12\n3 0 7.25\n3\n1 4\n2 5\n1 2\n```\n`main`-ul ascuns afișează:\n```\ncos: 1:6 2:3\nstoc: 1:4 2:0 3:0\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t3",
+              "titlu": "Eliminarea din coș",
+              "enunt": "Scrie funcția `elimina_din_cos`, care scoate din coș articolul cu codul `id` (dacă există), pune bucățile lui înapoi în stocul magazinului, îi eliberează memoria și returnează capul coșului.\n\nCodul de la punctele a) și b) e deja în editor.",
+              "semnatura": "ARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)",
+              "parametri": [
+                {
+                  "nume": "cos",
+                  "tip": "ARTICOL *",
+                  "rol": "lista coșului (`NULL` dacă e gol)"
+                },
+                {
+                  "nume": "mag",
+                  "tip": "PRODUS *",
+                  "rol": "lista de produse din magazin"
+                },
+                {
+                  "nume": "id",
+                  "tip": "int",
+                  "rol": "codul produsului"
+                }
+              ],
+              "returneaza": {
+                "tip": "ARTICOL *",
+                "rol": "capul coșului (se schimbă dacă se elimină primul articol)"
+              },
+              "indiciu": "Ca ștergerea unui element dat prin adresă: dacă e primul, se mută capul; altfel cauți elementul dinaintea lui.",
+              "solutie": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL || p->cant == 0 || cant <= 0)\n        return cos;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a != NULL) {\n        a->cant += cant;\n        return cos;\n    }\n    a = malloc(sizeof(ARTICOL));\n    if (a == NULL)\n        exit(1);\n    a->id = id;\n    a->cant = cant;\n    a->urm = NULL;\n    if (cos == NULL)\n        return a;\n    ARTICOL *u = cos;\n    while (u->urm != NULL)\n        u = u->urm;\n    u->urm = a;\n    return cos;\n}\n\nARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL)\n        return cos;\n    cauta_produs(mag, id)->cant += a->cant;\n    if (a == cos) {\n        cos = cos->urm;\n    } else {\n        ARTICOL *p = cos;\n        while (p->urm != a)\n            p = p->urm;\n        p->urm = a->urm;\n    }\n    free(a);\n    return cos;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n1\n",
+                  "output": "cos: 2:2\nstoc: 1:10 2:1 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\n",
+                  "output": "cos: 1:4\nstoc: 1:6 2:3 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n3\n",
+                  "ascuns": true,
+                  "output": "cos: 1:4 2:2\nstoc: 1:6 2:1 3:0\n"
+                }
+              ],
+              "cod_initial": "{{cod:t2}}\n\nARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    ARTICOL *cos = NULL;\n    cos = adauga_in_cos(cos, mag, 1, 4);\n    cos = adauga_in_cos(cos, mag, 2, 2);\n    int id;\n    scanf(\"%d\", &id);\n    cos = elimina_din_cos(cos, mag, id);\n    printf(\"cos:\");\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        printf(\" %d:%d\", a->id, a->cant);\n    printf(\"\\n\");\n    printf(\"stoc:\");\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        printf(\" %d:%d\", p->id, p->cant);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "antet": "typedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n",
+              "exemplu": "Pentru inputul\n```\n3\n1 10 2.5\n2 3 12\n3 0 7.25\n1\n```\n`main`-ul ascuns afișează:\n```\ncos: 2:2\nstoc: 1:10 2:1 3:0\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t4",
+              "titlu": "Modificarea cantității",
+              "enunt": "Scrie funcția `modifica_cantitate`, care schimbă în `cant` numărul de bucăți ale articolului `id` din coș (dacă există și `cant ≥ 1`). Bucățile vechi se întorc întâi în stoc, apoi se iau din stoc cele noi, în limita stocului.\n\nCodul de la punctele a)–c) e deja în editor.",
+              "semnatura": "void modifica_cantitate(ARTICOL *cos, PRODUS *mag, int id, int cant)",
+              "parametri": [
+                {
+                  "nume": "cos",
+                  "tip": "ARTICOL *",
+                  "rol": "lista coșului (`NULL` dacă e gol)"
+                },
+                {
+                  "nume": "mag",
+                  "tip": "PRODUS *",
+                  "rol": "lista de produse din magazin"
+                },
+                {
+                  "nume": "id",
+                  "tip": "int",
+                  "rol": "codul produsului"
+                },
+                {
+                  "nume": "cant",
+                  "tip": "int",
+                  "rol": "noua cantitate dorită"
+                }
+              ],
+              "returneaza": {
+                "tip": "void",
+                "rol": "Funcția modifică coșul și stocul."
+              },
+              "indiciu": "`p->cant += a->cant;` (returnezi tot în stoc), apoi limitezi `cant` la `p->cant`, `p->cant -= cant; a->cant = cant;`.",
+              "solutie": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL || p->cant == 0 || cant <= 0)\n        return cos;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a != NULL) {\n        a->cant += cant;\n        return cos;\n    }\n    a = malloc(sizeof(ARTICOL));\n    if (a == NULL)\n        exit(1);\n    a->id = id;\n    a->cant = cant;\n    a->urm = NULL;\n    if (cos == NULL)\n        return a;\n    ARTICOL *u = cos;\n    while (u->urm != NULL)\n        u = u->urm;\n    u->urm = a;\n    return cos;\n}\n\nARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL)\n        return cos;\n    cauta_produs(mag, id)->cant += a->cant;\n    if (a == cos) {\n        cos = cos->urm;\n    } else {\n        ARTICOL *p = cos;\n        while (p->urm != a)\n            p = p->urm;\n        p->urm = a->urm;\n    }\n    free(a);\n    return cos;\n}\n\nvoid modifica_cantitate(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL || cant <= 0)\n        return;\n    PRODUS *p = cauta_produs(mag, id);\n    p->cant += a->cant;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    a->cant = cant;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n1 2\n",
+                  "output": "cos: 1:2\nstoc: 1:8 2:3 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n1 50\n",
+                  "output": "cos: 1:10\nstoc: 1:0 2:3 3:0\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2 1\n",
+                  "ascuns": true,
+                  "output": "cos: 1:4\nstoc: 1:6 2:3 3:0\n"
+                }
+              ],
+              "cod_initial": "{{cod:t3}}\n\nvoid modifica_cantitate(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    PRODUS *p1 = cauta_produs(mag, 1);\n    p1->cant -= 4;\n    ARTICOL a = {1, 4, NULL};\n    int id, cant;\n    scanf(\"%d%d\", &id, &cant);\n    modifica_cantitate(&a, mag, id, cant);\n    printf(\"cos: %d:%d\\n\", a.id, a.cant);\n    printf(\"stoc:\");\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        printf(\" %d:%d\", p->id, p->cant);\n    printf(\"\\n\");\n    return 0;\n}\n",
+              "antet": "typedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n",
+              "exemplu": "Pentru inputul\n```\n3\n1 10 2.5\n2 3 12\n3 0 7.25\n1 2\n```\n`main`-ul ascuns afișează:\n```\ncos: 1:2\nstoc: 1:8 2:3 3:0\n```"
+            },
+            {
+              "tip": "functie",
+              "id": "t5",
+              "titlu": "Costul total",
+              "enunt": "Scrie funcția `total_cos`, care returnează costul total al coșului: suma, pentru fiecare articol, dintre numărul de bucăți și prețul produsului, luat din lista magazinului.\n\nCodul de la punctele a)–d) e deja în editor.",
+              "semnatura": "double total_cos(ARTICOL *cos, PRODUS *mag)",
+              "parametri": [
+                {
+                  "nume": "cos",
+                  "tip": "ARTICOL *",
+                  "rol": "lista coșului (`NULL` dacă e gol)"
+                },
+                {
+                  "nume": "mag",
+                  "tip": "PRODUS *",
+                  "rol": "lista de produse din magazin"
+                }
+              ],
+              "returneaza": {
+                "tip": "double",
+                "rol": "costul total"
+              },
+              "indiciu": "Prețul articolului `a` este `cauta_produs(mag, a->id)->pret`.",
+              "solutie": "PRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL || p->cant == 0 || cant <= 0)\n        return cos;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a != NULL) {\n        a->cant += cant;\n        return cos;\n    }\n    a = malloc(sizeof(ARTICOL));\n    if (a == NULL)\n        exit(1);\n    a->id = id;\n    a->cant = cant;\n    a->urm = NULL;\n    if (cos == NULL)\n        return a;\n    ARTICOL *u = cos;\n    while (u->urm != NULL)\n        u = u->urm;\n    u->urm = a;\n    return cos;\n}\n\nARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL)\n        return cos;\n    cauta_produs(mag, id)->cant += a->cant;\n    if (a == cos) {\n        cos = cos->urm;\n    } else {\n        ARTICOL *p = cos;\n        while (p->urm != a)\n            p = p->urm;\n        p->urm = a->urm;\n    }\n    free(a);\n    return cos;\n}\n\nvoid modifica_cantitate(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL || cant <= 0)\n        return;\n    PRODUS *p = cauta_produs(mag, id);\n    p->cant += a->cant;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    a->cant = cant;\n}\n\ndouble total_cos(ARTICOL *cos, PRODUS *mag)\n{\n    double t = 0;\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        t += a->cant * cauta_produs(mag, a->id)->pret;\n    return t;\n}\n",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n",
+                  "output": "31.50\n0.00\n"
+                },
+                {
+                  "input": "2\n1 5 1.5\n2 5 10\n",
+                  "output": "24.50\n0.00\n"
+                }
+              ],
+              "cod_initial": "{{cod:t4}}\n\ndouble total_cos(ARTICOL *cos, PRODUS *mag)\n{\n    \n}\n",
+              "harness": "int main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    ARTICOL a2 = {2, 2, NULL}, a1 = {1, 3, &a2};\n    printf(\"%.2f\\n\", total_cos(&a1, mag));\n    printf(\"%.2f\\n\", total_cos(NULL, mag));\n    return 0;\n}\n",
+              "antet": "typedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n",
+              "exemplu": "Pentru inputul\n```\n3\n1 10 2.5\n2 3 12\n3 0 7.25\n```\n`main`-ul ascuns afișează:\n```\n31.50\n0.00\n```"
+            },
+            {
+              "id": "final",
+              "tip": "program",
+              "titlu": "Programul complet",
+              "enunt": "Citește produsele magazinului, apoi `k` comenzi, câte una pe linie:\n\n- `adauga id cant`: pune în coș, în limita stocului;\n- `elimina id`: scoate produsul din coș;\n- `modifica id cant`: schimbă cantitatea din coș.\n\nLa final afișează `cos:` urmat de articolele coșului, în forma ` id:cant`, apoi `stoc:` urmat de produsele magazinului, în aceeași formă, apoi `total: T` (cu 2 zecimale).",
+              "intrare": "Pe prima linie `m`, apoi `m` linii `id cant pret`; apoi `k` și cele `k` comenzi.",
+              "iesire": "Liniile `cos: …`, `stoc: …`, `total: …`.",
+              "indiciu": "Codul de la e) conține deja toate funcțiile. Comanda o citești ca șir și o compari cu `strcmp`.",
+              "teste": [
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n5\nadauga 1 4\nadauga 2 5\nmodifica 1 6\nadauga 3 1\nelimina 2\n",
+                  "output": "cos: 1:6\nstoc: 1:4 2:3 3:0\ntotal: 15.00\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n2\nadauga 2 2\nadauga 2 2\n",
+                  "output": "cos: 2:3\nstoc: 1:10 2:0 3:0\ntotal: 36.00\n"
+                },
+                {
+                  "input": "3\n1 10 2.5\n2 3 12\n3 0 7.25\n4\nadauga 1 20\nmodifica 1 3\nelimina 1\nadauga 2 1\n",
+                  "ascuns": true,
+                  "output": "cos: 2:1\nstoc: 1:10 2:2 3:0\ntotal: 12.00\n"
+                }
+              ],
+              "solutie": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n\nPRODUS *cauta_produs(PRODUS *mag, int id)\n{\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        if (p->id == id)\n            return p;\n    return NULL;\n}\n\nARTICOL *cauta_articol(ARTICOL *cos, int id)\n{\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        if (a->id == id)\n            return a;\n    return NULL;\n}\n\nARTICOL *adauga_in_cos(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    PRODUS *p = cauta_produs(mag, id);\n    if (p == NULL || p->cant == 0 || cant <= 0)\n        return cos;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a != NULL) {\n        a->cant += cant;\n        return cos;\n    }\n    a = malloc(sizeof(ARTICOL));\n    if (a == NULL)\n        exit(1);\n    a->id = id;\n    a->cant = cant;\n    a->urm = NULL;\n    if (cos == NULL)\n        return a;\n    ARTICOL *u = cos;\n    while (u->urm != NULL)\n        u = u->urm;\n    u->urm = a;\n    return cos;\n}\n\nARTICOL *elimina_din_cos(ARTICOL *cos, PRODUS *mag, int id)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL)\n        return cos;\n    cauta_produs(mag, id)->cant += a->cant;\n    if (a == cos) {\n        cos = cos->urm;\n    } else {\n        ARTICOL *p = cos;\n        while (p->urm != a)\n            p = p->urm;\n        p->urm = a->urm;\n    }\n    free(a);\n    return cos;\n}\n\nvoid modifica_cantitate(ARTICOL *cos, PRODUS *mag, int id, int cant)\n{\n    ARTICOL *a = cauta_articol(cos, id);\n    if (a == NULL || cant <= 0)\n        return;\n    PRODUS *p = cauta_produs(mag, id);\n    p->cant += a->cant;\n    if (cant > p->cant)\n        cant = p->cant;\n    p->cant -= cant;\n    a->cant = cant;\n}\n\ndouble total_cos(ARTICOL *cos, PRODUS *mag)\n{\n    double t = 0;\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        t += a->cant * cauta_produs(mag, a->id)->pret;\n    return t;\n}\n\nint main(void)\n{\n    PRODUS *mag = NULL, *ult = NULL;\n    int m;\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) {\n        PRODUS *p = malloc(sizeof(PRODUS));\n        scanf(\"%d%d%f\", &p->id, &p->cant, &p->pret);\n        p->urm = NULL;\n        if (mag == NULL)\n            mag = p;\n        else\n            ult->urm = p;\n        ult = p;\n    }\n    ARTICOL *cos = NULL;\n    int k, id, cant;\n    char cmd[11];\n    scanf(\"%d\", &k);\n    for (int i = 0; i < k; i++) {\n        scanf(\"%s%d\", cmd, &id);\n        if (strcmp(cmd, \"adauga\") == 0) {\n            scanf(\"%d\", &cant);\n            cos = adauga_in_cos(cos, mag, id, cant);\n        } else if (strcmp(cmd, \"elimina\") == 0) {\n            cos = elimina_din_cos(cos, mag, id);\n        } else if (strcmp(cmd, \"modifica\") == 0) {\n            scanf(\"%d\", &cant);\n            modifica_cantitate(cos, mag, id, cant);\n        }\n    }\n    printf(\"cos:\");\n    for (ARTICOL *a = cos; a != NULL; a = a->urm)\n        printf(\" %d:%d\", a->id, a->cant);\n    printf(\"\\n\");\n    printf(\"stoc:\");\n    for (PRODUS *p = mag; p != NULL; p = p->urm)\n        printf(\" %d:%d\", p->id, p->cant);\n    printf(\"\\n\");\n    printf(\"total: %.2f\\n\", total_cos(cos, mag));\n    return 0;\n}\n",
+              "cod_initial": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct produs {\n    int id;\n    int cant;          // stocul din magazin\n    float pret;\n    struct produs *urm;\n} PRODUS;\n\ntypedef struct articol {\n    int id;            // produsul din coș\n    int cant;          // câte bucăți sunt în coș\n    struct articol *urm;\n} ARTICOL;\n\n{{cod:t5}}\n\nint main(void)\n{\n    // citește datele, apelează funcțiile și afișează rezultatele\n\n\n    return 0;\n}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "fisiere",
       "titlu": "Fișiere",
       "sursa": "Capitolul 10",

@@ -9,6 +9,7 @@ import siruri from './siruri.mjs';
 import siruriPropuse from './siruri-propuse.mjs';
 import structuri from './structuri.mjs';
 import structuriPropuse from './structuri-propuse.mjs';
+import liste from './liste.mjs';
 import fisiere from './fisiere.mjs';
 
 function cuPropuse(capitol, propuse) {
@@ -26,5 +27,6 @@ export const chapters = [
   tablouriFunctii,
   cuPropuse(siruri, siruriPropuse),
   cuPropuse(structuri, structuriPropuse),
+  liste, // setul 9: pointeri și structuri, liste înlănțuite (curs, cap. 8.6)
   fisiere, // capitolul 10: recapitulare + problemele propuse cu fișiere (toate `propusa: true`)
 ];

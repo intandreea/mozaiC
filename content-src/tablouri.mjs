@@ -4,6 +4,23 @@
 import { c, harness, readVector, readSquare, readMatrix, printVector, printMatrix, inp } from './helpers.mjs';
 
 const recapitulare = `
+### Tipul tablou (din curs, cap. 5)
+
+Un tablou are un **număr fix** de elemente, toate de **același tip**, memorate în celule de memorie **consecutive**; un element se accesează prin poziția lui (indice).
+
+~~~c
+#define N 10
+int t[N];                         // dimensiunea: o constantă întreagă
+int x[5] = {3, -5, 0, 18, -7};    // declarare cu inițializare
+double y[5] = {3.7, -10.25};      // restul elementelor primesc 0
+char cuvant[] = {'S', 'a', 'l', 'u', 't'};   // dimensiunea (5) o calculează compilatorul
+int k = sizeof(x) / sizeof(x[0]); // numărul de elemente ale tabloului: 5
+~~~
+
+- Dimensiunea trebuie să fie cunoscută la compilare: \`int n; int x[n];\` nu e o soluție bună (în standardul vechi nici nu e permisă). Se declară un tablou suficient de mare și se folosesc doar primele \`n\` elemente.
+- Un tablou, ca întreg, **nu** se poate atribui (\`a = b\`) și nu se poate compara (\`a == b\`): se lucrează element cu element.
+- Un element se folosește ca orice variabilă de tipul respectiv: \`scanf("%d", &v[i])\`, \`suma += v[i]\`.
+
 ### Vectori (tablouri unidimensionale)
 
 ~~~c
@@ -35,6 +52,9 @@ for (int i = 0; i < m; i++)
         scanf("%d", &a[i][j]);
 ~~~
 
+- În memorie, elementele unei matrice sunt puse linie după linie (ultimul indice variază cel mai repede).
+- Declarare cu inițializare: \`int m[2][4] = {{10, 3, 15, -7}, {4, -3, 2, 62}};\`. Elementele neprecizate primesc 0. Se poate omite **doar prima** dimensiune: \`int c[][3] = {{1, 2, 3}, {4, 5, 6}};\`.
+
 Într-o matrice pătratică \`n × n\`:
 
 - diagonala principală: \`i == j\`
@@ -47,6 +67,7 @@ for (int i = 0; i < m; i++)
 - **Construirea unui vector nou:** un contor \`k\` pornește de la 0, iar pentru fiecare element bun scrii \`w[k] = v[i]; k++;\` (sau scurt: \`w[k++] = v[i];\`).
 - **Eliminarea „pe loc”:** muți elementele pe care le păstrezi spre începutul vectorului, cu un al doilea indice \`k\`, apoi \`n = k;\`.
 - **Interschimbarea a două valori:** \`aux = x; x = y; y = aux;\`
+- **Conversia în altă bază** (exemplu din curs): cifrele se obțin ca resturi, \`rez[k++] = nr % baza; nr /= baza;\`, și se afișează în ordine inversă.
 - **Paritatea:** \`x % 2 == 0\` înseamnă par. Pentru impar scrie \`x % 2 != 0\`, nu \`x % 2 == 1\`: la numere negative \`x % 2\` este \`-1\`.
 
 ### Despre teste

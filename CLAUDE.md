@@ -16,8 +16,8 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
   input-ul de la început (stdin), iar output-ul (stdout) se compară cu cel așteptat.
 - **Compilatorul + testele decid ✓/✗.** AI-ul nu judecă corectitudinea. Dacă se adaugă, doar explică
   de ce a picat un test și dă indicii.
-- **Conținutul se generează din materialele cursului** (`PCLP_docs/`, PDF-uri: cursurile cap. 5–9 și
-  seturile de laborator S3–S8 + probleme propuse). **`PCLP_docs/` nu se urcă în repo** (e în `.gitignore`:
+- **Conținutul se generează din materialele cursului** (`PCLP_docs/`, PDF-uri: cursurile cap. 1–11, seturile
+  de laborator S1–S9, listele de probleme propuse și setul 12 cu fișiere). **`PCLP_docs/` nu se urcă în repo** (e în `.gitignore`:
   repo-ul e public, iar materialele aparțin cursului).
 - **Soluțiile de referință sunt mereu disponibile** („Vezi soluția”, cu confirmare), plus un **indiciu**
   pe fiecare task și o **recapitulare** pe fiecare capitol.
@@ -134,16 +134,24 @@ enunț → editor de cod → „Rulează” → rezultatul testelor.
 
 ## Plan
 1. ✅ **Prototip tehnic:** Clang în browser, stdin/stdout, testare end-to-end în Chrome headless.
-2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 8 capitole, în ordinea din
+2. ✅ **Conținut** — toate materialele din `PCLP_docs/` sunt acoperite, în 11 capitole, în ordinea din
    `content-src/index.mjs`:
-   - S3 „Tablouri” (9 probleme), S4 „Căutare și ordonare” (11 + „Problema 1 – Timpi de alergare”),
+   - S1 „Date și tipuri de date. Operații de I/O” (9 probleme, recapitulare din cursurile 1–3) și
+     S2 „Operatori și instrucțiuni” (14, recapitulare din cursul 4): înainte de funcții și tablouri, deci
+     toți pașii sunt de tip `program` (câte un program mic pe punct). S1 2d (afișarea unui `float` cu `%d`)
+     e sărită: e comportament nedefinit. Dimensiunile tipurilor sunt cele din wasm32 (`long` = 4 octeți).
+   - S3 „Tablouri” (9 probleme; recapitularea include și cursul 5.1), S4 „Căutare și ordonare” (11 + „Problema 1 – Timpi de alergare”),
      S5 „Funcții definite de utilizator” (6 + 7 din „Setul 5 suplimentar”), S6 „Tablouri și funcții”
      (18; nr. 19 trimite la manual), S7 „Șiruri de caractere” (17 + 34 propuse din 50),
      S8 „Tipul structură” (8 + 9 propuse), S9 „Pointeri și structuri. Liste înlănțuite” (6 probleme,
      recapitularea din cursul 8.6; adresele nu se pot testa, deci la problema 3 legătura se afișează prin
-     cuvântul următor), capitolul 10 „Fișiere” (recapitularea din curs + cele 10
-     probleme cu fișiere din lista propusă la șiruri: 6, 18, 23, 24, 25, 26, 27, 31, 33, 34; toate
-     `propusa: true`, deci turcoaz).
+     cuvântul următor), capitolul 10 „Fișiere” (recapitularea din curs + un rezumat al
+     exemplelor rezolvate din curs; problemele: „Setul 12. Fișiere” — 19 probleme, numerotate 1–20, fără 16,
+     în `fisiere-setul12.mjs` — urmate de cele 10 probleme cu fișiere din lista propusă la șiruri: 6, 18,
+     23, 24, 25, 26, 27, 31, 33, 34; toate `propusa: true`, deci turcoaz), capitolul 11 „Directive
+     preprocesor. Funcții cu număr variabil de parametri” (doar recapitulare).
+   - **Capitole de teorie:** un capitol cu `probleme: []` se afișează doar ca recapitulare (pagina
+     `#theory`, fără selector de problemă și fără editor).
    - **Listele de probleme propuse NU sunt capitole separate**: sunt scrise în `siruri-propuse.mjs` și
      `structuri-propuse.mjs`, dar `cuPropuse()` din `index.mjs` le pune la sfârșitul capitolului lor, cu
      `propusa: true` (grup separat „Probleme propuse” în meniu, culoare turcoaz, eticheta „Problemă

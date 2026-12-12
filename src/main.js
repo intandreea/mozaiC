@@ -173,7 +173,7 @@ function renderPickers() {
   $('#pick-problem').innerHTML = proposed.length
     ? group(chapter().sursa ?? 'Laborator', sheet) + group('Probleme propuse', proposed)
     : sheet.map(x => option(x.p, x.i)).join('');
-  $('#pick-problem').className = kind(problem());
+  $('#pick-problem').className = problem() ? kind(problem()) : '';
 }
 
 // rec = recommended on the lab sheet (green), extra = on the sheet but not recommended (violet),
@@ -188,6 +188,18 @@ const BADGES = {
 function openChapter(i) {
   chapterIndex = i;
   store.set('chapter-id', content.capitole[i].id);
+  // A chapter with no problems is theory only: its recap is shown in the page instead of the task view.
+  const theory = chapter().probleme.length === 0;
+  document.querySelector('.layout').classList.toggle('theory-only', theory);
+  $('#pick-problem').hidden = theory;
+  $('#btn-recap').hidden = theory;
+  if (theory) {
+    renderPickers();
+    $('#theory').innerHTML = `<p class="crumbs">${escapeHtml(chapter().sursa ?? '')}</p>` +
+      `<h1>${escapeHtml(chapter().titlu)}</h1><p class="muted">Capitol de teorie: recapitularea din curs, fără exerciții.</p>` +
+      `<div class="recap-body">${markdown(chapter().recapitulare)}</div>`;
+    return;
+  }
   problemIndex = clampIndex(store.get(`${chapter().id}:problem`), chapter().probleme.length);
   openProblem(problemIndex);
 }
@@ -351,7 +363,7 @@ function testRow(i, r) {
 }
 
 async function run() {
-  if (running || !compilerReady) return;
+  if (running || !compilerReady || chapter().probleme.length === 0) return;
   running = true;
   $('#btn-run').disabled = true;
   const t = task(), p = problem();

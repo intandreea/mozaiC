@@ -3,6 +3,7 @@
 // Testele dau fișierele de intrare în `fisiere`; fișierele pe care programul trebuie să le scrie sunt în
 // `fisiere_iesire` (task) și se compară cu cele scrise de soluția de referință.
 import { c, fn, prog, prob, INCLUDES_CTYPE } from './helpers.mjs';
+import { probleme as setul12, exempleRezolvate } from './fisiere-setul12.mjs';
 
 const recapitulare = `
 ### Fluxuri de date (streams)
@@ -627,6 +628,8 @@ export default {
   id: 'fisiere',
   titlu: 'Fișiere',
   sursa: 'Capitolul 10',
-  recapitulare,
-  probleme: [f6, f18, f23, f24, f25, f26, f27, f31, f33, f34],
+  // recapitularea din curs + rezumatul exemplelor rezolvate din curs
+  recapitulare: recapitulare.trimEnd() + '\n' + exempleRezolvate,
+  // întâi „Setul 12. Fișiere”, apoi problemele cu fișiere din lista propusă la șiruri
+  probleme: [...setul12, f6, f18, f23, f24, f25, f26, f27, f31, f33, f34],
 };
